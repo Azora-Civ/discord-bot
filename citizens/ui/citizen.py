@@ -5,7 +5,7 @@ from citizens.models import Citizen
 from citizens.ui.citizen_edit_modal import CitizenEditModal
 from citizens.ui.confirm_remove_citizen import confirm_remove_citizen
 from discord_utils.messages import respond
-from libs.discord_utils.formatting import user_mention, time_value
+from libs.discord_utils.formatting import time_value, discord_mention
 from libs.discord_utils.users import is_mod
 from libs.interactions import try_accept
 
@@ -18,7 +18,7 @@ async def citizen_panel(interaction, citizen: Citizen) -> dict[str, object]:
         color=color or discord.Color.gold(),
     )
     embed.add_field(name="Citizenship", value=citizen.citizenship.value, inline=True)
-    embed.add_field(name="Discord", value=user_mention(citizen), inline=True)
+    embed.add_field(name="Discord", value=discord_mention(citizen.user_id) or "Unlinked", inline=True)
     embed.add_field(name="Joined", value=time_value(citizen.joined_at), inline=True)
     embed.add_field(name="Last Online", value=time_value(citizen.last_online), inline=True)
     embed.add_field(name="Recruitments", value=str(citizen.recruitments), inline=True)

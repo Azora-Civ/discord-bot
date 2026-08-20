@@ -1,20 +1,20 @@
-import discord_utils
+import discord
 
 from libs.ui.paginated import paginated_panel
-from permissions.group_model import GroupPermission
-from permissions.models import Permission
+from permissions.models import Permission, PermissionException, GroupPermission
 
 PAGE_SIZE = 20
 
 
-def configured_permissions_panel(
+async def configured_permissions_panel(
     *,
-    group_permissions: list[GroupPermission],
-    user_permissions: list[Permission],
-    role_filter: discord_utils.Role | None = None,
+    role_filter: discord.Role | None = None,
     ign_filter: str | None = None,
     namelayer_filter: str | None = None,
 ) -> dict[str, object]:
+    group_permissions = await GroupPermission.all()
+    user_permissions = await PermissionException.all()
+
     entries = [
         _group_permission_line(permission)
         for permission in group_permissions
@@ -28,10 +28,10 @@ def configured_permissions_panel(
     entries = sorted(entries, key=str.casefold)
 
     if not entries:
-        embed = discord_utils.Embed(
+        embed = discord.Embed(
             title="Configured Permissions",
             description="No configured permissions found.",
-            color=discord_utils.Color.blurple(),
+            color=discord.Color.blurple(),
         )
         footer = _footer(role_filter=role_filter, ign_filter=ign_filter, namelayer_filter=namelayer_filter)
         if footer:
@@ -42,10 +42,10 @@ def configured_permissions_panel(
     page_count = ((len(entries) - 1) // PAGE_SIZE) + 1
     for index in range(0, len(entries), PAGE_SIZE):
         page = (index // PAGE_SIZE) + 1
-        embed = discord_utils.Embed(
+        embed = discord.Embed(
             title="Configured Permissions",
             description="\n".join(entries[index : index + PAGE_SIZE]),
-            color=discord_utils.Color.blurple(),
+            color=discord.Color.blurple(),
         )
         footer = _footer(
             role_filter=role_filter,
@@ -71,7 +71,7 @@ def _user_permission_line(permission: Permission) -> str:
 
 def _matches_group_permission(
     permission: GroupPermission,
-    role_filter: discord_utils.Role | None,
+    role_filter: discord.Role | None,
     namelayer_filter: str | None,
 ) -> bool:
     if role_filter is not None and permission.role_id != role_filter.id:
@@ -100,7 +100,7 @@ def _matches_namelayer(value: str, namelayer_filter: str | None) -> bool:
 
 def _footer(
     *,
-    role_filter: discord_utils.Role | None,
+    role_filter: discord.Role | None,
     ign_filter: str | None,
     namelayer_filter: str | None,
     total: int | None = None,

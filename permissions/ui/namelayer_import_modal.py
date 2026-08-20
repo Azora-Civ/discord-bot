@@ -1,8 +1,9 @@
 import binascii
 import zlib
 
-import discord_utils
+import discord
 
+from discord_utils.messages import respond
 from libs.encoding import deflate_text, inflate_text
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
@@ -10,17 +11,17 @@ from permissions.models import Permission, PermissionLevel
 
 
 class NameLayerImportModal(
-    discord_utils.ui.Modal,
+    discord.ui.Modal,
     title="NameLayer membership import",
 ):
-    info = discord_utils.ui.TextDisplay(
+    info = discord.ui.TextDisplay(
         "Copy the text sequence below to clipboard and run the jsmacros script at the right position. "
         "Afterwards paste the results back."
     )
 
-    macro_input = discord_utils.ui.TextInput(
+    macro_input = discord.ui.TextInput(
         label="jsmacros input, replace with output.",
-        style=discord_utils.TextStyle.paragraph,
+        style=discord.TextStyle.paragraph,
         required=True,
         max_length=4000,
     )
@@ -34,15 +35,22 @@ class NameLayerImportModal(
         # TextInput values must be configured on the instance.
         self.macro_input.default = compressed_input
 
-    async def on_submit(self, interaction: discord_utils.Interaction) -> None:
+    async def on_submit(self, interaction: discord.Interaction) -> None:
         async with try_accept(interaction) as should_process:
             if not should_process:
                 return
 
             macro_output = self.macro_input.value
             entries = parse_results(macro_output)
-            await interaction.client.permission_service.import_permissions(entries)
-            await interaction.edit_original_response(content=f"Imported {len(entries)} permission entries.")
+            await Permission.all().delete()
+            await Permission.bulk_create(entries)
+
+            await respond(
+                interaction,
+                ephemeral=False,
+
+                content=f"Imported {len(entries)} permission entries."
+            )
 
 
 def parse_results(text: str) -> list[Permission]:

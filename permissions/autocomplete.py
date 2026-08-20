@@ -1,17 +1,20 @@
-import discord_utils
-from discord_utils import app_commands
+import discord
+from discord import app_commands
 
 from libs.autocomplete import choices
+from permissions.models import GroupPermission, PermissionException, Permission
 
 
 async def namelayer_autocomplete(
-    interaction: discord_utils.Interaction,
+    interaction: discord.Interaction,
     current: str,
 ) -> list[app_commands.Choice[str]]:
+
+
     db = interaction.client.db
-    group_permissions = await db.group_permissions.fetch_all()
-    permissions = await db.permissions.fetch_all()
-    permission_exceptions = await db.permission_exceptions.fetch_all()
+    group_permissions = await GroupPermission.all()
+    permissions = await Permission.all()
+    permission_exceptions = await PermissionException.all()
 
     values = {permission.namelayer for permission in group_permissions}
     values.update(permission.namelayer for permission in permissions)

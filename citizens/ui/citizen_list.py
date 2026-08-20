@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 import discord
 
 from citizens.models import Citizen
-from discord_utils.formatting import user_mention, relative_time
+from discord_utils.formatting import relative_time, citizen_mention
 from libs.ui.paginated_view import PaginationView
 
 PAGE_SIZE = 15
@@ -64,7 +64,7 @@ def citizen_list_panel(
 
 
 def _citizen_line(citizen: Citizen) -> str:
-    discord_name = user_mention(citizen)
+    discord_name = citizen_mention(citizen)
     return (
         f"**{discord.utils.escape_markdown(citizen.in_game_name)}** - {citizen.citizenship.value} - "
         f"{discord_name} - last online {relative_time(citizen.last_online)}"

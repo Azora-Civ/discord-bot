@@ -25,9 +25,33 @@ class Citizen(Model):
     joined_at = fields.DatetimeField(auto_now_add=True)
     last_online = fields.DatetimeField(auto_now_add=True)
 
+    @classmethod
+    async def get_from_identifiers(cls, ign, user):
+        if ign is None and user is None:
+            raise BadRequestException("You must provide either IGN or a user.")
+
+        citizen = None
+        if ign:
+            citizen = await Citizen.get_or_none(in_game_name=ign)
+        if user:
+            citizen = citizen or await Citizen.get_or_none(user_id=user.id)
+
+        return citizen
+
+    @classmethod
+    async def get_ign_from_user(cls, user):
+        if user is None:
+            return None
+
+        citizen = await Citizen.get_or_none(user_id=user.id)
+        if citizen is None:
+            return None
+        return citizen.in_game_name
+
     class Meta:
         table = "citizens"
         ordering = ("in_game_name",)
+
 
 @pre_save(Citizen)
 async def citizen_pre_save(sender, instance: Citizen, using_db, update_fields):

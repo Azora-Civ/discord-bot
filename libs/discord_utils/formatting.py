@@ -5,8 +5,27 @@ from citizens.models import Citizen
 
 def user_mention(citizen: Citizen) -> str:
     if citizen.user_id is None:
-        return "Unlinked"
+        return citizen.in_game_name
     return f"<@{citizen.user_id}>"
+
+async def citizen_mention(citizen: str | Citizen | None) -> str:
+    if isinstance(citizen, str):
+        ign = citizen
+        citizen = await Citizen.get_or_none(in_game_name=ign)
+    elif isinstance(citizen, Citizen):
+        ign = citizen.in_game_name
+    else:
+        ign = ""
+
+    if citizen is None:
+        return ign
+
+    return discord_mention(citizen.user_id) or ign
+
+def discord_mention(user_id: int | None) -> str | None:
+    if user_id is None:
+        return None
+    return f"<@{user_id}>"
 
 def relative_time(value: datetime) -> str:
     return f"<t:{int(utc_based(value).timestamp())}:R>"

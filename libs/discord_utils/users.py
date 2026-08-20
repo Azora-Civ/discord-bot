@@ -15,9 +15,31 @@ async def get_member(user_id: int) -> Member | None:
         return None
 
 
-async def get_members() -> Sequence[Member]:
+async def get_members(user_ids: Sequence[int]) -> Sequence[Member]:
     guild = await get_guild()
-    return guild.members
+
+    cached_members = [
+        guild.get_member(user_id) for user_id in user_ids
+    ]
+
+    # fill in cache misses
+    missing_ids = [
+        user_id
+        for user_id, member in zip(user_ids, cached_members)
+        if member is None
+    ]
+
+    for i in range(0, len(missing_ids), 100):
+        await guild.query_members(
+            user_ids=missing_ids[i:i + 100],
+            cache=True,
+        )
+
+    return [
+        member
+        for user_id in user_ids
+        if (member := guild.get_member(user_id)) is not None
+    ]
 
 
 async def is_mod(interaction: discord.Interaction):

@@ -28,39 +28,6 @@ class Registration(Model):
         ordering = ("id",)
 
 
-class Permission(Model):
-    id = fields.IntField(pk=True)
-    ign = fields.CharField(max_length=255)
-    namelayer = fields.CharField(max_length=255)
-    level = fields.CharField(max_length=64)
-
-    class Meta:
-        table = "permissions"
-        unique_together = (("ign", "namelayer"),)
-
-
-class PermissionException(Model):
-    id = fields.IntField(pk=True)
-    ign = fields.CharField(max_length=255)
-    namelayer = fields.CharField(max_length=255)
-    level = fields.CharField(max_length=64)
-
-    class Meta:
-        table = "permission_exceptions"
-        unique_together = (("ign", "namelayer"),)
-
-
-class GroupPermission(Model):
-    id = fields.IntField(pk=True)
-    role_id = fields.BigIntField()
-    namelayer = fields.CharField(max_length=255)
-    level = fields.CharField(max_length=64)
-
-    class Meta:
-        table = "group_permissions"
-        unique_together = (("role_id", "namelayer"),)
-
-
 class Farm(Model):
     id = fields.IntField(pk=True)
     name = fields.CharField(max_length=255, unique=True)
