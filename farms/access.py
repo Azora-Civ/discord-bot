@@ -1,12 +1,12 @@
-import discord
+import discord_utils
 
 import config as cfg
 from libs.exceptions import UnauthorizedException
 
 
-async def require_farmers_mod(bot, interaction: discord.Interaction) -> None:
+async def require_farmers_mod(bot, interaction: discord_utils.Interaction) -> None:
     user = interaction.user
-    if not isinstance(user, discord.Member):
+    if not isinstance(user, discord_utils.Member):
         raise UnauthorizedException("This command must be used in a guild.")
 
     if user.guild_permissions.administrator:

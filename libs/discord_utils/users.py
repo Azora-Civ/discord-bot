@@ -4,19 +4,19 @@ import discord
 from discord import Member
 
 import config as cfg
-from libs.discord.general import get_guild
+from libs.discord_utils.general import get_guild
 
 
-async def get_member(client, user_id: int) -> Member | None:
-    guild = await get_guild(client)
+async def get_member(user_id: int) -> Member | None:
+    guild = await get_guild()
     try:
         return guild.get_member(user_id) or await guild.fetch_member(user_id)
     except discord.NotFound:
         return None
 
 
-async def get_members(client) -> Sequence[Member]:
-    guild = await get_guild(client)
+async def get_members() -> Sequence[Member]:
+    guild = await get_guild()
     return guild.members
 
 

@@ -1,7 +1,7 @@
 import binascii
 import zlib
 
-import discord
+import discord_utils
 
 from libs.encoding import deflate_text, inflate_text
 from libs.exceptions import BadRequestException
@@ -10,17 +10,17 @@ from permissions.models import Permission, PermissionLevel
 
 
 class NameLayerImportModal(
-    discord.ui.Modal,
+    discord_utils.ui.Modal,
     title="NameLayer membership import",
 ):
-    info = discord.ui.TextDisplay(
+    info = discord_utils.ui.TextDisplay(
         "Copy the text sequence below to clipboard and run the jsmacros script at the right position. "
         "Afterwards paste the results back."
     )
 
-    macro_input = discord.ui.TextInput(
+    macro_input = discord_utils.ui.TextInput(
         label="jsmacros input, replace with output.",
-        style=discord.TextStyle.paragraph,
+        style=discord_utils.TextStyle.paragraph,
         required=True,
         max_length=4000,
     )
@@ -34,7 +34,7 @@ class NameLayerImportModal(
         # TextInput values must be configured on the instance.
         self.macro_input.default = compressed_input
 
-    async def on_submit(self, interaction: discord.Interaction) -> None:
+    async def on_submit(self, interaction: discord_utils.Interaction) -> None:
         async with try_accept(interaction) as should_process:
             if not should_process:
                 return

@@ -1,9 +1,9 @@
-import discord
+import discord_utils
 
 from libs.interactions import try_accept
 
 
-async def approve_registration(cog, interaction: discord.Interaction, *, force: bool) -> None:
+async def approve_registration(cog, interaction: discord_utils.Interaction, *, force: bool) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return
@@ -14,7 +14,7 @@ async def approve_registration(cog, interaction: discord.Interaction, *, force: 
         await cog._send_permission_commands(interaction, citizen)
 
 
-async def deny_registration(cog, interaction: discord.Interaction) -> None:
+async def deny_registration(cog, interaction: discord_utils.Interaction) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return

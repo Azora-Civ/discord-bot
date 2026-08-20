@@ -1,5 +1,5 @@
-import discord
-from discord import Member
+import discord_utils
+from discord_utils import Member
 
 from citizens.helpers import ign_from_user
 from libs.interactions import try_accept
@@ -14,7 +14,7 @@ from permissions.ui.panels.commands import permission_command_embeds
 
 async def fix_permissions(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
     namelayer: str | None,
     user: Member | None,
@@ -35,7 +35,7 @@ async def fix_permissions(
 
 async def list_permissions(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
     namelayer: str | None,
     user: Member | None,
@@ -62,7 +62,7 @@ async def list_permissions(
         await interaction.edit_original_response(content=None, **await user_permission_panel(cog.bot, ign, ign))
 
 
-async def my_permissions(cog, interaction: discord.Interaction) -> None:
+async def my_permissions(cog, interaction: discord_utils.Interaction) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return

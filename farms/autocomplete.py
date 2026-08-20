@@ -1,7 +1,7 @@
 import re
 
-import discord
-from discord import app_commands
+import discord_utils
+from discord_utils import app_commands
 
 from libs.autocomplete import choices
 
@@ -9,7 +9,7 @@ FARM_LAYER_REGEX = re.compile(r"^(?P<base>.+?)\s+L\d+$", re.IGNORECASE)
 
 
 async def farm_autocomplete(
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     current: str,
 ) -> list[app_commands.Choice[str]]:
     service = getattr(interaction.client, "farm_service", None)

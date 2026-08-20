@@ -1,8 +1,8 @@
-import discord
-from discord import Member
+import discord_utils
+from discord_utils import Member
 
 from citizens.helpers import ign_from_user
-from libs.discord import is_mod
+from libs.discord_utils import is_mod
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
 from permissions.group_model import GroupPermission
@@ -14,11 +14,11 @@ from permissions.ui.panels.configured import configured_permissions_panel
 
 async def set_permission(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
     namelayer: str,
     level: PermissionLevel,
-    role: discord.Role | None,
+    role: discord_utils.Role | None,
     user: Member | None,
     ign: str | None,
 ) -> None:
@@ -60,9 +60,9 @@ async def set_permission(
 
 async def configured_permissions(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
-    role: discord.Role | None,
+    role: discord_utils.Role | None,
     user: Member | None,
     ign: str | None,
     namelayer: str | None,
@@ -95,7 +95,7 @@ async def configured_permissions(
             view.message = response
 
 
-async def import_memberships(cog, interaction: discord.Interaction) -> None:
+async def import_memberships(cog, interaction: discord_utils.Interaction) -> None:
     async with try_accept(interaction, defer=False) as should_process:
         if not should_process:
             return

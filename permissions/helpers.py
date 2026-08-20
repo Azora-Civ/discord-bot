@@ -1,8 +1,8 @@
-from discord import Member
-from discord.ext import commands
+from discord_utils import Member
+from discord_utils.ext import commands
 
 from citizens.helpers import ign_from_user
-from libs.discord import get_guild, get_member
+from libs.discord_utils import get_guild, get_member
 from libs.exceptions import BadRequestException, NotFoundException
 from permissions.ui.panels.list import permission_list_members, permission_list_namelayers
 

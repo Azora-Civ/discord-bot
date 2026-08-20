@@ -1,4 +1,4 @@
-import discord
+import discord_utils
 
 from libs.exceptions import BadStateException
 from libs.interactions import try_accept
@@ -6,17 +6,17 @@ from registration.helpers import require_registration_manager
 from registration.ui.modals.citizen_application import citizen_application_modal
 
 
-class RegistrationResponseView(discord.ui.View):
+class RegistrationResponseView(discord_utils.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(
+    @discord_utils.ui.button(
         label="Edit",
         emoji="✏️",
-        style=discord.ButtonStyle.secondary,
+        style=discord_utils.ButtonStyle.secondary,
         custom_id="registration_response_view:edit_citizen",
     )
-    async def edit_citizen(self, interaction: discord.Interaction, button: discord.ui.Button):
+    async def edit_citizen(self, interaction: discord_utils.Interaction, button: discord_utils.ui.Button):
         async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
@@ -27,7 +27,7 @@ class RegistrationResponseView(discord.ui.View):
             await interaction.response.send_modal(await citizen_application_modal(interaction.client.db, registration))
 
 
-async def _get_registration(interaction: discord.Interaction):
+async def _get_registration(interaction: discord_utils.Interaction):
     thread_id = interaction.channel_id
     registration = await interaction.client.db.registrations.fetch_by_thread_id(thread_id)
     if registration is None:

@@ -2,7 +2,7 @@ import logging
 import re
 import time
 
-import discord
+import discord_utils
 
 import config as cfg
 from farms.names import clean_name
@@ -15,7 +15,7 @@ KIRA_PUBLIC_PING_PLACEHOLDER = "<@!>"
 KIRA_PRIVATE_PING_PLACEHOLDER = "<@!p>"
 
 
-async def handle_kira_message(bot, service, message: discord.Message) -> None:
+async def handle_kira_message(bot, service, message: discord_utils.Message) -> None:
     if message.author.id != cfg.KIRA_USER_ID:
         return
 
@@ -32,7 +32,7 @@ async def handle_kira_message(bot, service, message: discord.Message) -> None:
         log.info("Ignored Kira farm event for unknown farm: %s", farm_name)
 
 
-async def _relay_kira_ping(bot, message: discord.Message) -> None:
+async def _relay_kira_ping(bot, message: discord_utils.Message) -> None:
     if not _has_kira_ping_placeholder(message.content):
         return
 
@@ -48,16 +48,16 @@ async def _relay_kira_ping(bot, message: discord.Message) -> None:
     await _send_relay(bot, message, citizen.user_id)
 
 
-async def _send_relay(bot, message: discord.Message, user_id: int) -> None:
+async def _send_relay(bot, message: discord_utils.Message, user_id: int) -> None:
     relay_content = _replace_kira_ping_placeholder(message.content, user_id)
-    allowed_mentions = discord.AllowedMentions(everyone=False, roles=False, users=True)
+    allowed_mentions = discord_utils.AllowedMentions(everyone=False, roles=False, users=True)
     try:
         if KIRA_PRIVATE_PING_PLACEHOLDER in message.content:
             user = bot.get_user(user_id) or await bot.fetch_user(user_id)
             await user.send(relay_content, allowed_mentions=allowed_mentions)
             return
         await message.channel.send(relay_content, allowed_mentions=allowed_mentions)
-    except discord.HTTPException:
+    except discord_utils.HTTPException:
         log.exception("Failed to relay Kira ping for user: %s", user_id)
 
 
@@ -82,15 +82,15 @@ def _replace_kira_ping_placeholder(content: str, user_id: int) -> str:
     return content.replace(KIRA_PRIVATE_PING_PLACEHOLDER, mention).replace(KIRA_PUBLIC_PING_PLACEHOLDER, mention)
 
 
-async def _delete_kira_ping_message(message: discord.Message) -> bool:
+async def _delete_kira_ping_message(message: discord_utils.Message) -> bool:
     try:
         await message.delete()
-    except discord.NotFound:
+    except discord_utils.NotFound:
         return True
-    except discord.Forbidden:
+    except discord_utils.Forbidden:
         log.exception("Missing permissions to delete Kira ping message: %s", message.id)
         return False
-    except discord.HTTPException:
+    except discord_utils.HTTPException:
         log.exception("Failed to delete Kira ping message: %s", message.id)
         return False
     return True

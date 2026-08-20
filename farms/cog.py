@@ -1,6 +1,8 @@
-import discord
-from discord import app_commands
-from discord.ext import commands, tasks
+from typing import TYPE_CHECKING
+
+import discord_utils
+from discord_utils import app_commands
+from discord_utils.ext import commands, tasks
 
 import config as cfg
 from farms.autocomplete import farm_autocomplete
@@ -11,13 +13,16 @@ from farms.kira import handle_kira_message
 from farms.panel_refresh import refresh_panel_after_change
 from libs.events import FarmChangedEvent
 
+if TYPE_CHECKING:
+    from main import RoyalSteward
+
 PANEL_REFRESH_SECONDS = 60
 
 
 class FarmTrackCog(commands.Cog):
-    def __init__(self, bot: commands.Bot):
+    def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
-        self.service = bot.farm_service
+        self.service = bot.services.farms
 
     async def cog_load(self) -> None:
         self.bot.events.subscribe(FarmChangedEvent, self.handle_farm_changed)
@@ -32,80 +37,52 @@ class FarmTrackCog(commands.Cog):
         description="Commands for tracking farms.",
     )
 
-    @root_group.command(
-        name="set",
-        description="[FARMERS MOD] Set or delete a farm. Passing only name deletes it.",
-    )
-    @app_commands.describe(
-        name="Farm name.",
-        posxyz="Farm position, for example: 123 64 -456.",
-        regrow_time="Regrow interval, for example: 12h 35m, 90m, or 30m 2h.",
-        farm_time="Expected farming duration, for example: 30m.",
-        requirements="Optional farming requirements.",
-        info="Optional farm info.",
-        layers="Optional number of farm layers to create or keep.",
-    )
-    @app_commands.autocomplete(name=farm_autocomplete)
-    async def set(
-        self,
-        interaction: discord.Interaction,
-        name: str,
-        posxyz: str | None = None,
-        regrow_time: str | None = None,
-        farm_time: str | None = None,
-        requirements: str | None = None,
-        info: str | None = None,
-        layers: int | None = None,
-    ) -> None:
-        await manage.set_farm(
-            self,
-            interaction,
-            name=name,
-            posxyz=posxyz,
-            regrow_time=regrow_time,
-            farm_time=farm_time,
-            requirements=requirements,
-            info=info,
-            layers=layers,
+    set = app_commands.autocomplete(name=farm_autocomplete)(
+        app_commands.describe(
+            name="Farm name.",
+            posxyz="Farm position, for example: 123 64 -456.",
+            regrow_time="Regrow interval, for example: 12h 35m, 90m, or 30m 2h.",
+            farm_time="Expected farming duration, for example: 30m.",
+            requirements="Optional farming requirements.",
+            info="Optional farm info.",
+            layers="Optional number of farm layers to create or keep.",
+        )(
+            root_group.command(
+                name="set",
+                description="[FARMERS MOD] Set or delete a farm. Passing only name deletes it.",
+            )(manage.set_farm)
         )
-
-    @root_group.command(
-        name="set_farmers_mod",
-        description="[ADMIN] Set the role permitted to make farm changes.",
     )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def set_farmers_mod(
-        self,
-        interaction: discord.Interaction,
-        role: discord.Role,
-    ) -> None:
-        await manage.set_farmers_mod(self, interaction, role=role)
 
-    @root_group.command(
-        name="view",
-        description="View a tracked farm.",
+    set_farmers_mod = app_commands.checks.has_permissions(administrator=True)(
+        app_commands.default_permissions(administrator=True)(
+            root_group.command(
+                name="set_farmers_mod",
+                description="[ADMIN] Set the role permitted to make farm changes.",
+            )(manage.set_farmers_mod)
+        )
     )
-    @app_commands.describe(name="Farm name.")
-    @app_commands.autocomplete(name=farm_autocomplete)
-    async def view(
-        self,
-        interaction: discord.Interaction,
-        name: str,
-    ) -> None:
-        await view_command.view_farm(self, interaction, name=name)
 
-    @root_group.command(
-        name="panel",
-        description="[ADMIN] Create or replace the live farms panel in this channel.",
+    view = app_commands.autocomplete(name=farm_autocomplete)(
+        app_commands.describe(name="Farm name.")(
+            root_group.command(
+                name="view",
+                description="View a tracked farm.",
+            )(view_command.view_farm)
+        )
     )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def panel(self, interaction: discord.Interaction) -> None:
-        await panel_command.post_panel(self, interaction)
+
+    panel = app_commands.checks.has_permissions(administrator=True)(
+        app_commands.default_permissions(administrator=True)(
+            root_group.command(
+                name="panel",
+                description="[ADMIN] Create or replace the live farms panel in this channel.",
+            )(panel_command.post_panel)
+        )
+    )
 
     @commands.Cog.listener()
-    async def on_message(self, message: discord.Message) -> None:
+    async def on_message(self, message: discord_utils.Message) -> None:
         await handle_kira_message(self.bot, self.service, message)
 
     @tasks.loop(seconds=PANEL_REFRESH_SECONDS)
@@ -123,5 +100,5 @@ class FarmTrackCog(commands.Cog):
         await refresh_panel_after_change(self.bot)
 
 
-async def setup(bot: commands.Bot) -> None:
+async def setup(bot: "RoyalSteward") -> None:
     await bot.add_cog(FarmTrackCog(bot), guild=cfg.GUILD)

@@ -1,5 +1,5 @@
-import discord
-from discord import Client, Member
+import discord_utils
+from discord_utils import Client, Member
 
 from libs.ui.paginated_panel import paginated_panel
 from permissions.helpers import (
@@ -46,10 +46,10 @@ def _permission_command_embeds(title: str, commands: list[str]) -> dict[str, obj
     if not commands:
         return paginated_panel(
             [
-                discord.Embed(
+                discord_utils.Embed(
                     title=title,
                     description="No commands needed.",
-                    color=discord.Color.green(),
+                    color=discord_utils.Color.green(),
                 )
             ]
         )
@@ -59,10 +59,10 @@ def _permission_command_embeds(title: str, commands: list[str]) -> dict[str, obj
 
     return paginated_panel(
         [
-            discord.Embed(
+            discord_utils.Embed(
                 title=f"{title} ({index}/{total})" if total > 1 else title,
                 description=f"{len(commands)} command(s):\n```{_join_commands(chunk)}```",
-                color=discord.Color.blue(),
+                color=discord_utils.Color.blue(),
             )
             for index, chunk in enumerate(chunks, start=1)
         ]

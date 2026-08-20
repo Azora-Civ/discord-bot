@@ -1,4 +1,4 @@
-import discord
+import discord_utils
 
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
@@ -6,12 +6,12 @@ from registration.helpers import require_registration_manager
 from registration.models import RegistrationStatus
 
 
-class RegistrationRecruiterView(discord.ui.View):
+class RegistrationRecruiterView(discord_utils.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.select(
-        cls=discord.ui.UserSelect,
+    @discord_utils.ui.select(
+        cls=discord_utils.ui.UserSelect,
         placeholder="Select recruiter",
         min_values=1,
         max_values=1,
@@ -19,8 +19,8 @@ class RegistrationRecruiterView(discord.ui.View):
     )
     async def select_recruiter(
         self,
-        interaction: discord.Interaction,
-        select: discord.ui.UserSelect,
+        interaction: discord_utils.Interaction,
+        select: discord_utils.ui.UserSelect,
     ) -> None:
         async with try_accept(interaction) as should_process:
             if not should_process:

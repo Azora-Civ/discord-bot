@@ -1,36 +1,36 @@
 import re
+from typing import TYPE_CHECKING
 
-import discord
-from discord import app_commands
-from discord.ext import commands
+import discord_utils
+from discord_utils import app_commands
+from discord_utils.ext import commands
 
 import config as cfg
 from citizens.autocomplete import ign_autocomplete
-from registration.actions import registration_from_thread, require_mod, send_permission_commands
 from libs.events import RegistrationChangedEvent
 from libs.exceptions import BadStateException
+from registration.actions import registration_from_thread, require_mod, send_permission_commands
 from registration.commands import configuration, decisions
 from registration.commands import recruiter as recruiter_command
-from registration.models import Registration, RegistrationStatus
 from registration.forum_posts import refresh_active_registration_posts, update_registration_message
+from registration.models import Registration
 from registration.snitch import cache_snitch_config, handle_registration_snitch
 from registration.ui.views.recruiter import RegistrationRecruiterView
 from registration.ui.views.registration import RegistrationView
 from registration.ui.views.response import RegistrationResponseView
 
+if TYPE_CHECKING:
+    from main import RoyalSteward
+
 
 class RegistrationCog(commands.Cog):
-    def __init__(self, bot: commands.Bot):
+    def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
-        self.service = bot.registration_service
+        self.service = bot.services.registrations
         self.bot.events.subscribe(RegistrationChangedEvent, self.handle_registration_changed)
         self.snitch_cache = False
         self.snitch_channel: int | None = None
         self.snitch_regex: re.Pattern[str] | None = None
-
-    @property
-    def key_values(self):
-        return self.bot.db.key_values
 
     async def cog_load(self) -> None:
         self.bot.create_task(
@@ -70,13 +70,13 @@ class RegistrationCog(commands.Cog):
         citizen = await self.service.accept_registration(registration, force)
         return citizen
 
-    async def _registration_from_thread(self, interaction: discord.Interaction) -> Registration:
+    async def _registration_from_thread(self, interaction: discord_utils.Interaction) -> Registration:
         return await registration_from_thread(self, interaction)
 
-    async def _require_mod(self, interaction: discord.Interaction, action: str) -> None:
+    async def _require_mod(self, interaction: discord_utils.Interaction, action: str) -> None:
         await require_mod(interaction, action)
 
-    async def _send_permission_commands(self, interaction: discord.Interaction, citizen) -> None:
+    async def _send_permission_commands(self, interaction: discord_utils.Interaction, citizen) -> None:
         await send_permission_commands(self, interaction, citizen)
 
     async def update_registration_message(self, registration: Registration):
@@ -87,89 +87,71 @@ class RegistrationCog(commands.Cog):
         description="Collection of commands used to configure citizen registration.",
     )
 
-    @root_group.command(
-        name="edit-panel",
-        description="[ADMIN] Edit the registration panel.",
+    edit_panel = app_commands.checks.has_permissions(administrator=True)(
+        app_commands.default_permissions(administrator=True)(
+            root_group.command(
+                name="edit-panel",
+                description="[ADMIN] Edit the registration panel.",
+            )(configuration.edit_panel)
+        )
     )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def edit_panel(self, interaction: discord.Interaction):
-        await configuration.edit_panel(self, interaction)
 
-    @root_group.command(
-        name="approve",
-        description="[MOD] Approve the registration in this thread.",
+    approve = app_commands.describe(force="Approve even if the registration snitch has not been hit.")(
+        root_group.command(
+            name="approve",
+            description="[MOD] Approve the registration in this thread.",
+        )(decisions.approve_registration)
     )
-    @app_commands.describe(force="Approve even if the registration snitch has not been hit.")
-    async def approve(self, interaction: discord.Interaction, force: bool = False):
-        await decisions.approve_registration(self, interaction, force=force)
 
-    @root_group.command(
+    deny = root_group.command(
         name="deny",
         description="[MOD] Deny the registration in this thread.",
-    )
-    async def deny(self, interaction: discord.Interaction):
-        await decisions.deny_registration(self, interaction)
+    )(decisions.deny_registration)
 
-    @root_group.command(
-        name="set-recruiter",
-        description="Set the recruiter for the registration in this thread.",
-    )
-    @app_commands.describe(
-        user="Discord user for the recruiting citizen.",
-        ign="In-game name for the recruiting citizen.",
-    )
-    @app_commands.autocomplete(ign=ign_autocomplete)
-    async def set_recruiter(
-        self,
-        interaction: discord.Interaction,
-        user: discord.Member | None = None,
-        ign: str | None = None,
-    ):
-        await recruiter_command.set_recruiter(self, interaction, user=user, ign=ign)
-
-    @root_group.command(name="panel", description="[ADMIN] Setup the registration panel here.")
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def panel(self, interaction: discord.Interaction):
-        await configuration.post_panel(self, interaction)
-
-    @root_group.command(
-        name="set-snitch",
-        description="[ADMIN] Setup the snitch to listen for and where to listen.",
-    )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def set_registration_snitch(
-        self,
-        interaction: discord.Interaction,
-        snitch: str,
-        snitch_group: str,
-        channel: discord.TextChannel,
-    ):
-        await configuration.set_registration_snitch(
-            self,
-            interaction,
-            snitch=snitch,
-            snitch_group=snitch_group,
-            channel=channel,
+    set_recruiter = app_commands.autocomplete(ign=ign_autocomplete)(
+        app_commands.describe(
+            user="Discord user for the recruiting citizen.",
+            ign="In-game name for the recruiting citizen.",
+        )(
+            root_group.command(
+                name="set-recruiter",
+                description="Set the recruiter for the registration in this thread.",
+            )(recruiter_command.set_recruiter)
         )
-
-    @root_group.command(
-        name="set-duchies",
-        description="[ADMIN] Setup the duchies to consider for registration.",
     )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def set_duchies(self, interaction: discord.Interaction):
-        await configuration.set_duchies(self, interaction)
+
+    panel = app_commands.checks.has_permissions(administrator=True)(
+        app_commands.default_permissions(administrator=True)(
+            root_group.command(name="panel", description="[ADMIN] Setup the registration panel here.")(
+                configuration.post_panel
+            )
+        )
+    )
+
+    set_registration_snitch = app_commands.checks.has_permissions(administrator=True)(
+        app_commands.default_permissions(administrator=True)(
+            root_group.command(
+                name="set-snitch",
+                description="[ADMIN] Setup the snitch to listen for and where to listen.",
+            )(configuration.set_registration_snitch)
+        )
+    )
+
+    set_duchies = app_commands.checks.has_permissions(administrator=True)(
+        app_commands.default_permissions(administrator=True)(
+            root_group.command(
+                name="set-duchies",
+                description="[ADMIN] Setup the duchies to consider for registration.",
+            )(configuration.set_duchies)
+        )
+    )
 
     @commands.Cog.listener()
-    async def on_message(self, message: discord.Message):
+    async def on_message(self, message: discord_utils.Message):
         await handle_registration_snitch(self, message)
 
 
-async def setup(bot: commands.Bot):
+async def setup(bot: "RoyalSteward"):
     await bot.add_cog(RegistrationCog(bot), guild=cfg.GUILD)
     bot.add_view(RegistrationView())
     bot.add_view(RegistrationResponseView())

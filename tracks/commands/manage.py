@@ -1,5 +1,5 @@
-import discord
-from discord import Member
+import discord_utils
+from discord_utils import Member
 
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
@@ -11,10 +11,10 @@ TRACKS_PAGE_SIZE = 10
 
 async def set_track(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
     name: str,
-    roles: list[discord.Role],
+    roles: list[discord_utils.Role],
 ) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
@@ -37,17 +37,17 @@ async def set_track(
         )
 
 
-async def list_tracks(cog, interaction: discord.Interaction) -> None:
+async def list_tracks(cog, interaction: discord_utils.Interaction) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return
 
         tracks = sorted(await cog.service.list_tracks(), key=lambda track: track.name.casefold())
         if not tracks:
-            embed = discord.Embed(
+            embed = discord_utils.Embed(
                 title="Role Tracks",
                 description="No role tracks configured.",
-                color=discord.Color.blurple(),
+                color=discord_utils.Color.blurple(),
             )
             await interaction.edit_original_response(content=None, embed=embed)
             return
@@ -57,7 +57,7 @@ async def list_tracks(cog, interaction: discord.Interaction) -> None:
         for index in range(0, len(tracks), TRACKS_PAGE_SIZE):
             page_tracks = tracks[index : index + TRACKS_PAGE_SIZE]
             page = (index // TRACKS_PAGE_SIZE) + 1
-            embed = discord.Embed(title="Role Tracks", color=discord.Color.blurple())
+            embed = discord_utils.Embed(title="Role Tracks", color=discord_utils.Color.blurple())
             for track in page_tracks:
                 embed.add_field(
                     name=track.name,
@@ -73,7 +73,7 @@ async def list_tracks(cog, interaction: discord.Interaction) -> None:
             view.message = response
 
 
-async def promote(cog, interaction: discord.Interaction, *, name: str, user: Member) -> None:
+async def promote(cog, interaction: discord_utils.Interaction, *, name: str, user: Member) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
@@ -105,7 +105,7 @@ async def promote(cog, interaction: discord.Interaction, *, name: str, user: Mem
         )
 
 
-async def demote(cog, interaction: discord.Interaction, *, name: str, user: Member) -> None:
+async def demote(cog, interaction: discord_utils.Interaction, *, name: str, user: Member) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
@@ -153,30 +153,30 @@ def _current_track_index(track: RoleTrack, user: Member) -> int | None:
     return max(indexes) if indexes else None
 
 
-def _track_embed(track_name: str, roles: list[discord.Role]) -> discord.Embed:
-    embed = discord.Embed(
+def _track_embed(track_name: str, roles: list[discord_utils.Role]) -> discord_utils.Embed:
+    embed = discord_utils.Embed(
         title=f"Track: {track_name}",
         description=" -> ".join(role.mention for role in roles),
-        color=discord.Color.blurple(),
+        color=discord_utils.Color.blurple(),
     )
     embed.set_footer(text=f"{len(roles)} role(s)")
     return embed
 
 
-def _role_id_track_line(guild: discord.Guild | None, role_ids: list[int]) -> str:
+def _role_id_track_line(guild: discord_utils.Guild | None, role_ids: list[int]) -> str:
     return " -> ".join(_role_mention(guild, role_id) for role_id in role_ids)
 
 
-def _role_mention(guild: discord.Guild | None, role_id: int) -> str:
+def _role_mention(guild: discord_utils.Guild | None, role_id: int) -> str:
     if guild is not None and guild.get_role(role_id) is None:
         return f"Deleted role ({role_id})"
 
     return f"<@&{role_id}>"
 
 
-def _movement_embed(title: str, description: str) -> discord.Embed:
-    return discord.Embed(
+def _movement_embed(title: str, description: str) -> discord_utils.Embed:
+    return discord_utils.Embed(
         title=title,
         description=description,
-        color=discord.Color.blurple(),
+        color=discord_utils.Color.blurple(),
     )

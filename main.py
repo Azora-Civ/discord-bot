@@ -5,14 +5,16 @@ import signal
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-import discord
-from discord.ext import commands
+import discord_utils
+from discord_utils.ext import commands
 
 from citizens.subscribers import register_event_subscribers
 from config import DB_PATH, GUILD, TOKEN
 from libs.container import ServiceContainer
 from libs.database import Database
 from setup_logging import setup_logging
+
+import globals
 
 setup_logging()
 log = logging.getLogger(__name__)
@@ -23,18 +25,12 @@ SHUTDOWN_TIMEOUT_SECONDS = 30
 class RoyalSteward(commands.Bot):
     # ===== Setup =====
     def __init__(self):
-        intents = discord.Intents.default()
+        intents = discord_utils.Intents.default()
         intents.message_content = True
         intents.members = True
 
         self.db = Database(DB_PATH)
         self.services = ServiceContainer.create(self.db)
-        self.events = self.services.events
-        self.citizen_service = self.services.citizens
-        self.registration_service = self.services.registrations
-        self.permission_service = self.services.permissions
-        self.farm_service = self.services.farms
-        self.track_service = self.services.tracks
 
         self.is_closing = False
         self._accepting_interactions = True
@@ -114,13 +110,14 @@ class RoyalSteward(commands.Bot):
         # 2. Close database
         await self.db.close()
 
-        # 3. Let discord.py do its cleanup
+        # 3. Let discord_utils.py do its cleanup
         await super().close()
         log.info("Bot shutdown complete")
 
 
 async def main():
     bot = RoyalSteward()
+    globals.bot = bot
 
     # Add OS signal handlers
     async def handle_signal(sig):

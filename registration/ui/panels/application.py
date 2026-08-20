@@ -1,10 +1,10 @@
 from urllib.parse import quote_plus
 
-import discord
-from discord import Client
+import discord_utils
+from discord_utils import Client
 
 import config as cfg
-from libs.discord import get_member
+from libs.discord_utils import get_member
 from registration.models import Registration, RegistrationStatus
 from registration.texts import CITIZEN_APPLICATION_MODAL_OTHER, CITIZEN_APPLICATION_MODAL_SELF
 from registration.ui.views.response import RegistrationResponseView
@@ -30,8 +30,8 @@ async def registration_panel(bot: Client, db, registration: Registration) -> dic
         if member is not None:
             applicant += (
                 f"\n**Discord Account Age:** "
-                f"{discord.utils.format_dt(member.created_at, 'D')} "
-                f"({discord.utils.format_dt(member.created_at, 'R')})"
+                f"{discord_utils.utils.format_dt(member.created_at, 'D')} "
+                f"({discord_utils.utils.format_dt(member.created_at, 'R')})"
             )
     else:
         applicant = (
@@ -40,9 +40,9 @@ async def registration_panel(bot: Client, db, registration: Registration) -> dic
             f"⚠️ This application is for **someone else**."
         )
 
-    embed = discord.Embed(
+    embed = discord_utils.Embed(
         title=f"{citizenship} Application",
-        color=discord.Color.gold(),
+        color=discord_utils.Color.gold(),
     )
 
     embed.add_field(

@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 import discord
 
 from citizens.models import Citizen
+from discord_utils.formatting import user_mention, relative_time
 from libs.ui.paginated_view import PaginationView
 
 PAGE_SIZE = 15
@@ -62,61 +63,12 @@ def citizen_list_panel(
     return {"embed": pages[0], "view": view}
 
 
-def citizen_panel(citizen: Citizen, *, color: discord.Color | None = None) -> discord.Embed:
-    embed = discord.Embed(
-        title=discord.utils.escape_markdown(citizen.in_game_name),
-        color=color or discord.Color.gold(),
-    )
-    embed.add_field(name="Citizenship", value=citizen.citizenship.value, inline=True)
-    embed.add_field(name="Discord", value=_discord_value(citizen), inline=True)
-    embed.add_field(name="Joined", value=_time_value(citizen.joined_at), inline=True)
-    embed.add_field(name="Last Online", value=_time_value(citizen.last_online), inline=True)
-    embed.add_field(name="Recruitments", value=str(citizen.data.recruitments), inline=True)
-    if citizen.id is not None:
-        embed.set_footer(text=f"Citizen ID: {citizen.id}")
-    return embed
-
-
-def citizen_stats_panel(total: int, active: int, active_days: int) -> discord.Embed:
-    inactive = total - active
-    embed = discord.Embed(
-        title="Citizen Stats",
-        color=discord.Color.gold(),
-    )
-    embed.add_field(name="Citizens", value=str(total), inline=True)
-    embed.add_field(name=f"Active ({active_days}d)", value=str(active), inline=True)
-    embed.add_field(name="Inactive", value=str(inactive), inline=True)
-    return embed
-
-
 def _citizen_line(citizen: Citizen) -> str:
-    discord_name = _discord_value(citizen)
+    discord_name = user_mention(citizen)
     return (
         f"**{discord.utils.escape_markdown(citizen.in_game_name)}** - {citizen.citizenship.value} - "
-        f"{discord_name} - last online {_relative_time(citizen.last_online)}"
+        f"{discord_name} - last online {relative_time(citizen.last_online)}"
     )
-
-
-def _discord_value(citizen: Citizen) -> str:
-    if citizen.user_id is None:
-        return "Unlinked"
-    return f"<@{citizen.user_id}>"
-
-
-def _time_value(value: datetime) -> str:
-    timestamp = int(_aware(value).timestamp())
-    return f"<t:{timestamp}:F>\n<t:{timestamp}:R>"
-
-
-def _relative_time(value: datetime) -> str:
-    return f"<t:{int(_aware(value).timestamp())}:R>"
-
-
-def _aware(value: datetime) -> datetime:
-    if value.tzinfo is None:
-        return value.replace(tzinfo=UTC)
-    return value
-
 
 def _footer(
     *,

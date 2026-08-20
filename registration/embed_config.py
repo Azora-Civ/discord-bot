@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-import discord
+import discord_utils
 
 
 @dataclass
@@ -12,8 +12,8 @@ class EmbedConfig:
     image_url: str | None = None
     footer: str | None = None
 
-    def create_embed(self) -> discord.Embed:
-        embed = discord.Embed(
+    def create_embed(self) -> discord_utils.Embed:
+        embed = discord_utils.Embed(
             title=self.title,
             description=self.description,
             colour=self.colour,

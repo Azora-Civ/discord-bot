@@ -1,11 +1,11 @@
 import discord
 
-from citizens.helpers import citizenship_color
 from citizens.models import Citizen, Citizenship
-from citizens.ui.panels import citizen_panel
+from discord_utils.messages import respond
+from discord_utils.users import is_mod
+from exceptions import BadRequestException
 from libs.exceptions import ShownException
 from libs.interactions import try_accept
-
 
 class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
     def __init__(self, citizen: Citizen):
@@ -64,22 +64,21 @@ class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
             if not should_process:
                 return
 
-            from citizens.ui.views import CitizenManagementView
+            if not await is_mod(interaction):
+                raise BadRequestException("You must be a mod or higher!")
 
-            service = interaction.client.citizen_service
-            citizen = await service.update_citizen(
-                self.citizen,
-                in_game_name=str(self.in_game_name.value),
-                user_id=_selected_user_id(self.discord_user_select),
-                citizenship=Citizenship[self.citizenship_select.values[0]],
-            )
+            from citizens.ui.citizen import citizen_panel
 
-            await interaction.response.edit_message(
-                embed=citizen_panel(
-                    citizen,
-                    color=await citizenship_color(interaction.client, citizen.citizenship),
-                ),
-                view=CitizenManagementView(citizen),
+            self.citizen.in_game_name = str(self.in_game_name.value)
+            self.citizen.user_id = _selected_user_id(self.discord_user_select)
+            self.citizen.citizenship = Citizenship[self.citizenship_select.values[0]]
+
+            await self.citizen.save()
+
+            await respond(
+                interaction,
+                ephemeral=False,
+                **await citizen_panel(interaction, self.citizen),
             )
 
     async def on_error(self, interaction: discord.Interaction, error: Exception):

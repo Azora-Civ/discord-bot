@@ -1,9 +1,9 @@
-import discord
+import discord_utils
 
 from libs.ui.paginated_view import PaginationView
 
 
-def paginated_panel(embeds: list[discord.Embed]) -> dict[str, object]:
+def paginated_panel(embeds: list[discord_utils.Embed]) -> dict[str, object]:
     if len(embeds) == 0:
         return {}
 

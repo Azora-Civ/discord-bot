@@ -1,11 +1,11 @@
-import discord
-from discord import app_commands
+import discord_utils
+from discord_utils import app_commands
 
 from libs.autocomplete import choices
 
 
 async def namelayer_autocomplete(
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     current: str,
 ) -> list[app_commands.Choice[str]]:
     db = interaction.client.db

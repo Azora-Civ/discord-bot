@@ -1,5 +1,5 @@
 from farms.ui.panels import panel_embed
-from libs.discord import get_message
+from libs.discord_utils import get_message
 
 import config as cfg
 

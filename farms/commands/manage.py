@@ -1,4 +1,4 @@
-import discord
+import discord_utils
 
 import config as cfg
 from farms.models import Farm
@@ -12,7 +12,7 @@ from libs.interactions import try_accept
 
 async def set_farm(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
     name: str,
     posxyz: str | None,
@@ -97,7 +97,7 @@ async def set_farm(
         )
 
 
-async def set_farmers_mod(cog, interaction: discord.Interaction, *, role: discord.Role) -> None:
+async def set_farmers_mod(cog, interaction: discord_utils.Interaction, *, role: discord_utils.Role) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return

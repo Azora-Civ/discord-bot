@@ -1,14 +1,14 @@
 import re
 import time
 
-import discord
+import discord_utils
 
 from farms.models import Farm, FarmState
 
 FARM_LAYER_REGEX = re.compile(r"^(?P<base>.+?)\s+L(?P<layer>\d+)$", re.IGNORECASE)
 
 
-def farm_embed(farm: Farm) -> discord.Embed:
+def farm_embed(farm: Farm) -> discord_utils.Embed:
     state, ready_at = _farm_state(farm)
 
     lines = [
@@ -39,15 +39,15 @@ def farm_embed(farm: Farm) -> discord.Embed:
         ]
     )
 
-    return discord.Embed(
+    return discord_utils.Embed(
         title=f"🌾 {farm.name}",
         description="\n".join(lines),
         color=_state_color(state),
-        timestamp=discord.utils.utcnow(),
+        timestamp=discord_utils.utils.utcnow(),
     )
 
 
-def layered_farm_embed(base_name: str, farms: list[tuple[int, Farm]]) -> discord.Embed:
+def layered_farm_embed(base_name: str, farms: list[tuple[int, Farm]]) -> discord_utils.Embed:
     ordered_farms = sorted(farms, key=lambda item: item[0])
     states = [_farm_state(farm)[0] for _, farm in ordered_farms]
     template = ordered_farms[0][1]
@@ -84,21 +84,21 @@ def layered_farm_embed(base_name: str, farms: list[tuple[int, Farm]]) -> discord
         ]
     )
 
-    return discord.Embed(
+    return discord_utils.Embed(
         title=f"🌾 {base_name}",
         description="\n".join(lines),
         color=_layered_state_color(states),
-        timestamp=discord.utils.utcnow(),
+        timestamp=discord_utils.utils.utcnow(),
     )
 
 
-async def panel_embed(bot) -> discord.Embed:
+async def panel_embed(bot) -> discord_utils.Embed:
     service = getattr(bot, "farm_service", None)
     farms = await service.fetch_all() if service is not None else await bot.db.farms.fetch_all()
-    embed = discord.Embed(
+    embed = discord_utils.Embed(
         title="Live Farm Updates",
-        color=discord.Color.green(),
-        timestamp=discord.utils.utcnow(),
+        color=discord_utils.Color.green(),
+        timestamp=discord_utils.utils.utcnow(),
     )
 
     if not farms:
@@ -243,20 +243,20 @@ def _farm_state(farm: Farm) -> tuple[FarmState, int | None]:
 
     return FarmState.UNKNOWN, None
 
-def _state_color(state: FarmState) -> discord.Color:
+def _state_color(state: FarmState) -> discord_utils.Color:
     if state == FarmState.FULLY_GROWN:
-        return discord.Color.green()
+        return discord_utils.Color.green()
     if state == FarmState.GROWING:
-        return discord.Color.gold()
-    return discord.Color.light_grey()
+        return discord_utils.Color.gold()
+    return discord_utils.Color.light_grey()
 
 
-def _layered_state_color(states: list[FarmState]) -> discord.Color:
+def _layered_state_color(states: list[FarmState]) -> discord_utils.Color:
     if all(state == FarmState.FULLY_GROWN for state in states):
-        return discord.Color.green()
+        return discord_utils.Color.green()
     if any(state == FarmState.GROWING for state in states):
-        return discord.Color.gold()
-    return discord.Color.light_grey()
+        return discord_utils.Color.gold()
+    return discord_utils.Color.light_grey()
 
 
 def _format_timestamp(value: int | None) -> str:

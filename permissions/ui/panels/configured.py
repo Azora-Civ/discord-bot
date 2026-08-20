@@ -1,4 +1,4 @@
-import discord
+import discord_utils
 
 from libs.ui.paginated_panel import paginated_panel
 from permissions.group_model import GroupPermission
@@ -11,7 +11,7 @@ def configured_permissions_panel(
     *,
     group_permissions: list[GroupPermission],
     user_permissions: list[Permission],
-    role_filter: discord.Role | None = None,
+    role_filter: discord_utils.Role | None = None,
     ign_filter: str | None = None,
     namelayer_filter: str | None = None,
 ) -> dict[str, object]:
@@ -28,10 +28,10 @@ def configured_permissions_panel(
     entries = sorted(entries, key=str.casefold)
 
     if not entries:
-        embed = discord.Embed(
+        embed = discord_utils.Embed(
             title="Configured Permissions",
             description="No configured permissions found.",
-            color=discord.Color.blurple(),
+            color=discord_utils.Color.blurple(),
         )
         footer = _footer(role_filter=role_filter, ign_filter=ign_filter, namelayer_filter=namelayer_filter)
         if footer:
@@ -42,10 +42,10 @@ def configured_permissions_panel(
     page_count = ((len(entries) - 1) // PAGE_SIZE) + 1
     for index in range(0, len(entries), PAGE_SIZE):
         page = (index // PAGE_SIZE) + 1
-        embed = discord.Embed(
+        embed = discord_utils.Embed(
             title="Configured Permissions",
             description="\n".join(entries[index : index + PAGE_SIZE]),
-            color=discord.Color.blurple(),
+            color=discord_utils.Color.blurple(),
         )
         footer = _footer(
             role_filter=role_filter,
@@ -71,7 +71,7 @@ def _user_permission_line(permission: Permission) -> str:
 
 def _matches_group_permission(
     permission: GroupPermission,
-    role_filter: discord.Role | None,
+    role_filter: discord_utils.Role | None,
     namelayer_filter: str | None,
 ) -> bool:
     if role_filter is not None and permission.role_id != role_filter.id:
@@ -100,7 +100,7 @@ def _matches_namelayer(value: str, namelayer_filter: str | None) -> bool:
 
 def _footer(
     *,
-    role_filter: discord.Role | None,
+    role_filter: discord_utils.Role | None,
     ign_filter: str | None,
     namelayer_filter: str | None,
     total: int | None = None,

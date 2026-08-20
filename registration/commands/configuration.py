@@ -1,4 +1,4 @@
-import discord
+import discord_utils
 
 import config as cfg
 from libs.interactions import try_accept
@@ -7,7 +7,7 @@ from registration.ui.modals.embed import RegistrationEmbedModal
 from registration.ui.panels.registration import get_embed_config, registration_panel
 
 
-async def edit_panel(cog, interaction: discord.Interaction) -> None:
+async def edit_panel(cog, interaction: discord_utils.Interaction) -> None:
     async with try_accept(interaction, defer=False, ephemeral=False) as should_process:
         if not should_process:
             return
@@ -16,7 +16,7 @@ async def edit_panel(cog, interaction: discord.Interaction) -> None:
         await interaction.response.send_modal(RegistrationEmbedModal(cog.bot.db, embed_config))
 
 
-async def post_panel(cog, interaction: discord.Interaction) -> None:
+async def post_panel(cog, interaction: discord_utils.Interaction) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return
@@ -28,11 +28,11 @@ async def post_panel(cog, interaction: discord.Interaction) -> None:
 
 async def set_registration_snitch(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
     snitch: str,
     snitch_group: str,
-    channel: discord.TextChannel,
+    channel: discord_utils.TextChannel,
 ) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
@@ -50,7 +50,7 @@ async def set_registration_snitch(
         )
 
 
-async def set_duchies(cog, interaction: discord.Interaction) -> None:
+async def set_duchies(cog, interaction: discord_utils.Interaction) -> None:
     async with try_accept(interaction, defer=False, ephemeral=False) as should_process:
         if not should_process:
             return

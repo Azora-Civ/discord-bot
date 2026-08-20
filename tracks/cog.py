@@ -1,6 +1,8 @@
-import discord
-from discord import Member, app_commands
-from discord.ext import commands
+from typing import TYPE_CHECKING
+
+import discord_utils
+from discord_utils import Member, app_commands
+from discord_utils.ext import commands
 
 import config as cfg
 from libs.exceptions import BadRequestException
@@ -8,11 +10,14 @@ from tracks.autocomplete import track_autocomplete
 from tracks.commands import manage
 from tracks.models import RoleTrack
 
+if TYPE_CHECKING:
+    from main import RoyalSteward
+
 
 class TracksCog(commands.Cog):
-    def __init__(self, bot: commands.Bot):
+    def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
-        self.service = bot.track_service
+        self.service = bot.services.tracks
 
     root_group = app_commands.Group(
         name="track",
@@ -28,18 +33,18 @@ class TracksCog(commands.Cog):
     @app_commands.autocomplete(name=track_autocomplete)
     async def set(
         self,
-        interaction: discord.Interaction,
+        interaction: discord_utils.Interaction,
         name: str,
-        role_1: discord.Role,
-        role_2: discord.Role | None = None,
-        role_3: discord.Role | None = None,
-        role_4: discord.Role | None = None,
-        role_5: discord.Role | None = None,
-        role_6: discord.Role | None = None,
-        role_7: discord.Role | None = None,
-        role_8: discord.Role | None = None,
-        role_9: discord.Role | None = None,
-        role_10: discord.Role | None = None,
+        role_1: discord_utils.Role,
+        role_2: discord_utils.Role | None = None,
+        role_3: discord_utils.Role | None = None,
+        role_4: discord_utils.Role | None = None,
+        role_5: discord_utils.Role | None = None,
+        role_6: discord_utils.Role | None = None,
+        role_7: discord_utils.Role | None = None,
+        role_8: discord_utils.Role | None = None,
+        role_9: discord_utils.Role | None = None,
+        role_10: discord_utils.Role | None = None,
     ) -> None:
         roles = [
             role
@@ -48,34 +53,36 @@ class TracksCog(commands.Cog):
         ]
         await manage.set_track(self, interaction, name=name, roles=roles)
 
-    @root_group.command(
-        name="list",
-        description="[ADMIN] List configured role tracks.",
+    list = app_commands.checks.has_permissions(administrator=True)(
+        app_commands.default_permissions(administrator=True)(
+            root_group.command(
+                name="list",
+                description="[ADMIN] List configured role tracks.",
+            )(manage.list_tracks)
+        )
     )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def list(self, interaction: discord.Interaction) -> None:
-        await manage.list_tracks(self, interaction)
 
-    @root_group.command(
-        name="promote",
-        description="[ADMIN] Move a user to the next role in a track.",
+    promote = app_commands.autocomplete(name=track_autocomplete)(
+        app_commands.checks.has_permissions(administrator=True)(
+            app_commands.default_permissions(administrator=True)(
+                root_group.command(
+                    name="promote",
+                    description="[ADMIN] Move a user to the next role in a track.",
+                )(manage.promote)
+            )
+        )
     )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    @app_commands.autocomplete(name=track_autocomplete)
-    async def promote(self, interaction: discord.Interaction, name: str, user: Member) -> None:
-        await manage.promote(self, interaction, name=name, user=user)
 
-    @root_group.command(
-        name="demote",
-        description="[ADMIN] Move a user to the previous role in a track.",
+    demote = app_commands.autocomplete(name=track_autocomplete)(
+        app_commands.checks.has_permissions(administrator=True)(
+            app_commands.default_permissions(administrator=True)(
+                root_group.command(
+                    name="demote",
+                    description="[ADMIN] Move a user to the previous role in a track.",
+                )(manage.demote)
+            )
+        )
     )
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    @app_commands.autocomplete(name=track_autocomplete)
-    async def demote(self, interaction: discord.Interaction, name: str, user: Member) -> None:
-        await manage.demote(self, interaction, name=name, user=user)
 
     async def _track(self, name: str) -> RoleTrack:
         return await self.service.get_track(name)
@@ -109,5 +116,5 @@ class TracksCog(commands.Cog):
         return bool(roles_to_remove or role_to_add)
 
 
-async def setup(bot: commands.Bot):
+async def setup(bot: "RoyalSteward"):
     await bot.add_cog(TracksCog(bot), guild=cfg.GUILD)

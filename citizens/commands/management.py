@@ -1,21 +1,27 @@
+from discord import app_commands
+
 import discord
 
-from citizens.helpers import citizenship_color
+from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen, Citizenship
-from citizens.ui.panels import citizen_panel
-from citizens.ui.views import CitizenManagementView
-from libs.discord import is_mod
+from citizens.ui.citizen import citizen_panel
+from libs.discord_utils.messages import respond
+from libs.discord_utils.users import is_mod
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 
 
+@app_commands.describe(
+    ign="In-game name for the new citizen/resident.",
+    citizenship="Citizenship type to assign.",
+    user="Optional Discord user to link.",
+)
 async def add_citizen(
     cog,
     interaction: discord.Interaction,
-    *,
     ign: str,
     citizenship: Citizenship,
-    user: discord.Member | None,
+    user: discord.Member | None = None,
 ) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
@@ -24,30 +30,30 @@ async def add_citizen(
         if not await is_mod(interaction):
             raise BadRequestException("You are not permitted to add citizens.")
 
-        citizen = await cog.service.create_citizen(
-            Citizen(
-                in_game_name=ign,
-                user_id=user.id if user is not None else None,
-                citizenship=citizenship,
-            ),
-            source="citizen_added_directly",
+        citizen = Citizen(
+            in_game_name=ign,
+            user_id=user.id if user is not None else None,
+            citizenship=citizenship,
         )
-        await interaction.edit_original_response(
+        await citizen.create()
+
+        await respond(
+            edit_original=True,
+            ephemeral=False,
+
             content=f"Added `{citizen.in_game_name}`.",
-            embed=citizen_panel(
-                citizen,
-                color=await citizenship_color(cog.bot, citizen.citizenship),
-            ),
-            view=CitizenManagementView(citizen),
+            **await citizen_panel(
+                interaction,
+                citizen
+            )
         )
 
-
+@app_commands.autocomplete(ign=ign_autocomplete)
 async def view_citizen(
     cog,
     interaction: discord.Interaction,
-    *,
-    user: discord.Member | None,
-    ign: str | None,
+    user: discord.Member | None = None,
+    ign: str | None = None,
 ) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
@@ -56,13 +62,21 @@ async def view_citizen(
         if user is None and ign is None:
             user = interaction.user
 
-        citizen = await cog.service.get_citizen(user_id=user.id if user else None, ign=ign)
-        msg = {
-            "embed": citizen_panel(
-                citizen,
-                color=await citizenship_color(cog.bot, citizen.citizenship),
+        citizen = None
+        if ign is not None:
+            citizen = await Citizen.get_or_none(in_game_name=ign)
+        elif user is not None:
+            citizen = await Citizen.get_or_none(user_id=user.id)
+
+        if citizen is None:
+            raise BadRequestException("Citizen not found.")
+
+        await respond(
+            edit_original=True,
+            ephemeral=True,
+
+            **await citizen_panel(
+                interaction,
+                citizen
             )
-        }
-        if await is_mod(interaction):
-            msg["view"] = CitizenManagementView(citizen)
-        await interaction.edit_original_response(content=None, **msg)
+        )

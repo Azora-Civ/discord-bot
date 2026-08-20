@@ -1,8 +1,8 @@
 from typing import Any
 
-import discord
-from discord import Message
-from discord.ext.commands import Bot
+import discord_utils
+from discord_utils import Message
+from discord_utils.ext.commands import Bot
 
 
 async def get_message(client: Bot, channel_id: int, message_id: int) -> Message | None:
@@ -10,11 +10,11 @@ async def get_message(client: Bot, channel_id: int, message_id: int) -> Message 
         channel = client.get_channel(channel_id) or await client.fetch_channel(channel_id)
         message = await channel.fetch_message(message_id)
         return message
-    except discord.NotFound:
+    except discord_utils.NotFound:
         return None
 
 async def respond(
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
     edit_original: bool = False,
     ephemeral: bool,
@@ -42,12 +42,12 @@ async def respond(
         )
 
 async def respond_if_empty(
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     **msg: Any,
 ) -> None:
     try:
         message = await interaction.original_response()
-    except discord.NotFound:
+    except discord_utils.NotFound:
         return
 
     if not any(

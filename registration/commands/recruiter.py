@@ -1,4 +1,4 @@
-import discord
+import discord_utils
 
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
@@ -7,9 +7,9 @@ from registration.helpers import require_registration_manager
 
 async def set_recruiter(
     cog,
-    interaction: discord.Interaction,
+    interaction: discord_utils.Interaction,
     *,
-    user: discord.Member | None,
+    user: discord_utils.Member | None,
     ign: str | None,
 ) -> None:
     async with try_accept(interaction) as should_process:
