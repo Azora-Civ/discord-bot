@@ -1,10 +1,9 @@
 from enum import StrEnum
 
-from _testcapi import awaitType
 from tortoise import Model, fields
-from tortoise.signals import pre_save, post_save, post_delete
+from tortoise.signals import pre_save, post_delete
 
-from citizens.helpers import sync_citizen_member
+from citizens.sync_citizen_discord import sync_citizen_member
 from exceptions import BadRequestException
 
 
