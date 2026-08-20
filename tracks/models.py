@@ -1,9 +1,11 @@
-from dataclasses import dataclass
+from tortoise import Model, fields
 
 
-@dataclass
-class RoleTrack:
-    name: str
-    role_ids: list[int]
+class RoleTrack(Model):
+    id = fields.IntField(pk=True)
+    name = fields.CharField(max_length=255, unique=True)
+    role_ids = fields.JSONField(default=list)
 
-    id: int | None = None
+    class Meta:
+        table = "role_tracks"
+        ordering = ("name",)

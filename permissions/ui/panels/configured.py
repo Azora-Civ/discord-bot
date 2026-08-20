@@ -1,6 +1,6 @@
 import discord_utils
 
-from libs.ui.paginated_panel import paginated_panel
+from libs.ui.paginated import paginated_panel
 from permissions.group_model import GroupPermission
 from permissions.models import Permission
 

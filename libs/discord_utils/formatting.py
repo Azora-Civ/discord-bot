@@ -20,3 +20,7 @@ def utc_based(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value
+
+
+def role_mention(role_id: int) -> str:
+    return f"<@&{role_id}>"

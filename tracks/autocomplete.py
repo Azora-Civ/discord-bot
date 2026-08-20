@@ -1,13 +1,13 @@
-import discord_utils
-from discord_utils import app_commands
+import discord
+from discord import app_commands
 
 from libs.autocomplete import choices
+from tracks.models import RoleTrack
 
 
 async def track_autocomplete(
-    interaction: discord_utils.Interaction,
+    interaction: discord.Interaction,
     current: str,
 ) -> list[app_commands.Choice[str]]:
-    service = getattr(interaction.client, "track_service", None)
-    tracks = await service.list_tracks() if service is not None else await interaction.client.db.role_tracks.fetch_all()
-    return choices((track.name for track in tracks), current)
+    track_names = await RoleTrack.all().values_list("name", flat=True)
+    return choices(track_names, current)

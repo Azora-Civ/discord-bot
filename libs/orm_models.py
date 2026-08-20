@@ -61,27 +61,6 @@ class GroupPermission(Model):
         unique_together = (("role_id", "namelayer"),)
 
 
-class RoleTrack(Model):
-    id = fields.IntField(pk=True)
-    name = fields.CharField(max_length=255, unique=True)
-
-    class Meta:
-        table = "role_tracks"
-        ordering = ("name",)
-
-
-class RoleTrackRole(Model):
-    id = fields.IntField(pk=True)
-    track_id = fields.IntField()
-    role_id = fields.BigIntField()
-    position = fields.IntField()
-
-    class Meta:
-        table = "role_track_roles"
-        ordering = ("position",)
-        unique_together = (("track_id", "role_id"), ("track_id", "position"))
-
-
 class Farm(Model):
     id = fields.IntField(pk=True)
     name = fields.CharField(max_length=255, unique=True)

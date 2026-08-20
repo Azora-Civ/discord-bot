@@ -1,12 +1,24 @@
-import discord_utils
+import discord
 
 from libs.interactions import try_accept
 
+def paginated_panel(embeds: list[discord.Embed]) -> dict[str, object]:
+    if len(embeds) == 0:
+        return {}
 
-class PaginationView(discord_utils.ui.View):
+    if len(embeds) == 1:
+        return {
+            "embed": embeds[0],
+        }
+
+    pv = PaginationView(embeds)
+
+    return {"embed": embeds[0], "view": pv }
+
+class PaginationView(discord.ui.View):
     def __init__(
         self,
-        pages: list[discord_utils.Embed],
+        pages: list[discord.Embed],
         *,
         author_id: int | None = None,
         timeout: float = 300,
@@ -19,7 +31,6 @@ class PaginationView(discord_utils.ui.View):
         self.pages = pages
         self.current_page = 0
         self.author_id = author_id
-        self.message: discord_utils.Message | None = None
 
         self._update_buttons()
 
@@ -31,7 +42,7 @@ class PaginationView(discord_utils.ui.View):
 
     async def _show_page(
         self,
-        interaction: discord_utils.Interaction,
+        interaction: discord.Interaction,
     ) -> None:
         self._update_buttons()
 
@@ -42,7 +53,7 @@ class PaginationView(discord_utils.ui.View):
 
     async def interaction_check(
         self,
-        interaction: discord_utils.Interaction,
+        interaction: discord.Interaction,
     ) -> bool:
         if self.author_id is None or interaction.user.id == self.author_id:
             return True
@@ -55,23 +66,17 @@ class PaginationView(discord_utils.ui.View):
 
     async def on_timeout(self) -> None:
         for item in self.children:
-            if isinstance(item, discord_utils.ui.Button):
+            if isinstance(item, discord.ui.Button):
                 item.disabled = True
 
-        if self.message is not None:
-            try:
-                await self.message.edit(view=self)
-            except discord_utils.HTTPException:
-                pass
-
-    @discord_utils.ui.button(
+    @discord.ui.button(
         emoji="◀️",
-        style=discord_utils.ButtonStyle.secondary,
+        style=discord.ButtonStyle.secondary,
     )
     async def previous_button(
         self,
-        interaction: discord_utils.Interaction,
-        button: discord_utils.ui.Button,
+        interaction: discord.Interaction,
+        button: discord.ui.Button,
     ) -> None:
         async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
@@ -80,26 +85,26 @@ class PaginationView(discord_utils.ui.View):
             self.current_page = max(0, self.current_page - 1)
             await self._show_page(interaction)
 
-    @discord_utils.ui.button(
+    @discord.ui.button(
         label="1/1",
-        style=discord_utils.ButtonStyle.secondary,
+        style=discord.ButtonStyle.secondary,
         disabled=True,
     )
     async def page_button(
         self,
-        interaction: discord_utils.Interaction,
-        button: discord_utils.ui.Button,
+        interaction: discord.Interaction,
+        button: discord.ui.Button,
     ) -> None:
         pass
 
-    @discord_utils.ui.button(
+    @discord.ui.button(
         emoji="▶️",
-        style=discord_utils.ButtonStyle.secondary,
+        style=discord.ButtonStyle.secondary,
     )
     async def next_button(
         self,
-        interaction: discord_utils.Interaction,
-        button: discord_utils.ui.Button,
+        interaction: discord.Interaction,
+        button: discord.ui.Button,
     ) -> None:
         async with try_accept(interaction, defer=False) as should_process:
             if not should_process:

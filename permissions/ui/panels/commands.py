@@ -1,7 +1,7 @@
 import discord_utils
 from discord_utils import Client, Member
 
-from libs.ui.paginated_panel import paginated_panel
+from libs.ui.paginated import paginated_panel
 from permissions.helpers import (
     corrected_namelayer,
     resolve_permission_target,

@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 import discord_utils
 
-from libs.ui.paginated_panel import paginated_panel
+from libs.ui.paginated import paginated_panel
 from permissions.models import Permission, PermissionLevel
 
 FIELDS_PER_EMBED = 2
