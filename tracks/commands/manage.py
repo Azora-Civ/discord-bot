@@ -2,7 +2,7 @@ import discord
 from discord import Member
 
 from libs.exceptions import BadRequestException
-from libs.interactions import respond
+from libs.interactions import try_accept
 from libs.ui.paginated_panel import paginated_panel
 from tracks.models import RoleTrack
 
@@ -16,7 +16,7 @@ async def set_track(
     name: str,
     roles: list[discord.Role],
 ) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 
@@ -38,7 +38,7 @@ async def set_track(
 
 
 async def list_tracks(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 
@@ -74,7 +74,7 @@ async def list_tracks(cog, interaction: discord.Interaction) -> None:
 
 
 async def promote(cog, interaction: discord.Interaction, *, name: str, user: Member) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 
@@ -106,7 +106,7 @@ async def promote(cog, interaction: discord.Interaction, *, name: str, user: Mem
 
 
 async def demote(cog, interaction: discord.Interaction, *, name: str, user: Member) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 

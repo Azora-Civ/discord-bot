@@ -1,7 +1,7 @@
 import discord
 
 from libs.exceptions import BadStateException
-from libs.interactions import respond
+from libs.interactions import try_accept
 from registration.helpers import require_registration_manager
 from registration.ui.modals.citizen_application import citizen_application_modal
 
@@ -17,7 +17,7 @@ class RegistrationResponseView(discord.ui.View):
         custom_id="registration_response_view:edit_citizen",
     )
     async def edit_citizen(self, interaction: discord.Interaction, button: discord.ui.Button):
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 

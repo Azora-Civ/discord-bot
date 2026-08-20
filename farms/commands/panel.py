@@ -3,11 +3,11 @@ import discord
 import config as cfg
 from farms.ui.panels import panel_embed
 from libs.exceptions import BadRequestException
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 async def post_panel(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction, ephemeral=True) as should_process:
+    async with try_accept(interaction, ephemeral=True) as should_process:
         if not should_process:
             return
 

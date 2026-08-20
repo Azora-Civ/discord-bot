@@ -7,7 +7,7 @@ from farms.layers import set_layered_farms
 from farms.names import clean_name, parse_interval, set_optional_text
 from farms.ui.panels import farm_embed
 from libs.exceptions import BadRequestException, NotFoundException
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 async def set_farm(
@@ -22,7 +22,7 @@ async def set_farm(
     info: str | None,
     layers: int | None,
 ) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 
@@ -98,7 +98,7 @@ async def set_farm(
 
 
 async def set_farmers_mod(cog, interaction: discord.Interaction, *, role: discord.Role) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 

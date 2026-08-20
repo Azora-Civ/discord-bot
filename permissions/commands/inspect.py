@@ -2,7 +2,7 @@ import discord
 from discord import Member
 
 from citizens.helpers import ign_from_user
-from libs.interactions import respond
+from libs.interactions import try_accept
 from permissions.helpers import (
     corrected_namelayer,
     namelayer_permission_panel,
@@ -20,7 +20,7 @@ async def fix_permissions(
     user: Member | None,
     ign: str | None,
 ) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 
@@ -41,7 +41,7 @@ async def list_permissions(
     user: Member | None,
     ign: str | None,
 ) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 
@@ -63,7 +63,7 @@ async def list_permissions(
 
 
 async def my_permissions(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 

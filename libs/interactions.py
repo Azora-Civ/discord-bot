@@ -1,22 +1,28 @@
-import inspect
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
 
 import discord
 
 from libs.exceptions import ShownException
+from libs.discord.messages import respond as _respond, respond_if_empty
+from libs.logger import get_caller_logger
 
 
 @asynccontextmanager
-async def respond(
+async def try_accept(
     interaction: discord.Interaction,
     *,
     defer: bool = True,
     ephemeral: bool = True,
     logger: logging.Logger | None = None,
 ) -> AsyncIterator[bool]:
+    """
+    Checks whether the bot is responding to an interaction.
+    Also manages the lifecycle of the interaction.
+    And ensures at least a response is made.
+    """
+
     bot = interaction.client
     logger = logger or get_caller_logger(depth=2)
 
@@ -66,61 +72,4 @@ async def respond(
 
         else:
             if deferred:
-                await _complete_if_empty(interaction)
-
-
-async def _respond(
-    interaction: discord.Interaction,
-    *,
-    edit_original: bool = False,
-    ephemeral: bool,
-    **message: Any,
-) -> None:
-    if edit_original:
-        await interaction.edit_original_response(**message)
-    elif not interaction.response.is_done():
-        await interaction.response.send_message(
-            ephemeral=ephemeral,
-            **message,
-        )
-    else:
-        await interaction.followup.send(
-            ephemeral=ephemeral,
-            **message,
-        )
-
-
-async def _complete_if_empty(
-    interaction: discord.Interaction,
-) -> None:
-    try:
-        message = await interaction.original_response()
-    except discord.NotFound:
-        return
-
-    if not any(
-        (
-            message.content,
-            message.embeds,
-            message.attachments,
-            message.components,
-        )
-    ):
-        await interaction.edit_original_response(content="Done.")
-
-
-def get_caller_logger(depth: int = 1) -> logging.Logger:
-    frame = inspect.currentframe()
-
-    try:
-        caller = frame
-
-        for _ in range(depth + 1):
-            if caller is None:
-                return logging.getLogger("__main__")
-
-            caller = caller.f_back
-
-        return logging.getLogger(caller.f_globals.get("__name__", "__main__"))
-    finally:
-        del frame
+                await respond_if_empty(interaction, content="Done.")

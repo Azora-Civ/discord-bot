@@ -5,7 +5,7 @@ import discord
 
 from libs.encoding import deflate_text, inflate_text
 from libs.exceptions import BadRequestException
-from libs.interactions import respond
+from libs.interactions import try_accept
 from permissions.models import Permission, PermissionLevel
 
 
@@ -35,7 +35,7 @@ class NameLayerImportModal(
         self.macro_input.default = compressed_input
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
-        async with respond(interaction) as should_process:
+        async with try_accept(interaction) as should_process:
             if not should_process:
                 return
 

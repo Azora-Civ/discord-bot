@@ -21,6 +21,7 @@ SHUTDOWN_TIMEOUT_SECONDS = 30
 
 
 class RoyalSteward(commands.Bot):
+    # ===== Setup =====
     def __init__(self):
         intents = discord.Intents.default()
         intents.message_content = True
@@ -41,46 +42,10 @@ class RoyalSteward(commands.Bot):
         self._interactions_idle = asyncio.Event()
         self._interactions_idle.set()
 
-        # Keep track of background tasks
-        self._background_tasks: set[asyncio.Task] = set()
-
         super().__init__(
             command_prefix="!",
             intents=intents,
         )
-
-    def create_task(self, coro, *, name: str | None = None) -> asyncio.Task:
-        """Create, track, and log failures from a background task."""
-        task = asyncio.create_task(coro, name=name)
-        self._background_tasks.add(task)
-        task.add_done_callback(self._background_tasks.discard)
-        task.add_done_callback(self._log_background_task_result)
-        return task
-
-    def _log_background_task_result(self, task: asyncio.Task) -> None:
-        if task.cancelled():
-            return
-
-        try:
-            task.result()
-        except Exception:
-            log.exception("Background task failed: %s", task.get_name())
-
-    @contextmanager
-    def interaction_lease(self) -> Iterator[bool]:
-        if not self._accepting_interactions:
-            yield False
-            return
-
-        self._active_interactions += 1
-        self._interactions_idle.clear()
-
-        try:
-            yield True
-        finally:
-            self._active_interactions -= 1
-            if self._active_interactions == 0:
-                self._interactions_idle.set()
 
     async def setup_hook(self) -> None:
         await self.db.connect()
@@ -95,38 +60,25 @@ class RoyalSteward(commands.Bot):
         log.info(f"Logged in as {self.user}")
         log.info(f"Synced {len(synced)} command(s)")
 
-    async def close(self):
-        if self.is_closing:
+    # ===== Secure Interaction =====
+    @contextmanager
+    def interaction_lease(self) -> Iterator[bool]:
+        """
+        Manage a counter of active interactions and an event for when none are active.
+        """
+        if not self._accepting_interactions:
+            yield False
             return
 
-        self.is_closing = True
+        self._active_interactions += 1
+        self._interactions_idle.clear()
 
-        log.info("Initiating shutdown...")
-
-        self._accepting_interactions = False
-
-        # 1. Wait for active interactions
-        await self.wait_for_interactions()
-
-        # 2. Cancel background tasks
-        if self._background_tasks:
-            log.info("Cancelling %d background task(s)", len(self._background_tasks))
-            for task in list(self._background_tasks):
-                if not task.done():
-                    task.cancel()
-
-            await asyncio.wait(self._background_tasks, timeout=10.0)
-
-        # 3. Close database
         try:
-            await self.db.close()
-            log.info("Database closed successfully")
-        except Exception:
-            log.exception("Error closing database")
-
-        # 4. Let discord.py do its cleanup
-        await super().close()
-        log.info("Bot shutdown complete")
+            yield True
+        finally:
+            self._active_interactions -= 1
+            if self._active_interactions == 0:
+                self._interactions_idle.set()
 
     async def wait_for_interactions(self) -> None:
         if self._active_interactions == 0:
@@ -145,9 +97,26 @@ class RoyalSteward(commands.Bot):
                 self._active_interactions,
             )
 
-    async def safe_shutdown(self) -> None:
-        if not self.is_closing:
-            asyncio.create_task(self.close())
+    # ===== Closing =====
+    async def close(self):
+        if self.is_closing:
+            return
+
+        self.is_closing = True
+
+        log.info("Initiating shutdown...")
+
+        self._accepting_interactions = False
+
+        # 1. Wait for active interactions
+        await self.wait_for_interactions()
+
+        # 2. Close database
+        await self.db.close()
+
+        # 3. Let discord.py do its cleanup
+        await super().close()
+        log.info("Bot shutdown complete")
 
 
 async def main():
@@ -156,7 +125,7 @@ async def main():
     # Add OS signal handlers
     async def handle_signal(sig):
         log.info(f"Received signal {sig.name}")
-        await bot.safe_shutdown()
+        await bot.close()
 
     if os.name == "posix":  # Linux / macOS
         loop = asyncio.get_running_loop()

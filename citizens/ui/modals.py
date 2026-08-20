@@ -4,7 +4,7 @@ from citizens.helpers import citizenship_color
 from citizens.models import Citizen, Citizenship
 from citizens.ui.panels import citizen_panel
 from libs.exceptions import ShownException
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
@@ -60,7 +60,7 @@ class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
         self.add_item(self.citizenship)
 
     async def on_submit(self, interaction: discord.Interaction):
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 

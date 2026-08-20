@@ -3,7 +3,7 @@ from discord import CheckboxGroupOption, SelectOption
 
 from citizens.models import Citizenship
 from libs.exceptions import BadRequestException, BadStateException
-from libs.interactions import respond
+from libs.interactions import try_accept
 from registration.duchy import Duchy
 from registration.models import Registration
 from registration.texts import (
@@ -108,7 +108,7 @@ class CitizenApplicationModal(discord.ui.Modal, title=CITIZEN_APPLICATION_MODAL_
         self.add_item(self.checks)
 
     async def on_submit(self, interaction: discord.Interaction):
-        async with respond(interaction) as should_process:
+        async with try_accept(interaction) as should_process:
             if not should_process:
                 return
 

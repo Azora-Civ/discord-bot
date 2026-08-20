@@ -1,7 +1,7 @@
 import discord
 
 from citizens.ui.panels import citizen_list_panel
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 async def list_citizens(
@@ -13,7 +13,7 @@ async def list_citizens(
     last_online_until: int,
     has_discord: bool | None,
 ) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 

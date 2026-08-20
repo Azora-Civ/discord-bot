@@ -4,7 +4,7 @@ from discord import Member
 from citizens.helpers import ign_from_user
 from libs.discord import is_mod
 from libs.exceptions import BadRequestException, BadStateException
-from libs.interactions import respond
+from libs.interactions import try_accept
 from permissions.group_model import GroupPermission
 from permissions.helpers import resolve_permission_target
 from permissions.models import Permission, PermissionLevel
@@ -22,7 +22,7 @@ async def set_permission(
     user: Member | None,
     ign: str | None,
 ) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 
@@ -67,7 +67,7 @@ async def configured_permissions(
     ign: str | None,
     namelayer: str | None,
 ) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 
@@ -96,7 +96,7 @@ async def configured_permissions(
 
 
 async def import_memberships(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction, defer=False) as should_process:
+    async with try_accept(interaction, defer=False) as should_process:
         if not should_process:
             return
 

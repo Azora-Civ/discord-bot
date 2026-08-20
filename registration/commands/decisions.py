@@ -1,10 +1,10 @@
 import discord
 
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 async def approve_registration(cog, interaction: discord.Interaction, *, force: bool) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 
@@ -15,7 +15,7 @@ async def approve_registration(cog, interaction: discord.Interaction, *, force: 
 
 
 async def deny_registration(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 

@@ -1,7 +1,7 @@
 import discord
 
 from libs.exceptions import BadRequestException
-from libs.interactions import respond
+from libs.interactions import try_accept
 from registration.models import Registration
 from registration.ui.modals.citizen_application import citizen_application_modal
 
@@ -21,7 +21,7 @@ class RegistrationView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button,
     ):
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 
@@ -50,7 +50,7 @@ class RegistrationView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button,
     ):
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 

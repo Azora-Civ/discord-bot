@@ -1,14 +1,14 @@
 import discord
 
 import config as cfg
-from libs.interactions import respond
+from libs.interactions import try_accept
 from registration.ui.modals.duchy import registration_duchy_modal
 from registration.ui.modals.embed import RegistrationEmbedModal
 from registration.ui.panels.registration import get_embed_config, registration_panel
 
 
 async def edit_panel(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction, defer=False, ephemeral=False) as should_process:
+    async with try_accept(interaction, defer=False, ephemeral=False) as should_process:
         if not should_process:
             return
 
@@ -17,7 +17,7 @@ async def edit_panel(cog, interaction: discord.Interaction) -> None:
 
 
 async def post_panel(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 
@@ -34,7 +34,7 @@ async def set_registration_snitch(
     snitch_group: str,
     channel: discord.TextChannel,
 ) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 
@@ -51,7 +51,7 @@ async def set_registration_snitch(
 
 
 async def set_duchies(cog, interaction: discord.Interaction) -> None:
-    async with respond(interaction, defer=False, ephemeral=False) as should_process:
+    async with try_accept(interaction, defer=False, ephemeral=False) as should_process:
         if not should_process:
             return
 

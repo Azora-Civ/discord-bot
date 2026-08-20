@@ -15,7 +15,6 @@ from tracks.repository import RoleTracksRepository
 
 log = logging.getLogger(__name__)
 
-
 class Database:
     def __init__(self, path: str):
         self.path = path
@@ -56,9 +55,13 @@ class Database:
             await repo.create_table()
 
     async def close(self) -> None:
-        if self.connection is not None:
-            await self.connection.close()
-            self.connection = None
+        try:
+            if self.connection is not None:
+                await self.connection.close()
+                self.connection = None
+            log.info("Database closed successfully")
+        except Exception:
+            log.exception("Error closing database")
 
     @asynccontextmanager
     async def transaction(self):

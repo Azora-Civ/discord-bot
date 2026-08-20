@@ -1,11 +1,11 @@
 import discord
 
 from citizens.ui.panels import citizen_stats_panel
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 async def citizen_stats(cog, interaction: discord.Interaction, *, active_days: int) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 

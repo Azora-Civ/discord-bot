@@ -5,7 +5,7 @@ from dataclasses import asdict
 import discord
 
 import config as cfg
-from libs.interactions import respond
+from libs.interactions import try_accept
 from registration.embed_config import EmbedConfig
 
 HEX_COLOUR_RE = re.compile(r"^#?[0-9a-fA-F]{6}$")
@@ -54,7 +54,7 @@ class RegistrationEmbedModal(discord.ui.Modal, title="Edit registration embed"):
         self.image_urls.default = f"{config.thumbnail_url or ''}|{config.image_url or ''}"
 
     async def on_submit(self, interaction: discord.Interaction):
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 

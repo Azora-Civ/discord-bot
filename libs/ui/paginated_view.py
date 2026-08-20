@@ -1,6 +1,6 @@
 import discord
 
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 class PaginationView(discord.ui.View):
@@ -73,7 +73,7 @@ class PaginationView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button,
     ) -> None:
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 
@@ -101,7 +101,7 @@ class PaginationView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button,
     ) -> None:
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 

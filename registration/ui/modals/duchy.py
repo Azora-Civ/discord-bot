@@ -5,7 +5,7 @@ from dataclasses import asdict
 import discord
 
 import config as cfg
-from libs.interactions import respond
+from libs.interactions import try_accept
 from registration.duchy import Duchy
 
 MAX_DUCHY_OPTIONS = 25
@@ -45,7 +45,7 @@ class RegistrationDuchyModal(discord.ui.Modal, title="Duchy Entry"):
     )
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
-        async with respond(interaction, defer=False) as should_process:
+        async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
 

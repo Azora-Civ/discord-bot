@@ -6,7 +6,7 @@ from citizens.ui.panels import citizen_panel
 from citizens.ui.views import CitizenManagementView
 from libs.discord import is_mod
 from libs.exceptions import BadRequestException
-from libs.interactions import respond
+from libs.interactions import try_accept
 
 
 async def add_citizen(
@@ -17,7 +17,7 @@ async def add_citizen(
     citizenship: Citizenship,
     user: discord.Member | None,
 ) -> None:
-    async with respond(interaction, ephemeral=False) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 
@@ -49,7 +49,7 @@ async def view_citizen(
     user: discord.Member | None,
     ign: str | None,
 ) -> None:
-    async with respond(interaction) as should_process:
+    async with try_accept(interaction) as should_process:
         if not should_process:
             return
 

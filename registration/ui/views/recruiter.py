@@ -1,7 +1,7 @@
 import discord
 
 from libs.exceptions import BadRequestException, BadStateException
-from libs.interactions import respond
+from libs.interactions import try_accept
 from registration.helpers import require_registration_manager
 from registration.models import RegistrationStatus
 
@@ -22,7 +22,7 @@ class RegistrationRecruiterView(discord.ui.View):
         interaction: discord.Interaction,
         select: discord.ui.UserSelect,
     ) -> None:
-        async with respond(interaction) as should_process:
+        async with try_accept(interaction) as should_process:
             if not should_process:
                 return
 
