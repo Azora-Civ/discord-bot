@@ -8,11 +8,10 @@ from contextlib import contextmanager
 import discord
 from discord.ext import commands
 
+from citizens.subscribers import register_event_subscribers
 from config import DB_PATH, GUILD, TOKEN
-from database import Database
-from services.citizen_service import CitizenService
-from services.permission_service import PermissionService
-from services.registration_service import RegistrationService
+from libs.container import ServiceContainer
+from libs.database import Database
 from setup_logging import setup_logging
 
 setup_logging()
@@ -28,9 +27,13 @@ class RoyalSteward(commands.Bot):
         intents.members = True
 
         self.db = Database(DB_PATH)
-        self.citizen_service = CitizenService(self.db)
-        self.registration_service = RegistrationService(self.db, self.citizen_service)
-        self.permission_service = PermissionService(self.db)
+        self.services = ServiceContainer.create(self.db)
+        self.events = self.services.events
+        self.citizen_service = self.services.citizens
+        self.registration_service = self.services.registrations
+        self.permission_service = self.services.permissions
+        self.farm_service = self.services.farms
+        self.track_service = self.services.tracks
 
         self.is_closing = False
         self._accepting_interactions = True
@@ -81,11 +84,12 @@ class RoyalSteward(commands.Bot):
 
     async def setup_hook(self) -> None:
         await self.db.connect()
-        await self.load_extension("cogs.citizens_cog")
-        await self.load_extension("cogs.registration_cog")
-        await self.load_extension("cogs.permissions_cog")
-        await self.load_extension("cogs.tracks_cog")
-        await self.load_extension("cogs.farm_track_cog")
+        register_event_subscribers(self)
+        await self.load_extension("citizens.cog")
+        await self.load_extension("registration.cog")
+        await self.load_extension("permissions.cog")
+        await self.load_extension("tracks.cog")
+        await self.load_extension("farms.cog")
 
         synced = await self.tree.sync(guild=GUILD)
         log.info(f"Logged in as {self.user}")
