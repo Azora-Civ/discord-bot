@@ -5,12 +5,10 @@ import signal
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-import discord_utils
-from discord_utils.ext import commands
+import discord
+from discord.ext import commands
 
-from citizens.subscribers import register_event_subscribers
-from config import DB_PATH, GUILD, TOKEN, GUILD_ID
-from libs.container import ServiceContainer
+from config import DB_PATH, TOKEN, GUILD_ID
 from libs.database import Database
 from setup_logging import setup_logging
 
@@ -21,16 +19,16 @@ log = logging.getLogger(__name__)
 
 SHUTDOWN_TIMEOUT_SECONDS = 30
 
+GUILD = discord.Object(id=GUILD_ID)
 
 class RoyalSteward(commands.Bot):
     # ===== Setup =====
     def __init__(self):
-        intents = discord_utils.Intents.default()
+        intents = discord.Intents.default()
         intents.message_content = True
         intents.members = True
 
         self.db = Database(DB_PATH)
-        self.services = ServiceContainer.create(self.db)
 
         self.is_closing = False
         self._accepting_interactions = True
@@ -44,8 +42,9 @@ class RoyalSteward(commands.Bot):
         )
 
     async def setup_hook(self) -> None:
+        globals.guild = await self.fetch_guild(GUILD_ID)
+
         await self.db.connect()
-        register_event_subscribers(self)
         await self.load_extension("citizens.cog")
         await self.load_extension("registration.cog")
         await self.load_extension("permissions.cog")
@@ -118,7 +117,6 @@ class RoyalSteward(commands.Bot):
 async def main():
     bot = RoyalSteward()
     globals.bot = bot
-    globals.guild = await bot.fetch_guild(GUILD_ID)
 
     # Add OS signal handlers
     async def handle_signal(sig):

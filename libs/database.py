@@ -25,10 +25,11 @@ class Database:
                     "models": {
                         "models": [
                             "citizens.models",
+                            "farms.models",
+                            "libs.key_value",
                             "permissions.models",
                             "registration.models",
                             "tracks.models",
-                            "libs.orm_models",
                         ],
                         "default_connection": "default",
                     },

@@ -1,10 +1,10 @@
 import logging
 
-import discord_utils
+import discord
 
 import config as cfg
 from citizens.models import Citizenship
-from libs.discord_utils import get_message
+from discord_utils.messages import get_message
 from libs.exceptions import BadStateException
 from registration.models import Registration, RegistrationStatus
 from registration.ui.panels.application import registration_panel
@@ -52,7 +52,7 @@ async def update_registration_message(cog, registration: Registration) -> None:
 
     await message.edit(**msg)
     await update_recruiter_message(cog, registration)
-    if tags and isinstance(message.channel, discord_utils.Thread):
+    if tags and isinstance(message.channel, discord.Thread):
         await message.channel.edit(applied_tags=tags)
 
 
@@ -69,19 +69,19 @@ async def update_recruiter_message(cog, registration: Registration) -> None:
     channel = cog.bot.get_channel(registration.data["thread_id"]) or await cog.bot.fetch_channel(
         registration.data["thread_id"]
     )
-    if isinstance(channel, discord_utils.Thread):
+    if isinstance(channel, discord.Thread):
         recruiter_message = await channel.send(**msg)
         registration.data["recruiter_message_id"] = recruiter_message.id
         if registration.status == RegistrationStatus.PENDING:
             await registration.save(update_fields=["data"])
 
 
-async def _registration_forum(bot) -> discord_utils.ForumChannel:
+async def _registration_forum(bot) -> discord.ForumChannel:
     if cfg.REGISTRATION_FORUM_ID is None:
         raise BadStateException("Registration forum is not configured.")
 
     channel = bot.get_channel(cfg.REGISTRATION_FORUM_ID) or await bot.fetch_channel(cfg.REGISTRATION_FORUM_ID)
-    if not isinstance(channel, discord_utils.ForumChannel):
+    if not isinstance(channel, discord.ForumChannel):
         raise BadStateException("Configured registration channel is not a forum channel.")
     return channel
 
@@ -109,7 +109,7 @@ async def _existing_recruiter_message(cog, registration: Registration):
     return await get_message(cog.bot, registration.data["thread_id"], registration.data["recruiter_message_id"])
 
 
-def _registration_tags(channel: discord_utils.ForumChannel, registration: Registration) -> list[discord_utils.ForumTag]:
+def _registration_tags(channel: discord.ForumChannel, registration: Registration) -> list[discord.ForumTag]:
     tag_ids = [
         STATUS_TAG_KEYS[registration.status],
         CITIZENSHIP_TAG_KEYS[registration.citizenship_type],
@@ -117,5 +117,5 @@ def _registration_tags(channel: discord_utils.ForumChannel, registration: Regist
     return [tag for tag_id in tag_ids if tag_id is not None for tag in [_forum_tag_by_id(channel, tag_id)] if tag]
 
 
-def _forum_tag_by_id(channel: discord_utils.ForumChannel, tag_id: int) -> discord_utils.ForumTag | None:
+def _forum_tag_by_id(channel: discord.ForumChannel, tag_id: int) -> discord.ForumTag | None:
     return next((tag for tag in channel.available_tags if tag.id == tag_id), None)

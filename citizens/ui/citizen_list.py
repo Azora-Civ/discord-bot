@@ -4,7 +4,7 @@ import discord
 
 from citizens.models import Citizen
 from discord_utils.formatting import relative_time, citizen_mention
-from libs.ui.paginated_view import PaginationView
+from ui.paginated import paginated_panel
 
 PAGE_SIZE = 15
 
@@ -16,7 +16,6 @@ def citizen_list_panel(
     last_online_since: int | None = None,
     last_online_until: int | None = None,
     has_discord: bool | None = None,
-    author_id: int | None = None,
 ) -> dict[str, object]:
     if not citizens:
         embed = discord.Embed(
@@ -56,12 +55,7 @@ def citizen_list_panel(
         )
         pages.append(embed)
 
-    if len(pages) == 1:
-        return {"embed": pages[0]}
-
-    view = PaginationView(pages, author_id=author_id)
-    return {"embed": pages[0], "view": view}
-
+    return paginated_panel(pages)
 
 def _citizen_line(citizen: Citizen) -> str:
     discord_name = citizen_mention(citizen)

@@ -1,5 +1,5 @@
-import discord_utils
-from discord_utils import app_commands
+import discord
+from discord import app_commands
 
 from libs.exceptions import BadStateException
 from libs.interactions import try_accept
@@ -8,7 +8,7 @@ from registration.forum_posts import update_registration_message
 
 
 @app_commands.describe(force="Approve even if the registration snitch has not been hit.")
-async def approve_registration(cog, interaction: discord_utils.Interaction, *, force: bool) -> None:
+async def approve_registration(cog, interaction: discord.Interaction, *, force: bool) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return
@@ -26,7 +26,7 @@ async def approve_registration(cog, interaction: discord_utils.Interaction, *, f
         await send_permission_commands(interaction, citizen)
 
 
-async def deny_registration(cog, interaction: discord_utils.Interaction) -> None:
+async def deny_registration(cog, interaction: discord.Interaction) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return

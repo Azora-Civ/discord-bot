@@ -1,4 +1,4 @@
-import discord_utils
+import discord
 from discord_utils.users import is_citizen_mod
 
 from citizens.models import Citizen
@@ -7,7 +7,7 @@ from permissions.ui.commands import permission_command_embeds
 from registration.models import Registration
 
 
-async def registration_from_thread(interaction: discord_utils.Interaction) -> Registration:
+async def registration_from_thread(interaction: discord.Interaction) -> Registration:
     registration = next(
         (
             registration
@@ -21,12 +21,12 @@ async def registration_from_thread(interaction: discord_utils.Interaction) -> Re
     return registration
 
 
-async def require_mod(interaction: discord_utils.Interaction, action: str) -> None:
+async def require_mod(interaction: discord.Interaction, action: str) -> None:
     if not await is_citizen_mod(interaction):
         raise BadRequestException(f"You are not permitted to {action} the registration.")
 
 
-async def send_permission_commands(interaction: discord_utils.Interaction, citizen: Citizen | None) -> None:
+async def send_permission_commands(interaction: discord.Interaction, citizen: Citizen | None) -> None:
     if citizen is None:
         await interaction.edit_original_response(content="Registration was already accepted.")
         return

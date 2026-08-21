@@ -1,11 +1,12 @@
 import re
 from typing import TYPE_CHECKING
 
-import discord_utils
-from discord_utils import app_commands
-from discord_utils.ext import commands
+import discord
+from discord import app_commands
+from discord.ext import commands
 
 import config as cfg
+import globals
 from registration.commands import configuration, decisions
 from registration.commands import recruiter as recruiter_command
 from registration.forum_posts import refresh_active_registration_posts
@@ -21,13 +22,12 @@ if TYPE_CHECKING:
 class RegistrationCog(commands.Cog):
     def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
-        self.service = bot.services.registrations
         self.snitch_cache = False
         self.snitch_channel: int | None = None
         self.snitch_regex: re.Pattern[str] | None = None
 
     async def cog_load(self) -> None:
-        self.bot.create_task(refresh_active_registration_posts(self), name="refresh_active_registration_posts")
+        await refresh_active_registration_posts(self)
 
     root_group = app_commands.Group(
         name="registration",
@@ -70,12 +70,12 @@ class RegistrationCog(commands.Cog):
     )(configuration.set_duchies)
 
     @commands.Cog.listener()
-    async def on_message(self, message: discord_utils.Message):
+    async def on_message(self, message: discord.Message):
         await handle_registration_snitch(self, message)
 
 
 async def setup(bot: "RoyalSteward"):
-    await bot.add_cog(RegistrationCog(bot), guild=cfg.GUILD)
+    await bot.add_cog(RegistrationCog(bot), guild=globals.guild)
     bot.add_view(RegistrationView())
     bot.add_view(RegistrationResponseView())
     bot.add_view(RegistrationRecruiterView())

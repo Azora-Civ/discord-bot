@@ -1,5 +1,5 @@
-import discord_utils
-from discord_utils import app_commands
+import discord
+from discord import app_commands
 
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
@@ -17,9 +17,9 @@ from registration.helpers import require_registration_manager
 @app_commands.autocomplete(ign=ign_autocomplete)
 async def set_recruiter(
     cog,
-    interaction: discord_utils.Interaction,
+    interaction: discord.Interaction,
     *,
-    user: discord_utils.Member | None,
+    user: discord.Member | None,
     ign: str | None,
 ) -> None:
     async with try_accept(interaction) as should_process:

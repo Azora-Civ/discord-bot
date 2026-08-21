@@ -7,6 +7,7 @@ from discord import app_commands
 from discord.ext import commands
 
 import config as cfg
+import globals
 from permissions.commands.fix import fix
 from permissions.commands.list_config import list_config
 from permissions.commands.list_permissions import list_permissions, my_permissions
@@ -28,7 +29,7 @@ class PermissionsCog(commands.Cog):
 
     root_group = app_commands.Group(
         name="perms",
-        description="Commands for binding a civ namelayer to a discord_utils role.",
+        description="Commands for binding a civ namelayer to a discord role.",
     )
 
     set = root_group.command(
@@ -91,4 +92,4 @@ class PermissionsCog(commands.Cog):
 
 
 async def setup(bot: "RoyalSteward"):
-    await bot.add_cog(PermissionsCog(bot), guild=cfg.GUILD)
+    await bot.add_cog(PermissionsCog(bot), guild=globals.guild)

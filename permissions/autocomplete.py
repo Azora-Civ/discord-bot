@@ -9,9 +9,6 @@ async def namelayer_autocomplete(
     interaction: discord.Interaction,
     current: str,
 ) -> list[app_commands.Choice[str]]:
-
-
-    db = interaction.client.db
     group_permissions = await GroupPermission.all()
     permissions = await Permission.all()
     permission_exceptions = await PermissionException.all()

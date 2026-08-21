@@ -17,7 +17,6 @@ from libs.interactions import try_accept
 )
 @app_commands.autocomplete(ign=ign_autocomplete)
 async def list_citizens(
-    cog,
     interaction: discord.Interaction,
     ign: str | None = None,
     last_online_since: app_commands.Range[int, -1, 3650] = 3650,
@@ -46,8 +45,7 @@ async def list_citizens(
             ign_filter=ign,
             last_online_since=last_online_since if last_online_since != 3650 else None,
             last_online_until=last_online_until if last_online_until != -1 else None,
-            has_discord=has_discord,
-            author_id=interaction.user.id,
+            has_discord=has_discord
         )
         response = await interaction.edit_original_response(content=None, **msg)
         if view := msg.get("view"):

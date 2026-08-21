@@ -17,7 +17,7 @@ async def citizen_panel(interaction, citizen: Citizen) -> dict[str, object]:
         title=discord.utils.escape_markdown(citizen.in_game_name),
         color=color or discord.Color.gold(),
     )
-    embed.add_field(name="Citizenship", value=citizen.citizenship.value, inline=True)
+    embed.add_field(name="Citizenship", value=citizen.citizenship.display_name, inline=True)
     embed.add_field(name="Discord", value=discord_mention(citizen.user_id) or "Unlinked", inline=True)
     embed.add_field(name="Joined", value=time_value(citizen.joined_at), inline=True)
     embed.add_field(name="Last Online", value=time_value(citizen.last_online), inline=True)

@@ -17,7 +17,6 @@ from libs.interactions import try_accept
     user="Optional Discord user to link.",
 )
 async def add_citizen(
-    cog,
     interaction: discord.Interaction,
     ign: str,
     citizenship: Citizenship,
@@ -50,7 +49,6 @@ async def add_citizen(
 
 @app_commands.autocomplete(ign=ign_autocomplete)
 async def view_citizen(
-    cog,
     interaction: discord.Interaction,
     user: discord.Member | None = None,
     ign: str | None = None,

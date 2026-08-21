@@ -10,7 +10,7 @@ from libs.interactions import try_accept
 
 @app_commands.default_permissions(administrator=True)
 @app_commands.checks.has_permissions(administrator=True)
-async def post_panel(cog, interaction: discord.Interaction) -> None:
+async def post_panel(interaction: discord.Interaction) -> None:
     async with try_accept(interaction, ephemeral=True) as should_process:
         if not should_process:
             return

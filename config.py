@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 
-import discord_utils
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -51,7 +50,6 @@ def _env_optional_int(name: str, *, minimum: int | None = None) -> int | None:
 # General
 TOKEN = _required_env("DISCORD_TOKEN")
 GUILD_ID = _env_int("GUILD_ID")
-GUILD = discord_utils.Object(id=GUILD_ID)
 KIRA_USER_ID = _env_int("KIRA_USER_ID", 952325487663939645)
 
 

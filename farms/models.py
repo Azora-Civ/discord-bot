@@ -60,11 +60,11 @@ class Farm(Model):
 
     @property
     def last_user(self) -> str:
-        return self.additional_data.get("last_user", None)
+        return self.additional_data.get("last_farmed_by", None)
 
     @last_user.setter
     def last_user(self, value: str):
-        self.additional_data["last_user"] = value
+        self.additional_data["last_farmed_by"] = value
 
     def get_state(self) -> tuple[FarmState, int | None]:
         now = int(time.time())

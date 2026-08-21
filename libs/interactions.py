@@ -2,7 +2,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-import discord_utils
+import discord
 
 from libs.exceptions import ShownException
 from libs.discord_utils.messages import respond as _respond, respond_if_empty
@@ -11,7 +11,7 @@ from libs.logger import get_caller_logger
 
 @asynccontextmanager
 async def try_accept(
-    interaction: discord_utils.Interaction,
+    interaction: discord.Interaction,
     *,
     defer: bool = True,
     ephemeral: bool = True,

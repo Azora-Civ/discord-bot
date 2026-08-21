@@ -1,9 +1,9 @@
 import re
 
-import discord_utils
+import discord
 
 import config as cfg
-from libs.orm_models import KeyValue
+from key_value import KeyValue
 
 
 async def _key_value(key: str) -> str | None:
@@ -26,7 +26,7 @@ async def cache_snitch_config(cog) -> None:
     cog.snitch_regex = re.compile(pattern)
 
 
-async def handle_registration_snitch(cog, message: discord_utils.Message) -> None:
+async def handle_registration_snitch(cog, message: discord.Message) -> None:
     if message.author.id != cfg.KIRA_USER_ID:
         return
 

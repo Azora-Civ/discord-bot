@@ -8,6 +8,7 @@ from discord import app_commands
 from discord.ext import commands
 
 import config as cfg
+import globals
 from citizens.commands import listing, management
 from citizens.commands import stats as stats_command
 from citizens.models import Citizen
@@ -22,7 +23,6 @@ SNITCH_HIT_REGEX = re.compile(r"`\[[^\]]+\]`\s+\*\*(.+?)\*\*\s+is at\s+.+")
 class CitizensCog(commands.Cog):
     def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
-        self.service = bot.services.citizens
 
     root_group = app_commands.Group(
         name="citizens",
@@ -65,4 +65,4 @@ class CitizensCog(commands.Cog):
 
 
 async def setup(bot: "RoyalSteward"):
-    await bot.add_cog(CitizensCog(bot), guild=cfg.GUILD)
+    await bot.add_cog(CitizensCog(bot), guild=globals.guild)

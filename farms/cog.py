@@ -5,6 +5,7 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 import config as cfg
+import globals
 from farms.commands.view import view_farm
 from farms.commands.panel import post_panel
 from farms.commands.set import set_farm
@@ -66,4 +67,4 @@ class FarmTrackCog(commands.Cog):
 
 
 async def setup(bot: "RoyalSteward") -> None:
-    await bot.add_cog(FarmTrackCog(bot), guild=cfg.GUILD)
+    await bot.add_cog(FarmTrackCog(bot), guild=globals.guild)

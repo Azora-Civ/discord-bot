@@ -6,7 +6,6 @@ from discord import Member, User
 import config as cfg
 import globals
 from key_value import KeyValue
-from libs.discord_utils.general import get_guild
 
 async def get_user(user_id: int) -> User | None:
     bot = globals.bot
@@ -21,7 +20,7 @@ def is_kira(user: User | Member | None):
 
 
 async def get_member(user_id: int) -> Member | None:
-    guild = await get_guild()
+    guild = globals.guild
     try:
         return guild.get_member(user_id) or await guild.fetch_member(user_id)
     except discord.NotFound:

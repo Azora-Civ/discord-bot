@@ -19,7 +19,6 @@ from permissions.ui.configured import configured_permissions_panel
 )
 @app_commands.autocomplete(ign=ign_autocomplete, namelayer=namelayer_autocomplete)
 async def list_config(
-    cog,
     interaction: discord.Interaction,
     *,
     role: discord.Role | None,

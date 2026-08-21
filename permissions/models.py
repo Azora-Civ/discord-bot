@@ -1,6 +1,5 @@
 from enum import Enum
 
-from _testcapi import awaitType
 from tortoise import Model, fields
 from tortoise.signals import post_save
 

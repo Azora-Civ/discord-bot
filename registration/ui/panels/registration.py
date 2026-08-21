@@ -1,7 +1,7 @@
 import json
 
 import config as cfg
-from libs.orm_models import KeyValue
+from key_value import KeyValue
 from registration.embed_config import EmbedConfig
 from registration.ui.views.registration import RegistrationView
 

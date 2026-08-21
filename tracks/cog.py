@@ -4,6 +4,7 @@ from discord import app_commands
 from discord.ext import commands
 
 import config as cfg
+import globals
 from tracks.commands.list import list_tracks
 from tracks.commands.set import set_track
 from tracks.commands.rerank import promote, demote
@@ -44,4 +45,4 @@ class TracksCog(commands.Cog):
 
 
 async def setup(bot: "RoyalSteward"):
-    await bot.add_cog(TracksCog(bot), guild=cfg.GUILD)
+    await bot.add_cog(TracksCog(bot), guild=globals.guild)

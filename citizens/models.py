@@ -3,14 +3,18 @@ from enum import StrEnum
 from tortoise import Model, fields
 from tortoise.signals import pre_save, post_delete
 
-from citizens.sync_citizen_discord import sync_citizen_member
 from exceptions import BadRequestException
 
 
 class Citizenship(StrEnum):
-    PRIMARY_CITIZEN = "Primary Citizen"
-    SECONDARY_CITIZEN = "Secondary Citizen"
-    RESIDENT = "Resident"
+    PRIMARY_CITIZEN = "PRIMARY_CITIZEN"
+    SECONDARY_CITIZEN = "SECONDARY_CITIZEN"
+    RESIDENT = "RESIDENT"
+
+    @property
+    def display_name(self):
+        return self.name.replace("_", " ").title()
+
 
 class Citizen(Model):
     id = fields.IntField(primary_key=True)
@@ -20,10 +24,19 @@ class Citizen(Model):
 
     citizenship = fields.CharEnumField(Citizenship)
 
-    recruitments = fields.IntField(default=0)
-
     joined_at = fields.DatetimeField(auto_now_add=True)
     last_online = fields.DatetimeField(auto_now_add=True)
+
+    data = fields.JSONField(default=dict)
+
+    @property
+    def recruitments(self) -> int:
+        return int(self.data.get("recruitments", 0))
+
+    @recruitments.setter
+    def recruitments(self, value: int):
+        self.data["recruitments"] = value
+
 
     @classmethod
     async def get_from_identifiers(cls, ign, user):
@@ -55,6 +68,8 @@ class Citizen(Model):
 
 @pre_save(Citizen)
 async def citizen_pre_save(sender, instance: Citizen, using_db, update_fields):
+    from citizens.sync_citizen_discord import sync_citizen_member
+
     if update_fields is not None and set(update_fields) <= {"last_online", "recruitments"}:
         return
 
@@ -82,6 +97,8 @@ async def citizen_pre_save(sender, instance: Citizen, using_db, update_fields):
 
 @post_delete(Citizen)
 async def citizen_post_delete(sender, instance: Citizen, using_db):
+    from citizens.sync_citizen_discord import sync_citizen_member
+
     if instance.user_id is None:
         return
 

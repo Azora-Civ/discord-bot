@@ -18,7 +18,6 @@ from farms.ui.farm_panel import farm_panel
     layers="Optional number of farm layers to create or keep.",
 )
 async def set_farm(
-    cog,
     interaction: discord.Interaction,
     *,
     name: str,

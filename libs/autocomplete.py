@@ -1,4 +1,4 @@
-from discord_utils import app_commands
+from discord import app_commands
 
 MAX_CHOICES = 25
 

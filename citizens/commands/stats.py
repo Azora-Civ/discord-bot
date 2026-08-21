@@ -1,12 +1,12 @@
 from datetime import timedelta, datetime, UTC
 
-import discord_utils
+import discord
 
 from citizens.models import Citizen
 from libs.interactions import try_accept
 
 
-async def citizen_stats(cog, interaction: discord_utils.Interaction, *, active_days: int) -> None:
+async def citizen_stats(interaction: discord.Interaction, *, active_days: int) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
@@ -26,9 +26,9 @@ async def citizen_stats(cog, interaction: discord_utils.Interaction, *, active_d
 
 def citizen_stats_panel(total: int, active: int, active_days: int):
     inactive = total - active
-    embed = discord_utils.Embed(
+    embed = discord.Embed(
         title="Citizen Stats",
-        color=discord_utils.Color.gold(),
+        color=discord.Color.gold(),
     )
     embed.add_field(name="Citizens", value=str(total), inline=True)
     embed.add_field(name=f"Active ({active_days}d)", value=str(active), inline=True)

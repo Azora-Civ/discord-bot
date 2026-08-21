@@ -1,9 +1,9 @@
-import discord_utils
-from discord_utils import app_commands
+import discord
+from discord import app_commands
 
 import config as cfg
+from key_value import KeyValue
 from libs.interactions import try_accept
-from libs.orm_models import KeyValue
 from registration.snitch import cache_snitch_config
 from registration.ui.modals.duchy import registration_duchy_modal
 from registration.ui.modals.embed import RegistrationEmbedModal
@@ -12,7 +12,7 @@ from registration.ui.panels.registration import get_embed_config, registration_p
 
 @app_commands.default_permissions(administrator=True)
 @app_commands.checks.has_permissions(administrator=True)
-async def edit_panel(cog, interaction: discord_utils.Interaction) -> None:
+async def edit_panel(interaction: discord.Interaction) -> None:
     async with try_accept(interaction, defer=False, ephemeral=False) as should_process:
         if not should_process:
             return
@@ -23,7 +23,7 @@ async def edit_panel(cog, interaction: discord_utils.Interaction) -> None:
 
 @app_commands.default_permissions(administrator=True)
 @app_commands.checks.has_permissions(administrator=True)
-async def post_panel(cog, interaction: discord_utils.Interaction) -> None:
+async def post_panel(interaction: discord.Interaction) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return
@@ -36,12 +36,11 @@ async def post_panel(cog, interaction: discord_utils.Interaction) -> None:
 @app_commands.default_permissions(administrator=True)
 @app_commands.checks.has_permissions(administrator=True)
 async def set_registration_snitch(
-    cog,
-    interaction: discord_utils.Interaction,
+    interaction: discord.Interaction,
     *,
     snitch: str,
     snitch_group: str,
-    channel: discord_utils.TextChannel,
+    channel: discord.TextChannel,
 ) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
@@ -61,7 +60,7 @@ async def set_registration_snitch(
 
 @app_commands.default_permissions(administrator=True)
 @app_commands.checks.has_permissions(administrator=True)
-async def set_duchies(cog, interaction: discord_utils.Interaction) -> None:
+async def set_duchies(interaction: discord.Interaction) -> None:
     async with try_accept(interaction, defer=False, ephemeral=False) as should_process:
         if not should_process:
             return

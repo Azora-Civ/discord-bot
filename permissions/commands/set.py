@@ -15,7 +15,6 @@ from permissions.ui.permission_changed import permission_changed_panel
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.default_permissions(administrator=True)
 async def set(
-    cog,
     interaction: discord.Interaction,
     namelayer: str,
     level: PermissionLevel,

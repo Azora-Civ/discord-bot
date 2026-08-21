@@ -1,5 +1,5 @@
-import discord_utils
-from discord_utils import CheckboxGroupOption, SelectOption
+import discord
+from discord import CheckboxGroupOption, SelectOption
 
 from citizens.models import Citizenship
 from libs.exceptions import BadRequestException, BadStateException
@@ -30,7 +30,7 @@ async def citizen_application_modal(registration: Registration):
     )
 
 
-class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_MODAL_TITLE):
+class CitizenApplicationModal(discord.ui.Modal, title=CITIZEN_APPLICATION_MODAL_TITLE):
     def __init__(
         self,
         duchies: list[Duchy],
@@ -41,7 +41,7 @@ class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_
         self.duchies = duchies
         texts = CITIZEN_APPLICATION_MODAL_SELF if registration.is_for_self else CITIZEN_APPLICATION_MODAL_OTHER
 
-        self.citizenship_select = discord_utils.ui.Select(
+        self.citizenship_select = discord.ui.Select(
             options=[
                 SelectOption(
                     label=citizenship.value,
@@ -51,25 +51,25 @@ class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_
                 for citizenship in Citizenship
             ],
         )
-        self.citizenship = discord_utils.ui.Label(
+        self.citizenship = discord.ui.Label(
             text=texts.citizenship_label,
             component=self.citizenship_select,
         )
 
-        self.in_game_name = discord_utils.ui.TextInput(
+        self.in_game_name = discord.ui.TextInput(
             label=texts.username_label,
             default=registration.in_game_name,
             max_length=32,
         )
 
-        self.about = discord_utils.ui.TextInput(
+        self.about = discord.ui.TextInput(
             label=texts.about_label,
-            style=discord_utils.TextStyle.paragraph,
+            style=discord.TextStyle.paragraph,
             default=registration.data.get("about", ""),
             max_length=2048,
         )
 
-        self.duchy_select = discord_utils.ui.Select(
+        self.duchy_select = discord.ui.Select(
             options=[
                 SelectOption(
                     label=duchy.name,
@@ -79,14 +79,14 @@ class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_
                 for duchy in duchies
             ],
         )
-        self.duchy = discord_utils.ui.Label(
+        self.duchy = discord.ui.Label(
             text=texts.duchy_label,
             component=self.duchy_select,
         )
 
-        self.checks = discord_utils.ui.Label(
+        self.checks = discord.ui.Label(
             text=texts.ack_label,
-            component=discord_utils.ui.CheckboxGroup(
+            component=discord.ui.CheckboxGroup(
                 options=[
                     CheckboxGroupOption(
                         label=texts.ack_law_label,
@@ -108,7 +108,7 @@ class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_
         self.add_item(self.duchy)
         self.add_item(self.checks)
 
-    async def on_submit(self, interaction: discord_utils.Interaction):
+    async def on_submit(self, interaction: discord.Interaction):
         async with try_accept(interaction) as should_process:
             if not should_process:
                 return

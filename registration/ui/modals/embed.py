@@ -2,41 +2,41 @@ import json
 import re
 from dataclasses import asdict
 
-import discord_utils
+import discord
 
 import config as cfg
+from key_value import KeyValue
 from libs.interactions import try_accept
-from libs.orm_models import KeyValue
 from registration.embed_config import EmbedConfig
 
 HEX_COLOUR_RE = re.compile(r"^#?[0-9a-fA-F]{6}$")
 
 
-class RegistrationEmbedModal(discord_utils.ui.Modal, title="Edit registration embed"):
-    embed_title = discord_utils.ui.TextInput(
+class RegistrationEmbedModal(discord.ui.Modal, title="Edit registration embed"):
+    embed_title = discord.ui.TextInput(
         label="Title",
         max_length=256,
     )
 
-    description = discord_utils.ui.TextInput(
+    description = discord.ui.TextInput(
         label="Description",
-        style=discord_utils.TextStyle.paragraph,
+        style=discord.TextStyle.paragraph,
         max_length=4000,
     )
 
-    colour = discord_utils.ui.TextInput(
+    colour = discord.ui.TextInput(
         label="Colour",
         placeholder="#5865F2",
         max_length=7,
     )
 
-    footer = discord_utils.ui.TextInput(
+    footer = discord.ui.TextInput(
         label="Footer",
         required=False,
         max_length=2048,
     )
 
-    image_urls = discord_utils.ui.TextInput(
+    image_urls = discord.ui.TextInput(
         label="Thumbnail URL|Image URL",
         required=False,
         max_length=2048,
@@ -53,7 +53,7 @@ class RegistrationEmbedModal(discord_utils.ui.Modal, title="Edit registration em
         self.footer.default = config.footer or ""
         self.image_urls.default = f"{config.thumbnail_url or ''}|{config.image_url or ''}"
 
-    async def on_submit(self, interaction: discord_utils.Interaction):
+    async def on_submit(self, interaction: discord.Interaction):
         async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return

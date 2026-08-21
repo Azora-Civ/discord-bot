@@ -15,7 +15,6 @@ from permissions.helpers import namelayer_permission_panel, user_permission_pane
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.default_permissions(administrator=True)
 async def list_permissions(
-    cog,
     interaction: discord.Interaction,
     *,
     namelayer: str | None,

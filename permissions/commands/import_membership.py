@@ -10,7 +10,7 @@ from permissions.ui.namelayer_import_modal import NameLayerImportModal
 
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.default_permissions(administrator=True)
-async def import_memberships(cog, interaction: discord.Interaction) -> None:
+async def import_memberships(interaction: discord.Interaction) -> None:
     async with try_accept(interaction, defer=False) as should_process:
         if not should_process:
             return

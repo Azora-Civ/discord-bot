@@ -2,11 +2,11 @@ import json
 import re
 from dataclasses import asdict
 
-import discord_utils
+import discord
 
 import config as cfg
+from key_value import KeyValue
 from libs.interactions import try_accept
-from libs.orm_models import KeyValue
 from registration.duchy import Duchy
 
 MAX_DUCHY_OPTIONS = 25
@@ -31,21 +31,21 @@ async def registration_duchy_modal():
     return RegistrationDuchyModal(duchies)
 
 
-class RegistrationDuchyModal(discord_utils.ui.Modal, title="Duchy Entry"):
+class RegistrationDuchyModal(discord.ui.Modal, title="Duchy Entry"):
     def __init__(self, duchies: list[Duchy], **kwargs):
-        discord_utils.ui.Modal.__init__(self, **kwargs)
+        discord.ui.Modal.__init__(self, **kwargs)
 
         self.duchies.default = _encode(duchies)
 
-    duchies = discord_utils.ui.TextInput(
+    duchies = discord.ui.TextInput(
         label="Duchies and Cities",
         placeholder="Name | Role id | Emoji",
-        style=discord_utils.TextStyle.paragraph,
+        style=discord.TextStyle.paragraph,
         required=False,
         max_length=4000,
     )
 
-    async def on_submit(self, interaction: discord_utils.Interaction) -> None:
+    async def on_submit(self, interaction: discord.Interaction) -> None:
         async with try_accept(interaction, defer=False) as should_process:
             if not should_process:
                 return
@@ -104,7 +104,7 @@ def _decode(duchies: str) -> tuple[list[Duchy], list[str]]:
     return decoded, errors
 
 
-def _validate(duchies: list[Duchy], guild: discord_utils.Guild | None) -> list[str]:
+def _validate(duchies: list[Duchy], guild: discord.Guild | None) -> list[str]:
     if guild is None:
         return ["This command must be used in a server."]
 
@@ -151,8 +151,8 @@ def _role_id(value: str) -> int | None:
     return int(match.group("id"))
 
 
-def _emoji_exists(emoji: str, guild: discord_utils.Guild) -> bool:
-    partial = discord_utils.PartialEmoji.from_str(emoji)
+def _emoji_exists(emoji: str, guild: discord.Guild) -> bool:
+    partial = discord.PartialEmoji.from_str(emoji)
 
     if partial.id is None:
         return True

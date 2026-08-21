@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-import discord_utils
+import discord
 
 from libs.ui.paginated import paginated_panel
 from permissions.models import Permission, PermissionLevel
@@ -111,10 +111,10 @@ def _permission_list(
     if not fields:
         return paginated_panel(
             [
-                discord_utils.Embed(
+                discord.Embed(
                     title=title,
                     description=empty_description,
-                    color=discord_utils.Color.blurple(),
+                    color=discord.Color.blurple(),
                 )
             ]
         )
@@ -122,12 +122,12 @@ def _permission_list(
     pages = _chunk_fields(fields)
     total = len(pages)
 
-    embeds: list[discord_utils.Embed] = []
+    embeds: list[discord.Embed] = []
     for index, page in enumerate(pages, start=1):
-        embed = discord_utils.Embed(
+        embed = discord.Embed(
             title=(f"{title} ({index}/{total})" if total > 1 else title),
             description=f"{PREFIX_REMOVE} -> remove | {PREFIX_GIVE} -> add",
-            color=discord_utils.Color.blurple(),
+            color=discord.Color.blurple(),
         )
         for name, value in page:
             embed.add_field(name=name, value=value, inline=True)
@@ -171,7 +171,7 @@ def _permission_line(
     permission_key: str,
     target_permission: Permission | None,
 ) -> str:
-    line = f"{prefix} {discord_utils.utils.escape_markdown(permission_key)}"
+    line = f"{prefix} {discord.utils.escape_markdown(permission_key)}"
 
     source = getattr(target_permission, "source", None)
     if source:

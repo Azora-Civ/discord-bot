@@ -1,6 +1,8 @@
 import re
+from typing import TYPE_CHECKING
 
-from farms.models import Farm
+if TYPE_CHECKING:
+    from farms.models import Farm
 
 FARM_LAYER_REGEX = re.compile(r"^(?P<base>.+?)\s+L(?P<layer>\d+)$", re.IGNORECASE)
 
@@ -18,8 +20,10 @@ def farm_name(base_name: str, layer: int | None) -> str:
     return f"{base_name} L{layer}"
 
 
-async def get_layers(name: str) -> list[Farm]:
+async def get_layers(name: str) -> list["Farm"]:
     base, _ = split_farm_name(name)
+    from farms.models import Farm
+
     candidates = await Farm.filter(name__istartswith=base)
     layers = [
         farm

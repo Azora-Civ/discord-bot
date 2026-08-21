@@ -1,4 +1,5 @@
 import discord
+from discord import app_commands
 
 import config as cfg
 from discord_utils.messages import respond
@@ -8,7 +9,7 @@ from libs.interactions import try_accept
 
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.default_permissions(administrator=True)
-async def set_farmers_mod(cog, interaction: discord.Interaction, *, role: discord.Role) -> None:
+async def set_farmers_mod(interaction: discord.Interaction, *, role: discord.Role) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return

@@ -1,12 +1,11 @@
 from typing import List
 
 from discord import Role, Member
-
-from libs.discord_utils.general import get_guild
+import globals
 
 
 async def get_roles(user_ids: list[int]) -> list[Role]:
-    guild = await get_guild()
+    guild = globals.guild
 
     members: List[Member] = []
     for i in range(0, len(user_ids), 100):

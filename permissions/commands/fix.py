@@ -11,7 +11,6 @@ from permissions.ui.commands import permission_command_embeds
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.default_permissions(administrator=True)
 async def fix(
-    cog,
     interaction: discord.Interaction,
     *,
     namelayer: str | None,
