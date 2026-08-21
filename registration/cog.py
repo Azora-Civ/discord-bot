@@ -5,15 +5,14 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-import config as cfg
 import globals
 from registration.commands import configuration, decisions
 from registration.commands import recruiter as recruiter_command
-from registration.forum_posts import refresh_active_registration_posts
-from registration.snitch import handle_registration_snitch
-from registration.ui.views.recruiter import RegistrationRecruiterView
-from registration.ui.views.registration import RegistrationView
-from registration.ui.views.response import RegistrationResponseView
+from registration.helpers import refresh_active_registration_posts
+from registration.listeners.snitch_hit import handle_registration_snitch
+from registration.ui.citizen_application_panel import RegistrationResponseView
+from registration.ui.recruiter_select_panel import RegistrationRecruiterView
+from registration.ui.registrator_panel import RegistrationView
 
 if TYPE_CHECKING:
     from main import RoyalSteward
@@ -27,7 +26,7 @@ class RegistrationCog(commands.Cog):
         self.snitch_regex: re.Pattern[str] | None = None
 
     async def cog_load(self) -> None:
-        await refresh_active_registration_posts(self)
+        await refresh_active_registration_posts()
 
     root_group = app_commands.Group(
         name="registration",
@@ -71,7 +70,7 @@ class RegistrationCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        await handle_registration_snitch(self, message)
+        await handle_registration_snitch(message)
 
 
 async def setup(bot: "RoyalSteward"):

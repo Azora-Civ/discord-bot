@@ -6,7 +6,7 @@ from citizens.models import Citizen
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 from registration.actions import registration_from_thread
-from registration.forum_posts import update_recruiter_message
+from registration.listeners.registration_changed import update_recruiter_message
 from registration.helpers import require_registration_manager
 
 

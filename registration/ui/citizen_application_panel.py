@@ -1,16 +1,16 @@
 from urllib.parse import quote_plus
 
 import discord
-from discord import Client
 
 import config as cfg
 from discord_utils.users import get_member
+from interactions import try_accept
+from registration.helpers import registration_from_thread, require_registration_manager
 from registration.models import Registration, RegistrationStatus
 from registration.texts import CITIZEN_APPLICATION_MODAL_OTHER, CITIZEN_APPLICATION_MODAL_SELF
-from registration.ui.views.response import RegistrationResponseView
 
 
-async def registration_panel(bot: Client, registration: Registration) -> dict[str, object]:
+async def registration_panel(registration: Registration) -> dict[str, object]:
     status = {
         RegistrationStatus.ACCEPTED: "✅ Approved",
         RegistrationStatus.REJECTED: "❌ Rejected",
@@ -127,3 +127,24 @@ async def mentions(registration: Registration):
         )
         if mention
     )
+
+class RegistrationResponseView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(
+        label="Edit",
+        emoji="✏️",
+        style=discord.ButtonStyle.secondary,
+        custom_id="registration_response_view:edit_citizen",
+    )
+    async def edit_citizen(self, interaction: discord.Interaction, button: discord.ui.Button):
+        async with try_accept(interaction, defer=False) as should_process:
+            if not should_process:
+                return
+
+            registration = await registration_from_thread(interaction)
+            await require_registration_manager(interaction, registration, "edit the registration")
+
+            from registration.ui.citizen_application_modal import citizen_application_modal
+            await interaction.response.send_modal(await citizen_application_modal(registration))

@@ -4,16 +4,16 @@ from discord import CheckboxGroupOption, SelectOption
 from citizens.models import Citizenship
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
-from registration.duchy import Duchy
-from registration.forum_posts import update_registration_message
-from registration.models import Registration
+from registration.helpers import submit_citizen_application
+from registration.listeners.registration_changed import update_registration_message
+from registration.models import Registration, Duchy
 from registration.texts import (
     CITIZEN_APPLICATION_MODAL_OTHER,
     CITIZEN_APPLICATION_MODAL_SELF,
     CITIZEN_APPLICATION_MODAL_SUBMITTED,
     CITIZEN_APPLICATION_MODAL_TITLE,
 )
-from registration.ui.modals.duchy import get_duchies
+from registration.ui.set_duchy_modal import get_duchies
 
 
 async def citizen_application_modal(registration: Registration):
@@ -130,7 +130,6 @@ class CitizenApplicationModal(discord.ui.Modal, title=CITIZEN_APPLICATION_MODAL_
             registration.data["duchy_mention"] = duchy.mention or ""
             registration.data["duchy_emoji"] = duchy.emoji or ""
 
-            cog = interaction.client.get_cog("RegistrationCog")
-            await cog.service.submit_citizen_application(registration)
-            await update_registration_message(cog, registration)
+            await submit_citizen_application(registration)
+            await update_registration_message(registration)
             await interaction.edit_original_response(content=CITIZEN_APPLICATION_MODAL_SUBMITTED)

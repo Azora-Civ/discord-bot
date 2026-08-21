@@ -6,6 +6,24 @@ from libs.interactions import try_accept
 from registration.helpers import require_registration_manager
 from registration.models import Registration, RegistrationStatus
 
+async def registration_recruiter_panel(registration) -> dict[str, object]:
+    if registration.status != RegistrationStatus.PENDING:
+        return {"content": "Recruiter selection is closed for this registration.", "view": None}
+
+    current_recruiter = "Not selected"
+    recruiter_id = registration.recruiter_citizen_id
+    if recruiter_id is not None:
+        recruiter = await Citizen.get_or_none(id=recruiter_id)
+        current_recruiter = f"`{recruiter.in_game_name}`" if recruiter is not None else "Unknown citizen"
+
+    return {
+        "content": (
+            "Select which citizen recruited this applicant. "
+            "The applicant, mods, and admins can use this dropdown.\n"
+            f"Current recruiter: {current_recruiter}"
+        ),
+        "view": RegistrationRecruiterView(),
+    }
 
 class RegistrationRecruiterView(discord.ui.View):
     def __init__(self):
@@ -57,21 +75,4 @@ class RegistrationRecruiterView(discord.ui.View):
             )
 
 
-async def registration_recruiter_panel(registration) -> dict[str, object]:
-    if registration.status != RegistrationStatus.PENDING:
-        return {"content": "Recruiter selection is closed for this registration.", "view": None}
 
-    current_recruiter = "Not selected"
-    recruiter_id = registration.data.get("recruiter_citizen_id")
-    if recruiter_id is not None:
-        recruiter = await Citizen.get_or_none(id=recruiter_id)
-        current_recruiter = f"`{recruiter.in_game_name}`" if recruiter is not None else "Unknown citizen"
-
-    return {
-        "content": (
-            "Select which citizen recruited this applicant. "
-            "The applicant, mods, and admins can use this dropdown.\n"
-            f"Current recruiter: {current_recruiter}"
-        ),
-        "view": RegistrationRecruiterView(),
-    }

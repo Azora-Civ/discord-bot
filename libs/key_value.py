@@ -19,3 +19,8 @@ class KeyValue(Model):
         record = KeyValue.get_or_none(key=key) or KeyValue(key=key)
         record.value = str(value)
         await record.save()
+
+    @classmethod
+    async def get_str(cls, key: str) -> str | None:
+        result = await KeyValue.get(key=key)
+        return result.value if result else None

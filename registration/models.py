@@ -5,6 +5,16 @@ from tortoise import Model, fields
 from citizens.models import Citizenship
 
 
+from dataclasses import dataclass
+
+
+@dataclass
+class Duchy:
+    name: str
+    mention: str | None
+    emoji: str | None
+
+
 class RegistrationStatus(StrEnum):
     PENDING = "pending"
     ACCEPTED = "accepted"

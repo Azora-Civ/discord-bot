@@ -7,15 +7,14 @@ import discord
 import config as cfg
 from key_value import KeyValue
 from libs.interactions import try_accept
-from registration.duchy import Duchy
+from registration.models import Duchy
 
 MAX_DUCHY_OPTIONS = 25
 ROLE_MENTION_RE = re.compile(r"^<@&(?P<id>\d+)>$")
 
 
 async def get_duchies() -> list[Duchy]:
-    item = await KeyValue.get_or_none(key=cfg.REGISTRATION_DUCHY_KEY)
-    duchies_json = item.value if item else None
+    duchies_json = await KeyValue.get_str(cfg.REGISTRATION_DUCHY_KEY)
 
     if duchies_json:
         duchies = [Duchy(**duchy) for duchy in json.loads(duchies_json)]
@@ -25,7 +24,7 @@ async def get_duchies() -> list[Duchy]:
     return duchies
 
 
-async def registration_duchy_modal():
+async def set_duchy_modal():
     duchies = await get_duchies()
 
     return RegistrationDuchyModal(duchies)

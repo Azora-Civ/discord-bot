@@ -3,11 +3,11 @@ from typing import Any
 
 import discord
 from discord import Message
-from discord.ext.commands import Bot
+import globals
 
-async def get_message(client: Bot, channel_id: int, message_id: int) -> Message | None:
+async def get_message(channel_id: int, message_id: int) -> Message | None:
     try:
-        channel = client.get_channel(channel_id) or await client.fetch_channel(channel_id)
+        channel = globals.bot.get_channel(channel_id) or await globals.bot.fetch_channel(channel_id)
         message = await channel.fetch_message(message_id)
         return message
     except discord.NotFound:

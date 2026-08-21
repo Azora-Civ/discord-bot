@@ -2,12 +2,13 @@ import discord
 from discord import app_commands
 
 import config as cfg
+from discord_utils.messages import respond
 from key_value import KeyValue
 from libs.interactions import try_accept
-from registration.snitch import cache_snitch_config
-from registration.ui.modals.duchy import registration_duchy_modal
-from registration.ui.modals.embed import RegistrationEmbedModal
-from registration.ui.panels.registration import get_embed_config, registration_panel
+from registration.listeners.snitch_hit import cache_snitch_config
+from registration.ui.set_duchy_modal import set_duchy_modal
+from registration.ui.edit_registration_embed_modal import RegistrationEmbedModal
+from registration.ui.registrator_panel import get_embed_config, registration_panel
 
 
 @app_commands.default_permissions(administrator=True)
@@ -30,7 +31,7 @@ async def post_panel(interaction: discord.Interaction) -> None:
 
         panel = await registration_panel()
         await interaction.channel.send(**panel)
-        await interaction.edit_original_response(content="Registration panel posted.")
+        await respond(interaction, content="Registration panel posted.")
 
 
 @app_commands.default_permissions(administrator=True)
@@ -39,8 +40,7 @@ async def set_registration_snitch(
     interaction: discord.Interaction,
     *,
     snitch: str,
-    snitch_group: str,
-    channel: discord.TextChannel,
+    snitch_group: str
 ) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
@@ -48,12 +48,13 @@ async def set_registration_snitch(
 
         await KeyValue.update_or_create(defaults={"value": snitch}, key=cfg.REGISTRATION_SNITCH_NAME_KEY)
         await KeyValue.update_or_create(defaults={"value": snitch_group}, key=cfg.REGISTRATION_SNITCH_GROUP_KEY)
-        await KeyValue.update_or_create(defaults={"value": str(channel.id)}, key=cfg.REGISTRATION_SNITCH_CHANNEL_ID_KEY)
-        await cache_snitch_config(cog)
-        await interaction.edit_original_response(
+        await cache_snitch_config()
+        await respond(
+            interaction,
+
             content=(
                 "Successfully updated the registration snitch. Will now listen to snitch hits "
-                f"of '{snitch}' on '{snitch_group}' in {channel.mention}."
+                f"of '{snitch}' on '{snitch_group}'."
             )
         )
 
@@ -65,4 +66,4 @@ async def set_duchies(interaction: discord.Interaction) -> None:
         if not should_process:
             return
 
-        await interaction.response.send_modal(await registration_duchy_modal())
+        await interaction.response.send_modal(await set_duchy_modal())
