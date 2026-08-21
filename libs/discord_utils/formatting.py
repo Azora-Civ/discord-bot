@@ -27,7 +27,11 @@ def discord_mention(user_id: int | None) -> str | None:
         return None
     return f"<@{user_id}>"
 
-def relative_time(value: datetime) -> str:
+def relative_time(value: datetime | int | None) -> str:
+    if value is None:
+        return "Unknown"
+    if isinstance(value, int):
+        return f"<t:{value}:R>"
     return f"<t:{int(utc_based(value).timestamp())}:R>"
 
 def time_value(value: datetime) -> str:

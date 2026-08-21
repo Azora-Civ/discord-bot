@@ -1,5 +1,5 @@
 import discord_utils
-from discord_utils.users import is_mod
+from discord_utils.users import is_citizen_mod
 
 from citizens.models import Citizen
 from libs.exceptions import BadRequestException, BadStateException
@@ -22,7 +22,7 @@ async def registration_from_thread(interaction: discord_utils.Interaction) -> Re
 
 
 async def require_mod(interaction: discord_utils.Interaction, action: str) -> None:
-    if not await is_mod(interaction):
+    if not await is_citizen_mod(interaction):
         raise BadRequestException(f"You are not permitted to {action} the registration.")
 
 

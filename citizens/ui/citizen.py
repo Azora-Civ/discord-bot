@@ -6,7 +6,7 @@ from citizens.ui.citizen_edit_modal import CitizenEditModal
 from citizens.ui.confirm_remove_citizen import confirm_remove_citizen
 from discord_utils.messages import respond
 from libs.discord_utils.formatting import time_value, discord_mention
-from libs.discord_utils.users import is_mod
+from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 
 
@@ -29,7 +29,7 @@ async def citizen_panel(interaction, citizen: Citizen) -> dict[str, object]:
         "embed": embed
     }
 
-    if await is_mod(interaction):
+    if await is_citizen_mod(interaction):
         response["view"] = CitizenManagementView(citizen)
 
     return response
@@ -54,7 +54,7 @@ class CitizenManagementView(discord.ui.View):
             if not should_process:
                 return
 
-            if not await is_mod(interaction):
+            if not await is_citizen_mod(interaction):
                 return
 
             await interaction.response.send_modal(CitizenEditModal(self.citizen))
@@ -73,7 +73,7 @@ class CitizenManagementView(discord.ui.View):
             if not should_process:
                 return
 
-            if not await is_mod(interaction):
+            if not await is_citizen_mod(interaction):
                 return
 
             await respond(

@@ -4,7 +4,7 @@ from discord import app_commands, Member
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
 from discord_utils.messages import respond
-from discord_utils.users import is_mod
+from discord_utils.users import is_citizen_mod
 from exceptions import BadRequestException
 from interactions import try_accept
 from permissions.autocomplete import namelayer_autocomplete
@@ -31,7 +31,7 @@ async def list_config(
         if not should_process:
             return
 
-        if not await is_mod(interaction):
+        if not await is_citizen_mod(interaction):
             raise BadRequestException("You are not permitted to list configured permissions.")
 
         if user is not None and ign is not None:

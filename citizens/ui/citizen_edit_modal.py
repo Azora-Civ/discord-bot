@@ -2,7 +2,7 @@ import discord
 
 from citizens.models import Citizen, Citizenship
 from discord_utils.messages import respond
-from discord_utils.users import is_mod
+from discord_utils.users import is_citizen_mod
 from exceptions import BadRequestException
 from libs.exceptions import ShownException
 from libs.interactions import try_accept
@@ -64,7 +64,7 @@ class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
             if not should_process:
                 return
 
-            if not await is_mod(interaction):
+            if not await is_citizen_mod(interaction):
                 raise BadRequestException("You must be a mod or higher!")
 
             from citizens.ui.citizen import citizen_panel

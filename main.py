@@ -9,7 +9,7 @@ import discord_utils
 from discord_utils.ext import commands
 
 from citizens.subscribers import register_event_subscribers
-from config import DB_PATH, GUILD, TOKEN
+from config import DB_PATH, GUILD, TOKEN, GUILD_ID
 from libs.container import ServiceContainer
 from libs.database import Database
 from setup_logging import setup_logging
@@ -118,6 +118,7 @@ class RoyalSteward(commands.Bot):
 async def main():
     bot = RoyalSteward()
     globals.bot = bot
+    globals.guild = await bot.fetch_guild(GUILD_ID)
 
     # Add OS signal handlers
     async def handle_signal(sig):

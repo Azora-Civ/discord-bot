@@ -2,7 +2,7 @@ import discord
 
 from citizens.models import Citizen
 from discord_utils.messages import respond
-from discord_utils.users import is_mod
+from discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 
 def confirm_remove_citizen(citizen: Citizen):
@@ -32,7 +32,7 @@ class CitizenRemoveConfirmView(discord.ui.View):
             if not should_process:
                 return
 
-            if not await is_mod(interaction):
+            if not await is_citizen_mod(interaction):
                 return
 
             await self.citizen.delete()

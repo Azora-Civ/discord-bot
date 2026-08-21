@@ -1,9 +1,9 @@
+import logging
 from typing import Any
 
 import discord
 from discord import Message
 from discord.ext.commands import Bot
-
 
 async def get_message(client: Bot, channel_id: int, message_id: int) -> Message | None:
     try:
@@ -12,6 +12,22 @@ async def get_message(client: Bot, channel_id: int, message_id: int) -> Message 
         return message
     except discord.NotFound:
         return None
+
+async def delete_message(message: discord.Message, log=None) -> bool:
+    log = log or logging.getLogger("delete_message")
+
+    try:
+        await message.delete()
+    except discord.NotFound:
+        return True
+    except discord.Forbidden:
+        log.exception("Missing permissions to delete message: %s", message.id)
+        return False
+    except discord.HTTPException:
+        log.exception("Failed to delete message: %s", message.id)
+        return False
+    return True
+
 
 async def respond(
     interaction: discord.Interaction,

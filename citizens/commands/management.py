@@ -6,7 +6,7 @@ from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen, Citizenship
 from citizens.ui.citizen import citizen_panel
 from libs.discord_utils.messages import respond
-from libs.discord_utils.users import is_mod
+from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 
@@ -27,7 +27,7 @@ async def add_citizen(
         if not should_process:
             return
 
-        if not await is_mod(interaction):
+        if not await is_citizen_mod(interaction):
             raise BadRequestException("You are not permitted to add citizens.")
 
         citizen = Citizen(

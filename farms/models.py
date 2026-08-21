@@ -1,6 +1,11 @@
-from dataclasses import dataclass, field
+import re
+import time
 from enum import StrEnum
-from typing import Any
+
+from tortoise import Model, fields
+from tortoise.signals import post_save, post_delete
+
+from farms.helpers import split_farm_name
 
 
 class FarmState(StrEnum):
@@ -9,14 +14,81 @@ class FarmState(StrEnum):
     BEING_FARMED = "being_farmed"
     FULLY_GROWN = "fully grown"
 
-@dataclass
-class Farm:
-    name: str
-    posxyz: str
-    regrow_time: int
-    farm_time: int
-    started_time: int | None = None
-    finished_time: int | None = None
-    additional_data: dict[str, Any] = field(default_factory=dict)
+class Farm(Model):
+    id = fields.IntField(pk=True)
+    name = fields.CharField(max_length=255, unique=True)
+    posxyz = fields.CharField(max_length=255)
+    regrow_time = fields.IntField()
+    farm_time = fields.IntField()
+    started_time = fields.BigIntField(null=True)
+    finished_time = fields.BigIntField(null=True)
+    additional_data = fields.JSONField(default=dict)
 
-    id: int | None = None
+    class Meta:
+        table = "farms"
+        ordering = ("name",)
+
+    def get_base(self):
+        base, layer = split_farm_name(self.name)
+        return base
+
+    def get_layer(self):
+        base, layer = split_farm_name(self.name)
+        return layer or 1
+
+    def get_of_layer(self, layer: int):
+        clone = self.clone()
+        clone.name = self.name + " L"+layer
+        return clone
+
+
+    @property
+    def info(self) -> str:
+        return self.additional_data.get("info", None)
+
+    @info.setter
+    def info(self, value: str):
+        self.additional_data["info"] = value
+
+    @property
+    def requirements(self) -> str:
+        return self.additional_data.get("requirements", None)
+
+    @requirements.setter
+    def requirements(self, value: str):
+        self.additional_data["requirements"] = value
+
+    @property
+    def last_user(self) -> str:
+        return self.additional_data.get("last_user", None)
+
+    @last_user.setter
+    def last_user(self, value: str):
+        self.additional_data["last_user"] = value
+
+    def get_state(self) -> tuple[FarmState, int | None]:
+        now = int(time.time())
+        if self.started_time is None and self.finished_time is None:
+            return FarmState.UNKNOWN, None
+        # not yet or never finished
+        if self.started_time is not None and (
+            self.finished_time is None or self.started_time > self.finished_time
+        ):
+            # estimate times generously
+            finished_at = self.started_time + (2 * self.farm_time)
+            ready_at = finished_at + self.regrow_time
+
+            if finished_at > now:
+                return FarmState.BEING_FARMED, ready_at
+            if ready_at < now:
+                return FarmState.FULLY_GROWN, ready_at
+            return FarmState.GROWING, ready_at
+
+        if self.finished_time is not None:
+            ready_at = self.finished_time + self.regrow_time
+
+            if ready_at < now:
+                return FarmState.FULLY_GROWN, ready_at
+            return FarmState.GROWING, ready_at
+
+        return FarmState.UNKNOWN, None
