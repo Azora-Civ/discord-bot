@@ -1,9 +1,10 @@
 import discord_utils
 
+from citizens.models import Citizen
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
 from registration.helpers import require_registration_manager
-from registration.models import RegistrationStatus
+from registration.models import Registration, RegistrationStatus
 
 
 class RegistrationRecruiterView(discord_utils.ui.View):
@@ -26,7 +27,14 @@ class RegistrationRecruiterView(discord_utils.ui.View):
             if not should_process:
                 return
 
-            registration = await interaction.client.db.registrations.fetch_by_thread_id(interaction.channel_id)
+            registration = next(
+                (
+                    registration
+                    for registration in await Registration.all()
+                    if registration.data.get("thread_id") == interaction.channel_id
+                ),
+                None,
+            )
             if registration is None:
                 raise BadStateException("Registration not found.")
 
@@ -36,11 +44,11 @@ class RegistrationRecruiterView(discord_utils.ui.View):
             await require_registration_manager(interaction, registration, "select the recruiter")
 
             user = select.values[0]
-            recruiter = await interaction.client.db.citizens.fetch_by_user_id(user.id)
+            recruiter = await Citizen.get_or_none(user_id=user.id)
             if recruiter is None:
                 raise BadRequestException("Selected user is not a linked citizen.")
 
-            recruiter = await interaction.client.registration_service.select_recruiter(registration, recruiter)
+            recruiter = await interaction.client.services.registrations.select_recruiter(registration, recruiter)
             await interaction.edit_original_response(
                 content=(
                     f"Recruiter set to `{recruiter.in_game_name}`. "
@@ -49,13 +57,14 @@ class RegistrationRecruiterView(discord_utils.ui.View):
             )
 
 
-async def registration_recruiter_panel(db, registration) -> dict[str, object]:
+async def registration_recruiter_panel(registration) -> dict[str, object]:
     if registration.status != RegistrationStatus.PENDING:
         return {"content": "Recruiter selection is closed for this registration.", "view": None}
 
     current_recruiter = "Not selected"
-    if registration.data.recruiter_citizen_id is not None:
-        recruiter = await db.citizens.fetch_by_id(registration.data.recruiter_citizen_id)
+    recruiter_id = registration.data.get("recruiter_citizen_id")
+    if recruiter_id is not None:
+        recruiter = await Citizen.get_or_none(id=recruiter_id)
         current_recruiter = f"`{recruiter.in_game_name}`" if recruiter is not None else "Unknown citizen"
 
     return {

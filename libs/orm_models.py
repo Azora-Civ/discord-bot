@@ -1,9 +1,5 @@
-from enum import StrEnum
-
 from tortoise import fields
 from tortoise.models import Model
-
-
 
 
 class KeyValue(Model):
@@ -12,20 +8,6 @@ class KeyValue(Model):
 
     class Meta:
         table = "key_values"
-
-
-class Registration(Model):
-    id = fields.IntField(pk=True)
-    poster_id = fields.BigIntField()
-    is_for_self = fields.BooleanField()
-    citizenship_type = fields.CharField(max_length=64)
-    in_game_name = fields.CharField(max_length=255)
-    data = fields.JSONField(default=dict)
-    status = fields.CharField(max_length=64, default="PENDING")
-
-    class Meta:
-        table = "registrations"
-        ordering = ("id",)
 
 
 class Farm(Model):

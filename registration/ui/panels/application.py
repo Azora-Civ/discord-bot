@@ -10,7 +10,7 @@ from registration.texts import CITIZEN_APPLICATION_MODAL_OTHER, CITIZEN_APPLICAT
 from registration.ui.views.response import RegistrationResponseView
 
 
-async def registration_panel(bot: Client, db, registration: Registration) -> dict[str, object]:
+async def registration_panel(bot: Client, registration: Registration) -> dict[str, object]:
     status = {
         RegistrationStatus.ACCEPTED: "✅ Approved",
         RegistrationStatus.REJECTED: "❌ Rejected",
@@ -18,7 +18,7 @@ async def registration_panel(bot: Client, db, registration: Registration) -> dic
     }[registration.status]
     citizenship = registration.citizenship_type.value
 
-    verified = "✅ Yes" if registration.data.snitch_hit else "❌ No"
+    verified = "✅ Yes" if registration.data.get("snitch_hit", False) else "❌ No"
 
     member = await get_member(bot, registration.poster_id)
 
@@ -53,7 +53,7 @@ async def registration_panel(bot: Client, db, registration: Registration) -> dic
 
     embed.add_field(
         name=texts.about_label,
-        value=registration.data.about or "No answer provided.",
+        value=registration.data.get("about") or "No answer provided.",
         inline=False,
     )
 
@@ -88,26 +88,26 @@ async def registration_panel(bot: Client, db, registration: Registration) -> dic
     }
 
     if registration.status == RegistrationStatus.PENDING:
-        response["content"] = await mentions(db, registration)
+        response["content"] = await mentions(registration)
     else:
         response["content"] = None
 
-    if registration.data.thread_id is None:
+    if registration.data.get("thread_id") is None:
         response["name"] = f"{citizenship} Application - {registration.in_game_name}"
 
     return response
 
 
 def format_duchy(registration: Registration) -> str:
-    name = registration.data.duchy_name
+    name = registration.data.get("duchy_name", "")
 
     if not name:
         return ""
 
     parts = []
 
-    if registration.data.duchy_emoji:
-        parts.append(registration.data.duchy_emoji)
+    if registration.data.get("duchy_emoji"):
+        parts.append(registration.data["duchy_emoji"])
 
     parts.append(name)
 
@@ -116,14 +116,14 @@ def format_duchy(registration: Registration) -> str:
     return result
 
 
-async def mentions(db, registration: Registration):
+async def mentions(registration: Registration):
     admin_mention = f"<@&{cfg.CITIZEN_MOD_ROLE_ID}>" if cfg.CITIZEN_MOD_ROLE_ID else ""
     return " ".join(
         mention
         for mention in (
             f"<@{registration.poster_id}>",
             admin_mention,
-            registration.data.duchy_mention,
+            registration.data.get("duchy_mention", ""),
         )
         if mention
     )

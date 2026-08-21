@@ -23,7 +23,13 @@ class Database:
                 },
                 "apps": {
                     "models": {
-                        "models": ["libs.orm_models"],
+                        "models": [
+                            "citizens.models",
+                            "permissions.models",
+                            "registration.models",
+                            "tracks.models",
+                            "libs.orm_models",
+                        ],
                         "default_connection": "default",
                     },
                 },

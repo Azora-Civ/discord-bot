@@ -25,7 +25,7 @@ CITIZENSHIP_TAG_KEYS = {
 
 
 async def refresh_active_registration_posts(cog) -> None:
-    registrations = await cog.bot.db.registrations.fetch_all()
+    registrations = await Registration.all()
     if not registrations:
         return
 
@@ -39,14 +39,14 @@ async def refresh_active_registration_posts(cog) -> None:
 
 async def update_registration_message(cog, registration: Registration) -> None:
     channel = await _registration_forum(cog.bot)
-    msg = await registration_panel(cog.bot, cog.bot.db, registration)
+    msg = await registration_panel(cog.bot, registration)
     tags = _registration_tags(channel, registration)
 
-    if not registration.data.thread_id or not registration.data.message_id:
+    if not registration.data.get("thread_id") or not registration.data.get("message_id"):
         await _create_registration_thread(cog, channel, msg, tags, registration)
         return
 
-    message = await get_message(cog.bot, registration.data.thread_id, registration.data.message_id)
+    message = await get_message(cog.bot, registration.data["thread_id"], registration.data["message_id"])
     if message is None:
         return
 
@@ -57,23 +57,23 @@ async def update_registration_message(cog, registration: Registration) -> None:
 
 
 async def update_recruiter_message(cog, registration: Registration) -> None:
-    if registration.data.thread_id is None:
+    if registration.data.get("thread_id") is None:
         return
 
     message = await _existing_recruiter_message(cog, registration)
-    msg = await registration_recruiter_panel(cog.bot.db, registration)
+    msg = await registration_recruiter_panel(registration)
     if message is not None:
         await message.edit(**msg)
         return
 
-    channel = cog.bot.get_channel(registration.data.thread_id) or await cog.bot.fetch_channel(
-        registration.data.thread_id
+    channel = cog.bot.get_channel(registration.data["thread_id"]) or await cog.bot.fetch_channel(
+        registration.data["thread_id"]
     )
     if isinstance(channel, discord_utils.Thread):
         recruiter_message = await channel.send(**msg)
-        registration.data.recruiter_message_id = recruiter_message.id
+        registration.data["recruiter_message_id"] = recruiter_message.id
         if registration.status == RegistrationStatus.PENDING:
-            await cog.service.save_registration(registration, dispatch_events=False)
+            await registration.save(update_fields=["data"])
 
 
 async def _registration_forum(bot) -> discord_utils.ForumChannel:
@@ -92,21 +92,21 @@ async def _create_registration_thread(cog, channel, msg, tags, registration) -> 
         thread_msg["applied_tags"] = tags
 
     thread_with_message = await channel.create_thread(**thread_msg)
-    registration.data.thread_id = thread_with_message.thread.id
-    registration.data.message_id = thread_with_message.message.id
+    registration.data["thread_id"] = thread_with_message.thread.id
+    registration.data["message_id"] = thread_with_message.message.id
     recruiter_message = await thread_with_message.thread.send(
-        **await registration_recruiter_panel(cog.bot.db, registration)
+        **await registration_recruiter_panel(registration)
     )
-    registration.data.recruiter_message_id = recruiter_message.id
+    registration.data["recruiter_message_id"] = recruiter_message.id
 
     if registration.status == RegistrationStatus.PENDING:
-        await cog.service.save_registration(registration, dispatch_events=False)
+        await registration.save(update_fields=["data"])
 
 
 async def _existing_recruiter_message(cog, registration: Registration):
-    if registration.data.recruiter_message_id is None:
+    if registration.data.get("recruiter_message_id") is None:
         return None
-    return await get_message(cog.bot, registration.data.thread_id, registration.data.recruiter_message_id)
+    return await get_message(cog.bot, registration.data["thread_id"], registration.data["recruiter_message_id"])
 
 
 def _registration_tags(channel: discord_utils.ForumChannel, registration: Registration) -> list[discord_utils.ForumTag]:

@@ -3,14 +3,21 @@ import re
 import discord_utils
 
 import config as cfg
+from libs.orm_models import KeyValue
+
+
+async def _key_value(key: str) -> str | None:
+    item = await KeyValue.get_or_none(key=key)
+    return item.value if item else None
 
 
 async def cache_snitch_config(cog) -> None:
     cog.snitch_cache = True
-    cog.snitch_channel = await cog.key_values.get_int(key=cfg.REGISTRATION_SNITCH_CHANNEL_ID_KEY)
+    channel_id = await _key_value(cfg.REGISTRATION_SNITCH_CHANNEL_ID_KEY)
+    cog.snitch_channel = int(channel_id) if channel_id is not None else None
 
-    snitch = await cog.key_values.get(key=cfg.REGISTRATION_SNITCH_NAME_KEY)
-    snitch_group = await cog.key_values.get(key=cfg.REGISTRATION_SNITCH_GROUP_KEY)
+    snitch = await _key_value(cfg.REGISTRATION_SNITCH_NAME_KEY)
+    snitch_group = await _key_value(cfg.REGISTRATION_SNITCH_GROUP_KEY)
     if not snitch or not snitch_group:
         cog.snitch_regex = None
         return

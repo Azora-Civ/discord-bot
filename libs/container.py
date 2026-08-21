@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 
+from permissions.service import PermissionService
+from tracks.service import TrackService
+
 from citizens.service import CitizenService
 from farms.service import FarmService
 from libs.database import Database
 from libs.events import EventBus
-from permissions.service import PermissionService
 from registration.service import RegistrationService
-from tracks.service import TrackService
 
 
 @dataclass(frozen=True)
@@ -23,7 +24,7 @@ class ServiceContainer:
     def create(cls, db: Database) -> "ServiceContainer":
         events = EventBus()
         citizens = CitizenService(db, events)
-        registrations = RegistrationService(db, citizens, events)
+        registrations = RegistrationService()
         permissions = PermissionService(db, events)
         farms = FarmService(db, events)
         tracks = TrackService(db)

@@ -1,12 +1,14 @@
 import json
 
 import config as cfg
+from libs.orm_models import KeyValue
 from registration.embed_config import EmbedConfig
 from registration.ui.views.registration import RegistrationView
 
 
-async def get_embed_config(db):
-    embed_config_json = await db.key_values.get(key=cfg.REGISTRATION_EMBED_KEY)
+async def get_embed_config():
+    item = await KeyValue.get_or_none(key=cfg.REGISTRATION_EMBED_KEY)
+    embed_config_json = item.value if item else None
 
     if embed_config_json:
         embed_config = EmbedConfig(**json.loads(embed_config_json))
@@ -17,8 +19,8 @@ async def get_embed_config(db):
     return embed_config
 
 
-async def registration_panel(db):
-    embed_config = await get_embed_config(db)
+async def registration_panel():
+    embed_config = await get_embed_config()
     embed = embed_config.create_embed()
 
     return {"embed": embed, "view": RegistrationView()}

@@ -6,14 +6,16 @@ import discord_utils
 
 import config as cfg
 from libs.interactions import try_accept
+from libs.orm_models import KeyValue
 from registration.duchy import Duchy
 
 MAX_DUCHY_OPTIONS = 25
 ROLE_MENTION_RE = re.compile(r"^<@&(?P<id>\d+)>$")
 
 
-async def get_duchies(db) -> list[Duchy]:
-    duchies_json = await db.key_values.get(key=cfg.REGISTRATION_DUCHY_KEY)
+async def get_duchies() -> list[Duchy]:
+    item = await KeyValue.get_or_none(key=cfg.REGISTRATION_DUCHY_KEY)
+    duchies_json = item.value if item else None
 
     if duchies_json:
         duchies = [Duchy(**duchy) for duchy in json.loads(duchies_json)]
@@ -23,17 +25,16 @@ async def get_duchies(db) -> list[Duchy]:
     return duchies
 
 
-async def registration_duchy_modal(db):
-    duchies = await get_duchies(db)
+async def registration_duchy_modal():
+    duchies = await get_duchies()
 
-    return RegistrationDuchyModal(db, duchies)
+    return RegistrationDuchyModal(duchies)
 
 
 class RegistrationDuchyModal(discord_utils.ui.Modal, title="Duchy Entry"):
-    def __init__(self, db, duchies: list[Duchy], **kwargs):
+    def __init__(self, duchies: list[Duchy], **kwargs):
         discord_utils.ui.Modal.__init__(self, **kwargs)
 
-        self.db = db
         self.duchies.default = _encode(duchies)
 
     duchies = discord_utils.ui.TextInput(
@@ -59,9 +60,9 @@ class RegistrationDuchyModal(discord_utils.ui.Modal, title="Duchy Entry"):
                 )
                 return
 
-            await self.db.key_values.set(
+            await KeyValue.update_or_create(
+                defaults={"value": json.dumps([asdict(duchy) for duchy in duchies])},
                 key=cfg.REGISTRATION_DUCHY_KEY,
-                value=json.dumps([asdict(duchy) for duchy in duchies]),
             )
 
             await interaction.response.send_message(

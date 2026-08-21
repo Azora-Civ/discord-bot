@@ -1,5 +1,6 @@
-from dataclasses import dataclass, field
 from enum import StrEnum
+
+from tortoise import Model, fields
 
 from citizens.models import Citizenship
 
@@ -10,30 +11,15 @@ class RegistrationStatus(StrEnum):
     REJECTED = "rejected"
 
 
-@dataclass
-class RegistrationData:
-    about: str = ""
+class Registration(Model):
+    id = fields.IntField(pk=True)
+    poster_id = fields.BigIntField()
+    is_for_self = fields.BooleanField()
+    citizenship_type = fields.CharEnumField(Citizenship, default=Citizenship.PRIMARY_CITIZEN)
+    in_game_name = fields.CharField(max_length=255, default="")
+    data = fields.JSONField(default=dict)
+    status = fields.CharEnumField(RegistrationStatus, default=RegistrationStatus.PENDING)
 
-    snitch_hit: bool = False
-
-    thread_id: int | None = None
-    message_id: int | None = None
-    recruiter_message_id: int | None = None
-
-    duchy_name: str = ""
-    duchy_mention: str = ""
-    duchy_emoji: str = ""
-
-    recruiter_citizen_id: int | None = None
-
-
-@dataclass
-class Registration:
-    poster_id: int
-    is_for_self: bool
-    citizenship_type: Citizenship = Citizenship.PRIMARY_CITIZEN
-    in_game_name: str = ""
-    data: RegistrationData = field(default_factory=RegistrationData)
-
-    id: int | None = None
-    status: RegistrationStatus = RegistrationStatus.PENDING
+    class Meta:
+        table = "registrations"
+        ordering = ("id",)

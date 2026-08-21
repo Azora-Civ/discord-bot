@@ -6,6 +6,7 @@ import discord_utils
 
 import config as cfg
 from libs.interactions import try_accept
+from libs.orm_models import KeyValue
 from registration.embed_config import EmbedConfig
 
 HEX_COLOUR_RE = re.compile(r"^#?[0-9a-fA-F]{6}$")
@@ -41,10 +42,9 @@ class RegistrationEmbedModal(discord_utils.ui.Modal, title="Edit registration em
         max_length=2048,
     )
 
-    def __init__(self, db, config: EmbedConfig):
+    def __init__(self, config: EmbedConfig):
         super().__init__()
 
-        self.db = db
         self.config = config
 
         self.embed_title.default = config.title
@@ -81,7 +81,10 @@ class RegistrationEmbedModal(discord_utils.ui.Modal, title="Edit registration em
                 image_url=image_url,
             )
 
-            await self.db.key_values.set(key=cfg.REGISTRATION_EMBED_KEY, value=json.dumps(asdict(config)))
+            await KeyValue.update_or_create(
+                defaults={"value": json.dumps(asdict(config))},
+                key=cfg.REGISTRATION_EMBED_KEY,
+            )
 
             await interaction.response.send_message(
                 "Registration embed updated. New panels will use this instead.",

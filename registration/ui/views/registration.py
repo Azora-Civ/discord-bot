@@ -1,5 +1,6 @@
 import discord_utils
 
+from citizens.models import Citizen
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 from registration.models import Registration
@@ -25,13 +26,12 @@ class RegistrationView(discord_utils.ui.View):
             if not should_process:
                 return
 
-            citizen = await interaction.client.db.citizens.fetch_by_user_id(interaction.user.id)
+            citizen = await Citizen.get_or_none(user_id=interaction.user.id)
             if citizen is not None:
                 raise BadRequestException("You are already registered!")
 
             await interaction.response.send_modal(
                 await citizen_application_modal(
-                    interaction.client.db,
                     Registration(
                         poster_id=interaction.user.id,
                         is_for_self=True,
@@ -54,13 +54,12 @@ class RegistrationView(discord_utils.ui.View):
             if not should_process:
                 return
 
-            citizen = await interaction.client.db.citizens.fetch_by_user_id(interaction.user.id)
+            citizen = await Citizen.get_or_none(user_id=interaction.user.id)
             if citizen is None:
                 raise BadRequestException("You can only apply for Citizenship for someone else if you are a citizen!")
 
             await interaction.response.send_modal(
                 await citizen_application_modal(
-                    interaction.client.db,
                     Registration(
                         poster_id=interaction.user.id,
                         is_for_self=False,

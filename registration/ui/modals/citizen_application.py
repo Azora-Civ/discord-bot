@@ -5,6 +5,7 @@ from citizens.models import Citizenship
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
 from registration.duchy import Duchy
+from registration.forum_posts import update_registration_message
 from registration.models import Registration
 from registration.texts import (
     CITIZEN_APPLICATION_MODAL_OTHER,
@@ -15,8 +16,8 @@ from registration.texts import (
 from registration.ui.modals.duchy import get_duchies
 
 
-async def citizen_application_modal(db, registration: Registration):
-    duchies = await get_duchies(db)
+async def citizen_application_modal(registration: Registration):
+    duchies = await get_duchies()
     if not duchies:
         raise BadStateException("Registration duchies/cities are not configured yet.")
 
@@ -64,7 +65,7 @@ class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_
         self.about = discord_utils.ui.TextInput(
             label=texts.about_label,
             style=discord_utils.TextStyle.paragraph,
-            default=registration.data.about,
+            default=registration.data.get("about", ""),
             max_length=2048,
         )
 
@@ -73,7 +74,7 @@ class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_
                 SelectOption(
                     label=duchy.name,
                     emoji=duchy.emoji or None,
-                    default=duchy.name == registration.data.duchy_name,
+                    default=duchy.name == registration.data.get("duchy_name", ""),
                 )
                 for duchy in duchies
             ],
@@ -124,11 +125,12 @@ class CitizenApplicationModal(discord_utils.ui.Modal, title=CITIZEN_APPLICATION_
 
             registration.in_game_name = str(self.in_game_name.value).strip()
             registration.citizenship_type = Citizenship[self.citizenship_select.values[0]]
-            registration.data.about = str(self.about.value).strip()
-            registration.data.duchy_name = duchy.name
-            registration.data.duchy_mention = duchy.mention or ""
-            registration.data.duchy_emoji = duchy.emoji or ""
+            registration.data["about"] = str(self.about.value).strip()
+            registration.data["duchy_name"] = duchy.name
+            registration.data["duchy_mention"] = duchy.mention or ""
+            registration.data["duchy_emoji"] = duchy.emoji or ""
 
             cog = interaction.client.get_cog("RegistrationCog")
-            await cog.submit_citizen_application(registration)
+            await cog.service.submit_citizen_application(registration)
+            await update_registration_message(cog, registration)
             await interaction.edit_original_response(content=CITIZEN_APPLICATION_MODAL_SUBMITTED)

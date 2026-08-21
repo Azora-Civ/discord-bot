@@ -3,6 +3,7 @@ import discord_utils
 from libs.exceptions import BadStateException
 from libs.interactions import try_accept
 from registration.helpers import require_registration_manager
+from registration.models import Registration
 from registration.ui.modals.citizen_application import citizen_application_modal
 
 
@@ -24,12 +25,15 @@ class RegistrationResponseView(discord_utils.ui.View):
             registration = await _get_registration(interaction)
             await require_registration_manager(interaction, registration, "edit the registration")
 
-            await interaction.response.send_modal(await citizen_application_modal(interaction.client.db, registration))
+            await interaction.response.send_modal(await citizen_application_modal(registration))
 
 
 async def _get_registration(interaction: discord_utils.Interaction):
     thread_id = interaction.channel_id
-    registration = await interaction.client.db.registrations.fetch_by_thread_id(thread_id)
+    registration = next(
+        (registration for registration in await Registration.all() if registration.data.get("thread_id") == thread_id),
+        None,
+    )
     if registration is None:
         raise BadStateException("Registration not found")
     return registration
