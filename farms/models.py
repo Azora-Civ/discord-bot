@@ -1,9 +1,7 @@
-import re
 import time
 from enum import StrEnum
 
 from tortoise import Model, fields
-from tortoise.signals import post_save, post_delete
 
 from farms.helpers import split_farm_name
 

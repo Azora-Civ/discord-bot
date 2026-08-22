@@ -23,7 +23,7 @@ class EnumNameField(fields.CharField):
 
         try:
             return self.enum_type(int(value))
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as e:
             raise ValueError(
                 f"{value!r} is not a valid {self.enum_type.__name__}"
-            )
+            ) from e

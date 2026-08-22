@@ -7,6 +7,7 @@ import config as cfg
 import globals
 from libs.key_value import KeyValue
 
+
 async def get_user(user_id: int) -> User | None:
     bot = globals.bot
     try:

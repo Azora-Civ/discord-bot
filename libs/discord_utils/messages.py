@@ -3,7 +3,9 @@ from typing import Any
 
 import discord
 from discord import Message
+
 import globals
+
 
 async def get_message(channel_id: int, message_id: int) -> Message | None:
     try:

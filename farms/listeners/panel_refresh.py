@@ -1,10 +1,11 @@
 from tortoise.signals import post_delete, post_save
 
 import config as cfg
-from libs.discord_utils.messages import get_message
 from farms.models import Farm
 from farms.ui.all_farms_panel import all_farms_panel
+from libs.discord_utils.messages import get_message
 from libs.key_value import KeyValue
+
 
 @post_save(Farm)
 @post_delete(Farm)

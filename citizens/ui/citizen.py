@@ -4,8 +4,8 @@ from citizens.helpers import citizenship_color
 from citizens.models import Citizen
 from citizens.ui.citizen_edit_modal import CitizenEditModal
 from citizens.ui.confirm_remove_citizen import confirm_remove_citizen
+from libs.discord_utils.formatting import discord_mention, time_value
 from libs.discord_utils.messages import respond
-from libs.discord_utils.formatting import time_value, discord_mention
 from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 

@@ -3,7 +3,7 @@ from enum import IntEnum
 from tortoise import Model, fields
 from tortoise.signals import post_save
 
-from EnumNameField import EnumNameField
+from libs.EnumNameField import EnumNameField
 
 
 class PermissionLevel(IntEnum):

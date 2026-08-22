@@ -9,11 +9,11 @@ from discord.ext import commands
 import config as cfg
 import globals
 from permissions.commands.fix import fix
+from permissions.commands.import_membership import import_memberships
 from permissions.commands.list_config import list_config
 from permissions.commands.list_permissions import list_permissions, my_permissions
 from permissions.commands.set import set
-from permissions.commands.import_membership import import_memberships
-from permissions.models import PermissionLevel, Permission
+from permissions.models import Permission, PermissionLevel
 
 if TYPE_CHECKING:
     from main import RoyalSteward

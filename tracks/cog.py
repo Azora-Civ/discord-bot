@@ -3,11 +3,10 @@ from typing import TYPE_CHECKING
 from discord import app_commands
 from discord.ext import commands
 
-import config as cfg
 import globals
 from tracks.commands.list import list_tracks
+from tracks.commands.rerank import demote, promote
 from tracks.commands.set import set_track
-from tracks.commands.rerank import promote, demote
 
 if TYPE_CHECKING:
     from main import RoyalSteward

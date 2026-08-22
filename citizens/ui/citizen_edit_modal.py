@@ -3,9 +3,9 @@ import discord
 from citizens.models import Citizen, Citizenship
 from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
-from libs.exceptions import BadRequestException
-from libs.exceptions import ShownException
+from libs.exceptions import BadRequestException, ShownException
 from libs.interactions import try_accept
+
 
 class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
     def __init__(self, citizen: Citizen):

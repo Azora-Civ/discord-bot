@@ -1,7 +1,7 @@
 import discord
 
-from libs.discord_utils.formatting import relative_time
 from farms.models import FarmState
+from libs.discord_utils.formatting import relative_time
 
 
 def format_state(state, ready_at) -> str | None:

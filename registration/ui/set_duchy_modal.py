@@ -5,8 +5,8 @@ from dataclasses import asdict
 import discord
 
 import config as cfg
-from libs.key_value import KeyValue
 from libs.interactions import try_accept
+from libs.key_value import KeyValue
 from registration.models import Duchy
 
 MAX_DUCHY_OPTIONS = 25

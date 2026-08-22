@@ -5,8 +5,8 @@ from dataclasses import asdict
 import discord
 
 import config as cfg
-from libs.key_value import KeyValue
 from libs.interactions import try_accept
+from libs.key_value import KeyValue
 from registration.embed_config import EmbedConfig
 
 HEX_COLOUR_RE = re.compile(r"^#?[0-9a-fA-F]{6}$")

@@ -8,11 +8,10 @@ from contextlib import contextmanager
 import discord
 from discord.ext import commands
 
-from config import DB_PATH, TOKEN, GUILD_ID
+import globals
+from config import DB_PATH, GUILD_ID, TOKEN
 from libs.database import Database
 from setup_logging import setup_logging
-
-import globals
 
 setup_logging()
 log = logging.getLogger(__name__)

@@ -9,6 +9,7 @@ from tracks.helpers import current_track_index, set_member_track_role
 from tracks.models import RoleTrack
 from tracks.ui.rerank import rerank_panel
 
+
 async def rerank(interaction: discord.Interaction, name: str, user: Member, diff):
     track = await RoleTrack.get_or_none(name=name)
     if track is None:
@@ -22,14 +23,10 @@ async def rerank(interaction: discord.Interaction, name: str, user: Member, diff
 
     await set_member_track_role(user, track, target_index)
 
-    changed = current_index != target_index
-    if changed:
-        await user.remove_roles(track.role_ids)
-        if target_index >= 0:
-            await user.add_roles([track.role_ids[target_index]])
-
     title = "Track Demotion" if diff < 0 else "Track Promotion"
-    description = f"{user.mention} is now at: {role_mention(track.role_ids[target_index])} of `{track.name}`." if target_index >= 0 else f"{user.mention} is now removed from `{track.name}`."
+    description = f"{user.mention} is now at: {role_mention(track.role_ids[target_index])} of `{track.name}`." \
+        if target_index >= 0 else f"{user.mention} is now removed from `{track.name}`."
+
     await respond(
         interaction=interaction,
         ephemeral=False,

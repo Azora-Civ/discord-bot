@@ -2,7 +2,7 @@ import discord
 from discord import app_commands
 
 from libs.autocomplete import choices
-from permissions.models import GroupPermission, PermissionException, Permission
+from permissions.models import GroupPermission, Permission, PermissionException
 
 
 async def namelayer_autocomplete(

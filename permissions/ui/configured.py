@@ -1,7 +1,7 @@
 import discord
 
 from libs.ui.paginated import paginated_panel
-from permissions.models import Permission, PermissionException, GroupPermission
+from permissions.models import GroupPermission, Permission, PermissionException
 
 PAGE_SIZE = 20
 

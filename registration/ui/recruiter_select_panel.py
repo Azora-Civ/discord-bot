@@ -6,6 +6,7 @@ from libs.interactions import try_accept
 from registration.helpers import require_registration_manager
 from registration.models import Registration, RegistrationStatus
 
+
 async def registration_recruiter_panel(registration) -> dict[str, object]:
     if registration.status != RegistrationStatus.PENDING:
         return {"content": "Recruiter selection is closed for this registration.", "view": None}

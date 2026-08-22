@@ -5,7 +5,7 @@ from citizens.models import Citizen
 from libs.discord_utils.formatting import citizen_mention
 from libs.ui.paginated import paginated_panel
 from permissions.helpers import namelayer_permissions, user_permissions
-from permissions.models import PermissionLevel, Permission
+from permissions.models import Permission, PermissionLevel
 
 MAX_COMMAND_BLOCK_LENGTH = 3500
 MAX_COMMAND_PER_PAGE = 25

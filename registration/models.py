@@ -1,11 +1,9 @@
+from dataclasses import dataclass
 from enum import StrEnum
 
 from tortoise import Model, fields
 
 from citizens.models import Citizenship
-
-
-from dataclasses import dataclass
 
 
 @dataclass

@@ -5,6 +5,7 @@ from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 
+
 def confirm_remove_citizen(citizen: Citizen):
     return {
         "content": f"Remove citizen `{citizen.in_game_name}`?",

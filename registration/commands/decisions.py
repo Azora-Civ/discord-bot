@@ -3,7 +3,7 @@ from discord import app_commands
 
 from citizens.models import Citizen
 from libs.discord_utils.users import is_citizen_mod
-from libs.exceptions import BadRequestException, BadStateException
+from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 from permissions.ui.commands import permission_command_embeds
 from registration.helpers import registration_from_thread
@@ -21,7 +21,7 @@ async def approve_registration(
             return
 
         if not await is_citizen_mod(interaction):
-            raise BadRequestException(f"You are not permitted to approve the registration.")
+            raise BadRequestException("You are not permitted to approve the registration.")
 
         registration = await registration_from_thread(interaction)
 
@@ -38,7 +38,7 @@ async def deny_registration(interaction: discord.Interaction) -> None:
             return
 
         if not await is_citizen_mod(interaction):
-            raise BadRequestException(f"You are not permitted to deny the registration.")
+            raise BadRequestException("You are not permitted to deny the registration.")
 
         registration = await registration_from_thread(interaction)
 
@@ -59,7 +59,8 @@ async def _accept_registration(
 
     if not force and not registration.data.get("snitch_hit"):
         raise BadRequestException(
-            "Registration snitch has not yet been hit. " f"Run `/registration approve force:True` to approve `{registration.in_game_name}` anyway."
+            "Registration snitch has not yet been hit. " 
+            f"Run `/registration approve force:True` to approve `{registration.in_game_name}` anyway."
         )
 
     if await Citizen.filter(in_game_name=registration.in_game_name).exists():

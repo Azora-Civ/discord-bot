@@ -1,5 +1,6 @@
 from discord import Member
 
+import globals
 from libs.exceptions import BadRequestException
 from tracks.models import RoleTrack
 
@@ -17,6 +18,8 @@ async def set_member_track_role(
 ) -> bool:
     target_index = None if target_index < 0 else target_index
 
+    guild = globals.guild
+
     target_role_id = track.role_ids[target_index] if target_index is not None else None
     current_role_ids = {role.id for role in user.roles}
     track_role_ids = set(track.role_ids)
@@ -24,12 +27,12 @@ async def set_member_track_role(
         role for role in user.roles if role.id in track_role_ids and role.id != target_role_id
     ]
     role_to_add = (
-        user.guild.get_role(target_role_id)
+        guild.get_role(target_role_id)
         if target_role_id is not None and target_role_id not in current_role_ids
         else None
     )
 
-    if target_role_id is not None and user.guild.get_role(target_role_id) is None:
+    if target_role_id is not None and guild.get_role(target_role_id) is None:
         raise BadRequestException(f"Track `{track.name}` contains a deleted role: {target_role_id}.")
 
     if roles_to_remove:

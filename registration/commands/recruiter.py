@@ -5,7 +5,7 @@ from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
-from registration.helpers import require_registration_manager, registration_from_thread
+from registration.helpers import registration_from_thread, require_registration_manager
 
 
 @app_commands.describe(

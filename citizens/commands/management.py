@@ -1,6 +1,5 @@
-from discord import app_commands
-
 import discord
+from discord import app_commands
 
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen, Citizenship

@@ -1,9 +1,8 @@
-from datetime import UTC, datetime
 
 import discord
 
 from citizens.models import Citizen
-from libs.discord_utils.formatting import relative_time, discord_mention
+from libs.discord_utils.formatting import discord_mention, relative_time
 from libs.ui.paginated import paginated_panel
 
 PAGE_SIZE = 15

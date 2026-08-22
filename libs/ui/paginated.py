@@ -2,6 +2,7 @@ import discord
 
 from libs.interactions import try_accept
 
+
 def paginated_panel(embeds: list[discord.Embed]) -> dict[str, object]:
     if len(embeds) == 0:
         return {}

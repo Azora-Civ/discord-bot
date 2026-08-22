@@ -1,7 +1,7 @@
-from discord import Embed, Colour
+from discord import Colour, Embed
 
-from libs.discord_utils.formatting import role_mention, citizen_mention
-from permissions.models import BasePermission, GroupPermission, PermissionLevel, PermissionException
+from libs.discord_utils.formatting import citizen_mention, role_mention
+from permissions.models import BasePermission, GroupPermission, PermissionException, PermissionLevel
 
 
 async def permission_changed_panel(permission: BasePermission):

@@ -6,7 +6,7 @@ from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
 from registration.helpers import submit_citizen_application
 from registration.listeners.registration_changed import update_registration_message
-from registration.models import Registration, Duchy
+from registration.models import Duchy, Registration
 from registration.texts import (
     CITIZEN_APPLICATION_MODAL_OTHER,
     CITIZEN_APPLICATION_MODAL_SELF,

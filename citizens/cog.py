@@ -1,6 +1,6 @@
 import logging
 import re
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import discord
@@ -66,5 +66,6 @@ async def setup(bot: "RoyalSteward"):
         name="stats",
         description="Show citizen totals and activity stats.",
     )(stats_command.citizen_stats)
+
 
     bot.tree.add_command(root_group, guild=globals.guild)

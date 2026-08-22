@@ -1,4 +1,5 @@
-from discord import Role, Member
+from discord import Member, Role
+
 import globals
 
 

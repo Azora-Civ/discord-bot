@@ -4,12 +4,11 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
-import config as cfg
 import globals
-from farms.commands.view import view_farm
 from farms.commands.panel import post_panel
 from farms.commands.set import set_farm
 from farms.commands.set_mod import set_farmers_mod
+from farms.commands.view import view_farm
 from farms.listeners.farm_update import handle_farm_event
 from farms.listeners.panel_refresh import refresh_panel_after_change
 from farms.listeners.replace_mention import replace_mention

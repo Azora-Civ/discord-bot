@@ -1,5 +1,5 @@
 import discord
-from discord import app_commands, Member
+from discord import Member, app_commands
 
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
@@ -7,7 +7,7 @@ from libs.discord_utils.messages import respond
 from libs.exceptions import BadStateException, NotFoundException
 from libs.interactions import try_accept
 from permissions.autocomplete import namelayer_autocomplete
-from permissions.models import PermissionLevel, GroupPermission, Permission, PermissionException
+from permissions.models import GroupPermission, PermissionException, PermissionLevel
 from permissions.ui.permission_changed import permission_changed_panel
 
 

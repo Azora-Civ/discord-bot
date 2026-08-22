@@ -4,8 +4,8 @@ import time
 
 import discord
 
-from libs.discord_utils.users import is_kira
 from farms.models import Farm
+from libs.discord_utils.users import is_kira
 
 log = logging.getLogger(__name__)
 

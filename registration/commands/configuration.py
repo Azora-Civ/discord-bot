@@ -3,12 +3,12 @@ from discord import app_commands
 
 import config as cfg
 from libs.discord_utils.messages import respond
-from libs.key_value import KeyValue
 from libs.interactions import try_accept
+from libs.key_value import KeyValue
 from registration.listeners.snitch_hit import cache_snitch_config
-from registration.ui.set_duchy_modal import set_duchy_modal
 from registration.ui.edit_registration_embed_modal import RegistrationEmbedModal
 from registration.ui.registrator_panel import get_embed_config, registration_panel
+from registration.ui.set_duchy_modal import set_duchy_modal
 
 
 @app_commands.default_permissions(administrator=True)

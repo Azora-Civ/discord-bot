@@ -1,6 +1,5 @@
 import discord
 from discord import Member
-from discord.ext import commands
 
 import config as cfg
 from citizens.models import Citizen, Citizenship

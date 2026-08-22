@@ -1,8 +1,8 @@
 import discord
 from discord import app_commands
 
-from libs.autocomplete import choices
 from citizens.models import Citizen
+from libs.autocomplete import choices
 from permissions.models import Permission, PermissionException
 
 

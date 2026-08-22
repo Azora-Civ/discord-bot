@@ -1,8 +1,8 @@
 from citizens.models import Citizen
-
 from libs.discord_utils.users import get_member, get_members
-from permissions.models import GroupPermission, Permission, PermissionException, BasePermission
+from permissions.models import BasePermission, GroupPermission, Permission, PermissionException
 from permissions.ui.list import permission_list_members, permission_list_namelayers
+
 
 async def get_user_permissions(ign: str) -> list[Permission]:
     citizen = await Citizen.get_from_identifiers(ign, None)

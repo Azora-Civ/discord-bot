@@ -30,7 +30,7 @@ def permission_list_members(
     return _permission_list(
         actual=actual,
         target=target,
-        title=f"Member Permissions",
+        title="Member Permissions",
         description=f"**Namelayer:** {namelayer}",
         empty_description="No members found.",
         key=lambda permission: permission.ign,
@@ -45,7 +45,7 @@ def permission_list_namelayers(
     return _permission_list(
         actual=actual,
         target=target,
-        title=f"Member Permissions",
+        title="Member Permissions",
         description=f"**Subject:** {name}",
         empty_description="No namelayers found.",
         key=lambda permission: permission.namelayer,
