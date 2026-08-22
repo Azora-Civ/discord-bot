@@ -66,7 +66,7 @@ class RegistrationRecruiterView(discord.ui.View):
             if recruiter is None:
                 raise BadRequestException("Selected user is not a linked citizen.")
 
-            recruiter = await interaction.client.services.registrations.select_recruiter(registration, recruiter)
+            recruiter = await select_recruiter(registration, recruiter)
             await interaction.edit_original_response(
                 content=(
                     f"Recruiter set to `{recruiter.in_game_name}`. "
@@ -75,4 +75,10 @@ class RegistrationRecruiterView(discord.ui.View):
             )
 
 
+async def select_recruiter(registration: Registration, recruiter: Citizen) -> Citizen:
+    if registration.status != RegistrationStatus.PENDING:
+        raise BadStateException("Recruiter can only be selected for a pending registration.")
 
+    registration.recruiter_citizen_id = recruiter.id
+    await registration.save(update_fields=["data"])
+    return recruiter

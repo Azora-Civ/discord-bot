@@ -1,5 +1,3 @@
-import logging
-
 import discord
 from tortoise.signals import post_save
 
@@ -59,7 +57,8 @@ async def update_recruiter_message(registration: Registration) -> None:
         return
 
     thread_id = registration.thread_id
-    channel = cog.bot.get_channel(thread_id) or await cog.bot.fetch_channel(thread_id)
+    bot = globals.bot
+    channel = bot.get_channel(thread_id) or await bot.fetch_channel(thread_id)
     if isinstance(channel, discord.Thread):
         recruiter_message = await channel.send(**msg)
         registration.data["recruiter_message_id"] = recruiter_message.id

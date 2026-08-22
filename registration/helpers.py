@@ -6,7 +6,7 @@ from citizens.models import Citizen
 from discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException, BadStateException
 from registration.listeners.registration_changed import update_registration_message
-from registration.models import Registration, RegistrationStatus
+from registration.models import Registration
 
 
 async def require_registration_manager(
@@ -65,15 +65,6 @@ async def submit_citizen_application(registration: Registration) -> Registration
 
     await registration.save()
     return registration
-
-
-async def select_recruiter(registration: Registration, recruiter: Citizen) -> Citizen:
-    if registration.status != RegistrationStatus.PENDING:
-        raise BadStateException("Recruiter can only be selected for a pending registration.")
-
-    registration.data["recruiter_citizen_id"] = recruiter.id
-    await registration.save(update_fields=["data"])
-    return recruiter
 
 async def refresh_active_registration_posts() -> None:
     registrations = await Registration.all()

@@ -5,9 +5,7 @@ from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
-from registration.actions import registration_from_thread
-from registration.listeners.registration_changed import update_recruiter_message
-from registration.helpers import require_registration_manager
+from registration.helpers import require_registration_manager, registration_from_thread
 
 
 @app_commands.describe(
@@ -16,7 +14,6 @@ from registration.helpers import require_registration_manager
 )
 @app_commands.autocomplete(ign=ign_autocomplete)
 async def set_recruiter(
-    cog,
     interaction: discord.Interaction,
     *,
     user: discord.Member | None,
@@ -38,10 +35,10 @@ async def set_recruiter(
             recruiter = await Citizen.get_or_none(in_game_name=ign)
 
         if recruiter is None:
-            raise BadRequestException("Recruiter must be an existing citizen.")
+            raise BadRequestException("Recruiter must be a citizen.")
 
-        recruiter = await cog.service.select_recruiter(registration, recruiter)
-        await update_recruiter_message(cog, registration)
+        registration.recruiter_citizen_id = recruiter.id
+        await registration.save(update_fields=["data"])
         await interaction.edit_original_response(
             content=(
                 f"Recruiter set to `{recruiter.in_game_name}`. "
