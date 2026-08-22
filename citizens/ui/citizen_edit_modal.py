@@ -1,9 +1,9 @@
 import discord
 
 from citizens.models import Citizen, Citizenship
-from discord_utils.messages import respond
-from discord_utils.users import is_citizen_mod
-from exceptions import BadRequestException
+from libs.discord_utils.messages import respond
+from libs.discord_utils.users import is_citizen_mod
+from libs.exceptions import BadRequestException
 from libs.exceptions import ShownException
 from libs.interactions import try_accept
 

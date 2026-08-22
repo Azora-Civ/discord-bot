@@ -3,9 +3,9 @@ from discord import app_commands, Member
 
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
-from discord_utils.messages import respond
-from exceptions import BadStateException, NotFoundException
-from interactions import try_accept
+from libs.discord_utils.messages import respond
+from libs.exceptions import BadStateException, NotFoundException
+from libs.interactions import try_accept
 from permissions.autocomplete import namelayer_autocomplete
 from permissions.models import PermissionLevel, GroupPermission, Permission, PermissionException
 from permissions.ui.permission_changed import permission_changed_panel
@@ -26,9 +26,12 @@ async def set(
         if not should_process:
             return
 
-        if not role or not user or not ign:
-            raise BadStateException("Must pass either a role, user or ign.")
-
+        if role is None and user is None and ign is None:
+            raise BadStateException("Pass a role, user, or IGN.")
+        if role is not None and (user is not None or ign is not None):
+            raise BadStateException("Pass either a role or a user/IGN, not both.")
+        if user is not None and ign is not None:
+            raise BadStateException("Pass either a user or an IGN, not both.")
 
         permission = None
 
@@ -43,7 +46,7 @@ async def set(
 
         if user is not None:
             citizen = await Citizen.get_from_identifiers(None, user)
-            ign = citizen.in_game if citizen is not None else None
+            ign = citizen.in_game_name if citizen is not None else None
             if ign is None:
                 raise NotFoundException("Couldn't find citizen.")
 
@@ -56,7 +59,7 @@ async def set(
                 ign=ign,
             )
 
-        if Permission is None:
+        if permission is None:
             raise BadStateException("How did you get here?")
 
         permission.level = level

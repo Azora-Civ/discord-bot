@@ -1,6 +1,6 @@
 from discord import Embed, Colour
 
-from discord_utils.formatting import role_mention, citizen_mention
+from libs.discord_utils.formatting import role_mention, citizen_mention
 from permissions.models import BasePermission, GroupPermission, PermissionLevel, PermissionException
 
 
@@ -13,10 +13,10 @@ async def permission_changed_panel(permission: BasePermission):
         mention = role_mention(permission.role_id)
     else:
         permission: PermissionException = permission
-        mention = citizen_mention(permission.ign)
+        mention = await citizen_mention(permission.ign)
 
 
-    description = f"Set permissions for {mention} to {permission.namelayer} {permission.level}"
+    description = f"Set permissions for {mention} to {permission.namelayer} {permission.level.name}"
     if is_delete:
         description += f"Removed permission for {mention} to {permission.namelayer}"
 

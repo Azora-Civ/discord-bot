@@ -1,8 +1,8 @@
 import discord
 
 from citizens.models import Citizen
-from discord_utils.messages import respond
-from discord_utils.users import is_citizen_mod
+from libs.discord_utils.messages import respond
+from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 
 def confirm_remove_citizen(citizen: Citizen):

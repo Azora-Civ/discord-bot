@@ -12,8 +12,8 @@ ROLE_KEY_CITIZEN = "citizen"
 
 
 async def ign_from_user(user: Member) -> str:
-    person = Citizen.get_or_none(user_id=user.id)
-    if not person:
+    person = await Citizen.get_or_none(user_id=user.id)
+    if person is None:
         raise NotFoundException("User is not registered as a citizen/resident.")
 
     return person.in_game_name
@@ -28,12 +28,12 @@ async def citizenship_role_ids() -> dict[Citizenship | str, int | None]:
     }
 
 
-async def citizenship_color(bot: commands.Bot, citizenship: Citizenship) -> discord.Color | None:
+async def citizenship_color(citizenship: Citizenship) -> discord.Color | None:
     role_id = (await citizenship_role_ids()).get(citizenship)
     if role_id is None:
         return None
 
-    role = await get_role(bot, role_id)
+    role = await get_role(role_id)
     if role is None:
         return None
 

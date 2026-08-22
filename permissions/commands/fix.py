@@ -2,7 +2,7 @@ import discord
 from discord import app_commands, Member
 
 from citizens.autocomplete import ign_autocomplete
-from interactions import try_accept
+from libs.interactions import try_accept
 from permissions.autocomplete import namelayer_autocomplete
 from permissions.ui.commands import permission_command_embeds
 

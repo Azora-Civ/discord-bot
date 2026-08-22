@@ -1,10 +1,10 @@
 import discord
 from discord import Member, app_commands
 
-from discord_utils.formatting import role_mention
-from discord_utils.messages import respond
-from exceptions import BadRequestException
-from interactions import try_accept
+from libs.discord_utils.formatting import role_mention
+from libs.discord_utils.messages import respond
+from libs.exceptions import BadRequestException
+from libs.interactions import try_accept
 from tracks.helpers import current_track_index, set_member_track_role
 from tracks.models import RoleTrack
 from tracks.ui.rerank import rerank_panel
@@ -43,7 +43,7 @@ async def rerank(interaction: discord.Interaction, name: str, user: Member, diff
 
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.default_permissions(administrator=True)
-async def promote(cog, interaction: discord.Interaction, *, name: str, user: Member) -> None:
+async def promote(interaction: discord.Interaction, *, name: str, user: Member) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
@@ -53,7 +53,7 @@ async def promote(cog, interaction: discord.Interaction, *, name: str, user: Mem
 
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.default_permissions(administrator=True)
-async def demote(cog, interaction: discord.Interaction, *, name: str, user: Member) -> None:
+async def demote(interaction: discord.Interaction, *, name: str, user: Member) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return

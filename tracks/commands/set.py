@@ -1,9 +1,9 @@
 import discord
 from discord import app_commands
 
-from discord_utils.messages import respond
-from exceptions import BadRequestException
-from interactions import try_accept
+from libs.discord_utils.messages import respond
+from libs.exceptions import BadRequestException
+from libs.interactions import try_accept
 from tracks.autocomplete import track_autocomplete
 from tracks.models import RoleTrack
 from tracks.ui.track import track_panel
@@ -13,7 +13,6 @@ from tracks.ui.track import track_panel
 @app_commands.checks.has_permissions(administrator=True)
 @app_commands.autocomplete(name=track_autocomplete)
 async def set_track(
-    cog,
     interaction: discord.Interaction,
     name: str,
     role_1: discord.Role,

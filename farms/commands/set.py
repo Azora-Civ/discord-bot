@@ -1,7 +1,9 @@
 import discord
 from discord import app_commands
 
-from discord_utils.messages import respond
+from libs.discord_utils.messages import respond
+from libs.encoding import parse_interval
+from libs.exceptions import BadRequestException
 from farms.autocomplete import farm_autocomplete
 from farms.helpers import get_layers, split_farm_name, farm_name
 from farms.models import Farm
@@ -28,14 +30,17 @@ async def set_farm(
     info: str | None,
     layers: int | None,
 ) -> None:
+    parsed_regrow_time = parse_interval(regrow_time) if regrow_time is not None else None
+    parsed_farm_time = parse_interval(farm_time) if farm_time is not None else None
+
     base, requested_layer = split_farm_name(name)
     farms = await get_layers(base)
 
     updates = {
         k: v for k, v in {
             "posxyz": posxyz,
-            "regrow_time": regrow_time,
-            "farm_time": farm_time,
+            "regrow_time": parsed_regrow_time,
+            "farm_time": parsed_farm_time,
             "requirements": requirements,
             "info": info,
         }.items()
@@ -58,7 +63,7 @@ async def set_farm(
             setattr(farm, key, value)
 
     def can_create():
-        return all(v is not None for v in (posxyz, regrow_time, farm_time))
+        return all(v is not None for v in (posxyz, parsed_regrow_time, parsed_farm_time))
 
     # no layers -> upsert one farm/layer
     if layers is None:
@@ -67,13 +72,13 @@ async def set_farm(
 
         if farm is None:
             if not can_create():
-                raise ValueError("Missing fields required to create farm")
+                raise BadRequestException("Missing fields required to create a farm.")
 
             farm = Farm(
                 name=farm_name(base, requested_layer),
                 posxyz=posxyz,
-                regrow_time=regrow_time,
-                farm_time=farm_time,
+                regrow_time=parsed_regrow_time,
+                farm_time=parsed_farm_time,
             )
 
         apply(farm)
@@ -87,7 +92,7 @@ async def set_farm(
         return
 
     if layers < 1:
-        raise ValueError("layers must be at least 1")
+        raise BadRequestException("Layers must be at least 1.")
 
     # remove excess
     await Farm.filter(
@@ -105,12 +110,12 @@ async def set_farm(
         if farm is None:
             if template is None:
                 if not can_create():
-                    raise ValueError("Missing fields required to create farm")
+                    raise BadRequestException("Missing fields required to create a farm.")
 
                 farm = Farm(
                     posxyz=posxyz,
-                    regrow_time=regrow_time,
-                    farm_time=farm_time,
+                    regrow_time=parsed_regrow_time,
+                    farm_time=parsed_farm_time,
                 )
                 template = farm
             else:

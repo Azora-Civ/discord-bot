@@ -28,46 +28,6 @@ class RegistrationCog(commands.Cog):
     async def cog_load(self) -> None:
         await refresh_active_registration_posts()
 
-    root_group = app_commands.Group(
-        name="registration",
-        description="Collection of commands used to configure citizen registration.",
-    )
-
-    edit_panel = root_group.command(
-        name="edit-panel",
-        description="[ADMIN] Edit the registration panel.",
-    )(configuration.edit_panel)
-
-    approve = root_group.command(
-        name="approve",
-        description="[MOD] Approve the registration in this thread.",
-    )(decisions.approve_registration)
-
-    deny = root_group.command(
-        name="deny",
-        description="[MOD] Deny the registration in this thread.",
-    )(decisions.deny_registration)
-
-    set_recruiter = root_group.command(
-        name="set-recruiter",
-        description="Set the recruiter for the registration in this thread.",
-    )(recruiter_command.set_recruiter)
-
-    panel = root_group.command(
-        name="panel",
-        description="[ADMIN] Setup the registration panel here.",
-    )(configuration.post_panel)
-
-    set_registration_snitch = root_group.command(
-        name="set-snitch",
-        description="[ADMIN] Setup the snitch to listen for and where to listen.",
-    )(configuration.set_registration_snitch)
-
-    set_duchies = root_group.command(
-        name="set-duchies",
-        description="[ADMIN] Setup the duchies to consider for registration.",
-    )(configuration.set_duchies)
-
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         await handle_registration_snitch(message)
@@ -78,3 +38,45 @@ async def setup(bot: "RoyalSteward"):
     bot.add_view(RegistrationView())
     bot.add_view(RegistrationResponseView())
     bot.add_view(RegistrationRecruiterView())
+
+    root_group = app_commands.Group(
+        name="registration",
+        description="Collection of commands used to configure citizen registration.",
+    )
+
+    root_group.command(
+        name="edit-panel",
+        description="[ADMIN] Edit the registration panel.",
+    )(configuration.edit_panel)
+
+    root_group.command(
+        name="approve",
+        description="[MOD] Approve the registration in this thread.",
+    )(decisions.approve_registration)
+
+    root_group.command(
+        name="deny",
+        description="[MOD] Deny the registration in this thread.",
+    )(decisions.deny_registration)
+
+    root_group.command(
+        name="set-recruiter",
+        description="Set the recruiter for the registration in this thread.",
+    )(recruiter_command.set_recruiter)
+
+    root_group.command(
+        name="panel",
+        description="[ADMIN] Setup the registration panel here.",
+    )(configuration.post_panel)
+
+    root_group.command(
+        name="set-snitch",
+        description="[ADMIN] Setup the snitch to listen for and where to listen.",
+    )(configuration.set_registration_snitch)
+
+    root_group.command(
+        name="set-duchies",
+        description="[ADMIN] Setup the duchies to consider for registration.",
+    )(configuration.set_duchies)
+
+    bot.tree.add_command(root_group, guild=globals.guild)

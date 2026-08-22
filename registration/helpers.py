@@ -3,9 +3,8 @@ import logging
 import discord
 
 from citizens.models import Citizen
-from discord_utils.users import is_citizen_mod
+from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException, BadStateException
-from registration.listeners.registration_changed import update_registration_message
 from registration.models import Registration
 
 
@@ -70,6 +69,8 @@ async def refresh_active_registration_posts() -> None:
     registrations = await Registration.all()
     if not registrations:
         return
+
+    from registration.listeners.registration_changed import update_registration_message
 
     log = logging.getLogger("citizens.refresh_active_registration_posts")
 

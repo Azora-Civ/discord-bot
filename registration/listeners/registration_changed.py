@@ -4,7 +4,7 @@ from tortoise.signals import post_save
 import config as cfg
 import globals
 from citizens.models import Citizenship
-from discord_utils.messages import get_message
+from libs.discord_utils.messages import get_message
 from libs.exceptions import BadStateException
 from registration.models import Registration, RegistrationStatus
 from registration.ui.citizen_application_panel import registration_panel
@@ -22,7 +22,7 @@ CITIZENSHIP_TAG_KEYS = {
 }
 
 @post_save(Registration)
-async def _update_panel_on_change(sender, instance, **kwargs):
+async def _update_panel_on_change(sender, instance, *args, **kwargs):
     await update_registration_message(instance)
     if instance.status == RegistrationStatus.REJECTED or instance.status == RegistrationStatus.ACCEPTED:
         await instance.delete()

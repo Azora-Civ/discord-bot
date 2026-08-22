@@ -1,6 +1,6 @@
 from discord import Member
 
-from exceptions import BadRequestException
+from libs.exceptions import BadRequestException
 from tracks.models import RoleTrack
 
 

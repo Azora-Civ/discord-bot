@@ -3,8 +3,8 @@ from urllib.parse import quote_plus
 import discord
 
 import config as cfg
-from discord_utils.users import get_member
-from interactions import try_accept
+from libs.discord_utils.users import get_member
+from libs.interactions import try_accept
 from registration.helpers import registration_from_thread, require_registration_manager
 from registration.models import Registration, RegistrationStatus
 from registration.texts import CITIZEN_APPLICATION_MODAL_OTHER, CITIZEN_APPLICATION_MODAL_SELF

@@ -1,7 +1,7 @@
 import base64
 import zlib
 
-from exceptions import BadRequestException
+from libs.exceptions import BadRequestException
 
 
 def deflate_text(text: str) -> str:

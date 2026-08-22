@@ -5,7 +5,7 @@ from dataclasses import asdict
 import discord
 
 import config as cfg
-from key_value import KeyValue
+from libs.key_value import KeyValue
 from libs.interactions import try_accept
 from registration.models import Duchy
 

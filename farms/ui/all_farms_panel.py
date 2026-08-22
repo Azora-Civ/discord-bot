@@ -26,7 +26,7 @@ async def all_farms_panel():
     embed.set_footer(
         text=f"{len(farms)} farm(s) tracked"
     )
-    return embed
+    return {"embed": embed}
 
 def _panel_fields(farms: list[Farm]) -> list[tuple[str, str]]:
     farm_groups: dict[str, list[tuple[int, Farm]]] = {}

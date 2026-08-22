@@ -3,7 +3,7 @@ import zlib
 
 import discord
 
-from discord_utils.messages import respond
+from libs.discord_utils.messages import respond
 from libs.encoding import deflate_text, inflate_text
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept

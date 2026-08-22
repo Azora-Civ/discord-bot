@@ -30,7 +30,8 @@ def permission_list_members(
     return _permission_list(
         actual=actual,
         target=target,
-        title=f"Member permissions for {namelayer}",
+        title=f"Member Permissions",
+        description=f"**Namelayer:** {namelayer}",
         empty_description="No members found.",
         key=lambda permission: permission.ign,
     )
@@ -44,7 +45,8 @@ def permission_list_namelayers(
     return _permission_list(
         actual=actual,
         target=target,
-        title=f"Namelayer permissions for {name}",
+        title=f"Member Permissions",
+        description=f"**Subject:** {name}",
         empty_description="No namelayers found.",
         key=lambda permission: permission.namelayer,
     )
@@ -54,6 +56,7 @@ def _permission_list(
     actual: list[Permission],
     target: list[Permission],
     title: str,
+    description: str,
     empty_description: str,
     key: Callable[[Permission], str],
 ) -> dict[str, object]:
@@ -126,7 +129,7 @@ def _permission_list(
     for index, page in enumerate(pages, start=1):
         embed = discord.Embed(
             title=(f"{title} ({index}/{total})" if total > 1 else title),
-            description=f"{PREFIX_REMOVE} -> remove | {PREFIX_GIVE} -> add",
+            description="\n".join([description, f"{PREFIX_REMOVE} -> remove | {PREFIX_GIVE} -> add"]),
             color=discord.Color.blurple(),
         )
         for name, value in page:

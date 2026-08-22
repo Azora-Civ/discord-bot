@@ -2,9 +2,9 @@ import discord
 from discord import app_commands
 
 import config as cfg
-from discord_utils.messages import respond
+from libs.discord_utils.messages import respond
 from farms.ui.all_farms_panel import all_farms_panel
-from key_value import KeyValue
+from libs.key_value import KeyValue
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 

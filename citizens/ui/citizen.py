@@ -4,14 +4,14 @@ from citizens.helpers import citizenship_color
 from citizens.models import Citizen
 from citizens.ui.citizen_edit_modal import CitizenEditModal
 from citizens.ui.confirm_remove_citizen import confirm_remove_citizen
-from discord_utils.messages import respond
+from libs.discord_utils.messages import respond
 from libs.discord_utils.formatting import time_value, discord_mention
 from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 
 
 async def citizen_panel(interaction, citizen: Citizen) -> dict[str, object]:
-    color = await citizenship_color(interaction.bot, citizen.citizenship),
+    color = await citizenship_color(citizen.citizenship)
 
     embed = discord.Embed(
         title=discord.utils.escape_markdown(citizen.in_game_name),

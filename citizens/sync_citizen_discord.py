@@ -4,7 +4,7 @@ from discord import Member
 
 from citizens.helpers import citizenship_role_ids, ROLE_KEY_MEMBER, ROLE_KEY_CITIZEN
 from citizens.models import Citizenship, Citizen
-from discord_utils.users import get_member
+from libs.discord_utils.users import get_member
 
 
 async def sync_citizen_member(

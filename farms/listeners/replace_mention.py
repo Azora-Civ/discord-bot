@@ -4,7 +4,7 @@ import discord
 from discord import User
 
 from citizens.models import Citizen
-from discord_utils.users import is_kira, get_user
+from libs.discord_utils.users import is_kira, get_user
 
 PUBLIC_PING_PLACEHOLDER = "<@!>"
 PRIVATE_PING_PLACEHOLDER = "<@!p>"

@@ -4,7 +4,7 @@ import discord
 
 import config as cfg
 import globals
-from key_value import KeyValue
+from libs.key_value import KeyValue
 from registration.models import Registration
 
 

@@ -2,8 +2,8 @@ import discord
 from discord import app_commands
 
 import config as cfg
-from discord_utils.messages import respond
-from key_value import KeyValue
+from libs.discord_utils.messages import respond
+from libs.key_value import KeyValue
 from libs.interactions import try_accept
 from registration.listeners.snitch_hit import cache_snitch_config
 from registration.ui.set_duchy_modal import set_duchy_modal

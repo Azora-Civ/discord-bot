@@ -21,7 +21,7 @@ async def citizen_stats(interaction: discord.Interaction, *, active_days: int) -
 
         await interaction.edit_original_response(
             content=None,
-            embed=citizen_stats_panel(total, total_active, active_days),
+            **citizen_stats_panel(total, total_active, active_days),
         )
 
 def citizen_stats_panel(total: int, active: int, active_days: int):

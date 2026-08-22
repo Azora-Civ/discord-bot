@@ -1,6 +1,6 @@
 import discord
 
-from discord_utils.formatting import relative_time
+from libs.discord_utils.formatting import relative_time
 from libs.encoding import format_interval
 from farms.formatting import format_state, state_to_color
 from farms.helpers import get_layers, split_farm_name
@@ -79,7 +79,8 @@ def get_time_lines_single(farm: Farm):
 
 def get_time_lines_n(farms: list[Farm]):
     lines = [
-        "🌱 **Layers**",
+        "",
+        "**Layers:**",
     ]
 
     for farm in farms:

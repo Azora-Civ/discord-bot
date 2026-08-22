@@ -1,10 +1,12 @@
-from enum import Enum
+from enum import IntEnum
 
 from tortoise import Model, fields
 from tortoise.signals import post_save
 
+from EnumNameField import EnumNameField
 
-class PermissionLevel(Enum):
+
+class PermissionLevel(IntEnum):
     DEFAULT = 0
     MEMBERS = 1
     MODS = 2
@@ -15,7 +17,7 @@ class PermissionLevel(Enum):
 class BasePermission(Model):
     id = fields.IntField(primary_key=True)
     namelayer = fields.CharField(max_length=255)
-    level = fields.IntEnumField(PermissionLevel)
+    level = EnumNameField(PermissionLevel)
 
     class Meta:
         abstract = True
@@ -46,7 +48,7 @@ class GroupPermission(BasePermission):
 
 
 @post_save(Permission, PermissionException, GroupPermission)
-async def post_save_perms(sender, instance: BasePermission, created, **kwargs):
+async def post_save_perms(sender, instance: BasePermission, *args, **kwargs):
     if instance.level == PermissionLevel.DEFAULT:
         await instance.delete()
         return

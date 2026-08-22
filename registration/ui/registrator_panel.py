@@ -4,9 +4,9 @@ import discord
 
 import config as cfg
 from citizens.models import Citizen
-from exceptions import BadRequestException
-from interactions import try_accept
-from key_value import KeyValue
+from libs.exceptions import BadRequestException
+from libs.interactions import try_accept
+from libs.key_value import KeyValue
 from registration.embed_config import EmbedConfig
 from registration.models import Registration
 from registration.ui.citizen_application_modal import citizen_application_modal

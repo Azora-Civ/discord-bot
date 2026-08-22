@@ -1,7 +1,7 @@
 import discord
 from discord import app_commands
 
-from discord_utils.messages import respond
+from libs.discord_utils.messages import respond
 from farms.autocomplete import farm_autocomplete
 from farms.ui.farm_panel import farm_panel
 from libs.interactions import try_accept

@@ -1,6 +1,7 @@
 import discord
 
-from ui.paginated import paginated_panel
+from libs.discord_utils.formatting import role_mention
+from libs.ui.paginated import paginated_panel
 
 TRACKS_PAGE_SIZE = 10
 

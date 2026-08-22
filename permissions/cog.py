@@ -25,44 +25,6 @@ log = logging.getLogger(__name__)
 class PermissionsCog(commands.Cog):
     def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
-        self.service = bot.services.permissions
-
-    root_group = app_commands.Group(
-        name="perms",
-        description="Commands for binding a civ namelayer to a discord role.",
-    )
-
-    set = root_group.command(
-        name="set",
-        description="[ADMIN] Set a permission to a namelayer for a player or role. (DEFAULT to unset)",
-    )(set)
-
-    configured = root_group.command(
-        name="configured",
-        description="[MOD] List configured permissions created with /perms set.",
-    )(list_config)
-
-    import_memberships = root_group.command(
-        name="import",
-        description="[ADMIN] use the jsmacros bot to fully sync the permissions.",
-    )(import_memberships)
-
-    check = root_group.command(
-        name="fix",
-        description="[ADMIN] List commands needed to align the permissions for a player or namelayer.",
-    )(fix)
-
-    list = root_group.command(
-        name="list",
-        description=(
-            "[ADMIN] List the perms for a namelayer or player. Shows both what they should/shouldn't have."
-        ),
-    )(list_permissions)
-
-    mine = root_group.command(
-        name="me",
-        description="List the namelayers you have perms to or alternatively should have.",
-    )(my_permissions)
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -93,3 +55,42 @@ class PermissionsCog(commands.Cog):
 
 async def setup(bot: "RoyalSteward"):
     await bot.add_cog(PermissionsCog(bot), guild=globals.guild)
+
+    root_group = app_commands.Group(
+        name="perms",
+        description="Commands for binding a civ namelayer to a discord role.",
+    )
+
+    root_group.command(
+        name="set",
+        description="[ADMIN] Set a permission to a namelayer for a player or role. (DEFAULT to unset)",
+    )(set)
+
+    root_group.command(
+        name="configured",
+        description="[MOD] List configured permissions created with /perms set.",
+    )(list_config)
+
+    root_group.command(
+        name="import",
+        description="[ADMIN] use the jsmacros bot to fully sync the permissions.",
+    )(import_memberships)
+
+    root_group.command(
+        name="fix",
+        description="[ADMIN] List commands needed to align the permissions for a player or namelayer.",
+    )(fix)
+
+    root_group.command(
+        name="list",
+        description=(
+            "[ADMIN] List the perms for a namelayer or player. Shows both what they should/shouldn't have."
+        ),
+    )(list_permissions)
+
+    root_group.command(
+        name="me",
+        description="List the namelayers you have perms to or alternatively should have.",
+    )(my_permissions)
+
+    bot.tree.add_command(root_group, guild=globals.guild)

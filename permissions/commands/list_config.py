@@ -3,10 +3,10 @@ from discord import app_commands, Member
 
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
-from discord_utils.messages import respond
-from discord_utils.users import is_citizen_mod
-from exceptions import BadRequestException
-from interactions import try_accept
+from libs.discord_utils.messages import respond
+from libs.discord_utils.users import is_citizen_mod
+from libs.exceptions import BadRequestException
+from libs.interactions import try_accept
 from permissions.autocomplete import namelayer_autocomplete
 from permissions.ui.configured import configured_permissions_panel
 

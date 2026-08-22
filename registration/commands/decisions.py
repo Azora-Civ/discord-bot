@@ -2,7 +2,7 @@ import discord
 from discord import app_commands
 
 from citizens.models import Citizen
-from discord_utils.users import is_citizen_mod
+from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
 from permissions.ui.commands import permission_command_embeds

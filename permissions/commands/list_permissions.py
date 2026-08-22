@@ -3,10 +3,10 @@ from discord import app_commands, Member
 
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
-from discord_utils.formatting import citizen_mention
-from discord_utils.messages import respond
-from exceptions import BadRequestException
-from interactions import try_accept
+from libs.discord_utils.formatting import citizen_mention
+from libs.discord_utils.messages import respond
+from libs.exceptions import BadRequestException
+from libs.interactions import try_accept
 from permissions.autocomplete import namelayer_autocomplete
 from permissions.helpers import namelayer_permission_panel, user_permission_panel
 
@@ -25,13 +25,15 @@ async def list_permissions(
         if not should_process:
             return
 
-        if not namelayer or not ign or not user:
-            raise BadRequestException("Must pass either namelayer or ign or user")
+        if namelayer is None and ign is None and user is None:
+            raise BadRequestException("Pass a namelayer, IGN, or Discord user.")
 
         if namelayer is not None:
             msg = await namelayer_permission_panel(namelayer)
         else:
             citizen = await Citizen.get_from_identifiers(ign, user)
+            if citizen is None and ign is None:
+                raise BadRequestException("Citizen not found.")
             ign = ign if citizen is None else citizen.in_game_name
 
             msg = await user_permission_panel(ign, await citizen_mention(citizen) or ign)
@@ -43,5 +45,5 @@ async def list_permissions(
         )
 
 
-async def my_permissions(cog, interaction: discord.Interaction) -> None:
-    list_permissions(cog, interaction, user=interaction.user)
+async def my_permissions(interaction: discord.Interaction) -> None:
+    await list_permissions(interaction, namelayer=None, user=interaction.user, ign=None)

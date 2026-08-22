@@ -1,6 +1,6 @@
 import discord
 
-from discord_utils.formatting import relative_time
+from libs.discord_utils.formatting import relative_time
 from farms.models import FarmState
 
 

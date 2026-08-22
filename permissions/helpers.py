@@ -1,6 +1,6 @@
 from citizens.models import Citizen
 
-from discord_utils.users import get_member, get_members
+from libs.discord_utils.users import get_member, get_members
 from permissions.models import GroupPermission, Permission, PermissionException, BasePermission
 from permissions.ui.list import permission_list_members, permission_list_namelayers
 
@@ -63,7 +63,7 @@ async def get_namelayer_permissions(namelayer: str) -> list[Permission]:
                 Permission(
                     namelayer=namelayer,
                     level=gp.level,
-                    ign=citizen.ign,
+                    ign=citizen.in_game_name,
                 )
             )
 

@@ -24,31 +24,6 @@ class CitizensCog(commands.Cog):
     def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
 
-    root_group = app_commands.Group(
-        name="citizens",
-        description="Commands for viewing and managing citizens.",
-    )
-
-    list = root_group.command(
-        name="list",
-        description="List citizens, optionally filtering by in-game name.",
-    )(listing.list_citizens)
-
-    add = root_group.command(
-        name="add",
-        description="[MOD] Add a citizen or resident without a registration.",
-    )(management.add_citizen)
-
-    view = root_group.command(
-        name="view",
-        description="View one citizen by Discord user or in-game name.",
-    )(management.view_citizen)
-
-    stats = root_group.command(
-        name="stats",
-        description="Show citizen totals and activity stats.",
-    )(stats_command.citizen_stats)
-
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         if message.author.id != cfg.KIRA_USER_ID:
@@ -66,3 +41,30 @@ class CitizensCog(commands.Cog):
 
 async def setup(bot: "RoyalSteward"):
     await bot.add_cog(CitizensCog(bot), guild=globals.guild)
+
+    root_group = app_commands.Group(
+        name="citizens",
+        description="Commands for viewing and managing citizens.",
+    )
+
+    root_group.command(
+        name="list",
+        description="List citizens, optionally filtering by in-game name.",
+    )(listing.list_citizens)
+
+    root_group.command(
+        name="add",
+        description="[MOD] Add a citizen or resident without a registration.",
+    )(management.add_citizen)
+
+    root_group.command(
+        name="view",
+        description="View one citizen by Discord user or in-game name.",
+    )(management.view_citizen)
+
+    root_group.command(
+        name="stats",
+        description="Show citizen totals and activity stats.",
+    )(stats_command.citizen_stats)
+
+    bot.tree.add_command(root_group, guild=globals.guild)

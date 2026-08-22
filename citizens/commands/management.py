@@ -34,9 +34,10 @@ async def add_citizen(
             user_id=user.id if user is not None else None,
             citizenship=citizenship,
         )
-        await citizen.create()
+        await citizen.save()
 
         await respond(
+            interaction,
             edit_original=True,
             ephemeral=False,
 
@@ -70,6 +71,7 @@ async def view_citizen(
             raise BadRequestException("Citizen not found.")
 
         await respond(
+            interaction,
             edit_original=True,
             ephemeral=True,
 

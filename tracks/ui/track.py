@@ -1,7 +1,7 @@
 import discord
 
 from tracks.models import RoleTrack
-from discord_utils.formatting import role_mention
+from libs.discord_utils.formatting import role_mention
 
 def track_panel(track: RoleTrack):
     embed = discord.Embed(

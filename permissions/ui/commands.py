@@ -2,7 +2,7 @@ import discord
 from discord import Member
 
 from citizens.models import Citizen
-from discord_utils.formatting import citizen_mention
+from libs.discord_utils.formatting import citizen_mention
 from libs.ui.paginated import paginated_panel
 from permissions.helpers import namelayer_permissions, user_permissions
 from permissions.models import PermissionLevel, Permission

@@ -2,8 +2,8 @@ import discord
 from discord import app_commands
 
 import config as cfg
-from discord_utils.messages import respond
-from key_value import KeyValue
+from libs.discord_utils.messages import respond
+from libs.key_value import KeyValue
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 
