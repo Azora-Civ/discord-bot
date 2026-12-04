@@ -89,3 +89,7 @@ REGISTRATION_MEMBER_ROLE_ID = _env_optional_int("REGISTRATION_MEMBER_ROLE_ID")
 FARMS_MOD_ROLE_ID_KEY = "farms.mod_role_id"
 FARMS_PANEL_CHANNEL_ID_KEY = "farms.panel_channel_id"
 FARMS_PANEL_MESSAGE_ID_KEY = "farms.panel_message_id"
+FARMS_UPDATES_CHANNEL_ID_KEY = "farms.updates_channel_id"
+FARMS_LEADERBOARD_LAST_MONTH_KEY = "farms.leaderboard_last_month"
+# Total finished farms at which a player gets a shout-out. Typical farmers finish ~3/day, productive ones ~10/day.
+FARM_MILESTONES = (1, 25, 100, 250, 500, 1000, 2500, 5000, 10000)

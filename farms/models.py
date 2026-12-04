@@ -12,6 +12,18 @@ class FarmState(StrEnum):
     BEING_FARMED = "being_farmed"
     FULLY_GROWN = "fully grown"
 
+class FarmCompletion(Model):
+    """One finished farm run, kept even if the farm is later deleted or renamed."""
+
+    id = fields.IntField(pk=True)
+    player = fields.CharField(max_length=64, index=True)
+    farm_name = fields.CharField(max_length=255)
+    finished_at = fields.BigIntField(index=True)
+
+    class Meta:
+        table = "farm_completions"
+
+
 class Farm(Model):
     id = fields.IntField(pk=True)
     name = fields.CharField(max_length=255, unique=True)
