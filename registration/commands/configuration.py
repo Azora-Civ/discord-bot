@@ -46,8 +46,8 @@ async def set_registration_snitch(
         if not should_process:
             return
 
-        await KeyValue.update_or_create(defaults={"value": snitch}, key=cfg.REGISTRATION_SNITCH_NAME_KEY)
-        await KeyValue.update_or_create(defaults={"value": snitch_group}, key=cfg.REGISTRATION_SNITCH_GROUP_KEY)
+        await KeyValue.set_str(cfg.REGISTRATION_SNITCH_NAME_KEY, snitch)
+        await KeyValue.set_str(cfg.REGISTRATION_SNITCH_GROUP_KEY, snitch_group)
         await cache_snitch_config()
         await respond(
             interaction,

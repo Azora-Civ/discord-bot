@@ -26,14 +26,11 @@ async def set_member_track_role(
     roles_to_remove = [
         role for role in user.roles if role.id in track_role_ids and role.id != target_role_id
     ]
-    role_to_add = (
-        guild.get_role(target_role_id)
-        if target_role_id is not None and target_role_id not in current_role_ids
-        else None
-    )
-
-    if target_role_id is not None and guild.get_role(target_role_id) is None:
+    target_role = guild.get_role(target_role_id) if target_role_id is not None else None
+    if target_role_id is not None and target_role is None:
         raise BadRequestException(f"Track `{track.name}` contains a deleted role: {target_role_id}.")
+
+    role_to_add = target_role if target_role_id not in current_role_ids else None
 
     if roles_to_remove:
         await user.remove_roles(*roles_to_remove, reason=f"Role track {track.name}")

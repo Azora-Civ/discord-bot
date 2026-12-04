@@ -21,7 +21,6 @@ class PaginationView(discord.ui.View):
         self,
         pages: list[discord.Embed],
         *,
-        author_id: int | None = None,
         timeout: float = 300,
     ):
         super().__init__(timeout=timeout)
@@ -31,7 +30,6 @@ class PaginationView(discord.ui.View):
 
         self.pages = pages
         self.current_page = 0
-        self.author_id = author_id
 
         self._update_buttons()
 
@@ -41,29 +39,17 @@ class PaginationView(discord.ui.View):
 
         self.page_button.label = f"{self.current_page + 1}/{len(self.pages)}"
 
-    async def _show_page(
-        self,
-        interaction: discord.Interaction,
-    ) -> None:
-        self._update_buttons()
+    async def _go(self, interaction: discord.Interaction, delta: int) -> None:
+        async with try_accept(interaction, defer=False) as should_process:
+            if not should_process:
+                return
 
-        await interaction.response.edit_message(
-            embed=self.pages[self.current_page],
-            view=self,
-        )
-
-    async def interaction_check(
-        self,
-        interaction: discord.Interaction,
-    ) -> bool:
-        if self.author_id is None or interaction.user.id == self.author_id:
-            return True
-
-        await interaction.response.send_message(
-            "Only the person who opened this list can use these buttons.",
-            ephemeral=True,
-        )
-        return False
+            self.current_page = max(0, min(len(self.pages) - 1, self.current_page + delta))
+            self._update_buttons()
+            await interaction.response.edit_message(
+                embed=self.pages[self.current_page],
+                view=self,
+            )
 
     async def on_timeout(self) -> None:
         for item in self.children:
@@ -79,12 +65,7 @@ class PaginationView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button,
     ) -> None:
-        async with try_accept(interaction, defer=False) as should_process:
-            if not should_process:
-                return
-
-            self.current_page = max(0, self.current_page - 1)
-            await self._show_page(interaction)
+        await self._go(interaction, -1)
 
     @discord.ui.button(
         label="1/1",
@@ -107,9 +88,4 @@ class PaginationView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button,
     ) -> None:
-        async with try_accept(interaction, defer=False) as should_process:
-            if not should_process:
-                return
-
-            self.current_page = min(len(self.pages) - 1, self.current_page + 1)
-            await self._show_page(interaction)
+        await self._go(interaction, 1)

@@ -16,9 +16,5 @@ class NotFoundException(ShownException):
     prefix = "Not Found"
 
 
-class UnauthorizedException(ShownException):
-    prefix = "Unauthorized"
-
-
 class BadStateException(ShownException):
     prefix = "Bad State"

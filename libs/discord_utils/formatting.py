@@ -3,11 +3,6 @@ from datetime import UTC, datetime
 from citizens.models import Citizen
 
 
-def user_mention(citizen: Citizen) -> str:
-    if citizen.user_id is None:
-        return citizen.in_game_name
-    return f"<@{citizen.user_id}>"
-
 async def citizen_mention(citizen: str | Citizen | None) -> str:
     if isinstance(citizen, str):
         ign = citizen

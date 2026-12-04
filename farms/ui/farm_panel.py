@@ -86,6 +86,6 @@ def get_time_lines_n(farms: list[Farm]):
     for farm in farms:
         state, ready_at = farm.get_state()
         layer = farm.get_layer()
-        lines.append(f"L{layer}: {format_state(state, ready_at) or 'Unknown'}")
+        lines.append(f"L{layer}: {format_state(state, ready_at)}")
 
     return lines

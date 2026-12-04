@@ -1,12 +1,12 @@
 import logging
 
 from discord import Member
-from discord_utils.users import get_member
-from exceptions import BadRequestException
 from tortoise.signals import post_delete, pre_save
 
 from citizens.helpers import ROLE_KEY_CITIZEN, ROLE_KEY_MEMBER, citizenship_role_ids
 from citizens.models import Citizen, Citizenship
+from libs.discord_utils.users import get_member
+from libs.exceptions import BadRequestException
 
 
 @pre_save(Citizen)
@@ -31,9 +31,13 @@ async def citizen_pre_save(sender, instance: Citizen, using_db, update_fields):
     # ===== Update Roles =====
     old_citizen = await Citizen.get_or_none(id=instance.id) if instance.user_id is not None else None
     is_create = old_citizen is None
-    await sync_citizen_member(instance.user_id, instance.citizenship, sync_nickname=is_create)
+    await sync_citizen_member(
+        instance.user_id,
+        instance.citizenship,
+        nickname=instance.in_game_name if is_create else None,
+    )
     if not is_create and old_citizen.user_id != instance.user_id:
-        await sync_citizen_member(old_citizen.user_id, None, sync_nickname=False)
+        await sync_citizen_member(old_citizen.user_id, None)
 
 
 @post_delete(Citizen)
@@ -41,13 +45,13 @@ async def citizen_post_delete(sender, instance: Citizen, using_db):
     if instance.user_id is None:
         return
 
-    await sync_citizen_member(instance.user_id, None, sync_nickname=False)
+    await sync_citizen_member(instance.user_id, None)
 
 
 async def sync_citizen_member(
     user_id: int,
     citizenship: Citizenship | None = None,
-    sync_nickname: bool = False,
+    nickname: str | None = None,
 ) -> None:
     if user_id is None:
         return
@@ -59,12 +63,11 @@ async def sync_citizen_member(
     if member is None:
         return
 
-    if citizenship is not None and sync_nickname:
-        citizen = await Citizen.get_or_none(user_id=user_id)
+    if citizenship is not None and nickname is not None:
         try:
-            await member.edit(nick=citizen.in_game_name)
+            await member.edit(nick=nickname)
         except Exception:  # Some Discord HTTP failures are not consistently typed here.
-            log.exception("Failed to edit nickname after citizen change: %s", citizen.id)
+            log.exception("Failed to edit nickname after citizen change: %s", user_id)
 
     try:
         await sync_citizenship_roles(member, citizenship)
@@ -73,7 +76,7 @@ async def sync_citizen_member(
 
 
 async def sync_citizenship_roles(member: Member, citizenship: Citizenship | None) -> None:
-    role_ids = await citizenship_role_ids()
+    role_ids = citizenship_role_ids()
 
     managed_role_ids = {role_id for role_id in role_ids.values() if role_id is not None}
     desired_role_ids = desired_citizenship_role_ids(role_ids, citizenship)

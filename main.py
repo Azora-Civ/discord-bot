@@ -54,6 +54,10 @@ class RoyalSteward(commands.Bot):
         log.info(f"Logged in as {self.user}")
         log.info(f"Synced {len(synced)} command(s)")
 
+    async def on_ready(self) -> None:
+        # fetch_guild returns a REST-only guild without member/role cache; swap in the gateway-backed one.
+        globals.guild = self.get_guild(GUILD_ID) or globals.guild
+
     # ===== Secure Interaction =====
     @contextmanager
     def interaction_lease(self) -> Iterator[bool]:

@@ -1,4 +1,4 @@
-import re
+import asyncio
 from typing import TYPE_CHECKING
 
 import discord
@@ -9,6 +9,7 @@ import globals
 from registration.commands import configuration, decisions
 from registration.commands import recruiter as recruiter_command
 from registration.helpers import refresh_active_registration_posts
+from registration.listeners import registration_changed  # noqa: F401  registers post_save signal
 from registration.listeners.snitch_hit import handle_registration_snitch
 from registration.ui.citizen_application_panel import RegistrationResponseView
 from registration.ui.recruiter_select_panel import RegistrationRecruiterView
@@ -21,11 +22,12 @@ if TYPE_CHECKING:
 class RegistrationCog(commands.Cog):
     def __init__(self, bot: "RoyalSteward"):
         self.bot = bot
-        self.snitch_cache = False
-        self.snitch_channel: int | None = None
-        self.snitch_regex: re.Pattern[str] | None = None
 
     async def cog_load(self) -> None:
+        self._refresh_task = asyncio.create_task(self._refresh_posts_when_ready())
+
+    async def _refresh_posts_when_ready(self) -> None:
+        await self.bot.wait_until_ready()
         await refresh_active_registration_posts()
 
     @commands.Cog.listener()

@@ -1,5 +1,6 @@
 import discord
 
+from libs.discord_utils.formatting import role_mention
 from libs.ui.paginated import paginated_panel
 from permissions.models import GroupPermission, Permission, PermissionException
 
@@ -62,7 +63,7 @@ async def configured_permissions_panel(
 
 
 def _group_permission_line(permission: GroupPermission) -> str:
-    return f"<@&{permission.role_id}> {permission.namelayer} {permission.level.name}"
+    return f"{role_mention(permission.role_id)} {permission.namelayer} {permission.level.name}"
 
 
 def _user_permission_line(permission: Permission) -> str:

@@ -11,6 +11,7 @@ import config as cfg
 import globals
 from citizens.commands import listing, management
 from citizens.commands import stats as stats_command
+from citizens.listeners import citizen_changed  # noqa: F401  registers pre_save/post_delete signals
 from citizens.models import Citizen
 
 if TYPE_CHECKING:

@@ -34,11 +34,6 @@ class Farm(Model):
         base, layer = split_farm_name(self.name)
         return layer or 1
 
-    def get_of_layer(self, layer: int):
-        clone = self.clone()
-        clone.name = self.name + " L"+layer
-        return clone
-
 
     @property
     def info(self) -> str:

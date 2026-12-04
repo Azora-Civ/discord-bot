@@ -1,10 +1,10 @@
-import json
 import re
 from dataclasses import asdict
 
 import discord
 
 import config as cfg
+from libs.discord_utils.formatting import role_mention
 from libs.interactions import try_accept
 from libs.key_value import KeyValue
 from registration.models import Duchy
@@ -14,14 +14,7 @@ ROLE_MENTION_RE = re.compile(r"^<@&(?P<id>\d+)>$")
 
 
 async def get_duchies() -> list[Duchy]:
-    duchies_json = await KeyValue.get_str(cfg.REGISTRATION_DUCHY_KEY)
-
-    if duchies_json:
-        duchies = [Duchy(**duchy) for duchy in json.loads(duchies_json)]
-    else:
-        duchies = []
-
-    return duchies
+    return [Duchy(**duchy) for duchy in await KeyValue.get_json(cfg.REGISTRATION_DUCHY_KEY) or []]
 
 
 async def set_duchy_modal():
@@ -59,10 +52,7 @@ class RegistrationDuchyModal(discord.ui.Modal, title="Duchy Entry"):
                 )
                 return
 
-            await KeyValue.update_or_create(
-                defaults={"value": json.dumps([asdict(duchy) for duchy in duchies])},
-                key=cfg.REGISTRATION_DUCHY_KEY,
-            )
+            await KeyValue.set_json(cfg.REGISTRATION_DUCHY_KEY, [asdict(duchy) for duchy in duchies])
 
             await interaction.response.send_message(
                 f"Updated {len(duchies)} duchies/cities.",
@@ -135,7 +125,7 @@ def _normalize_role_mention(value: str) -> tuple[str, str | None]:
         return "", None
 
     if value.isdecimal():
-        return f"<@&{value}>", None
+        return role_mention(value), None
 
     if ROLE_MENTION_RE.match(value):
         return value, None

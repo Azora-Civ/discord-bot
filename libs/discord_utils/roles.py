@@ -1,23 +1,7 @@
-from discord import Member, Role
+from discord import Role
 
 import globals
 
-
-async def get_roles(user_ids: list[int]) -> list[Role]:
-    guild = globals.guild
-
-    members: list[Member] = []
-    for i in range(0, len(user_ids), 100):
-        members.extend(
-            await guild.query_members(user_ids=user_ids[i:i + 100])
-        )
-
-    return list({
-        role
-        for member in members
-        for role in member.roles
-        if not role.is_default()
-    })
 
 async def get_role(id: int) -> Role | None:
     if id is None:

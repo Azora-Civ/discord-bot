@@ -11,10 +11,9 @@ async def get_user_permissions(ign: str) -> list[Permission]:
     permissions = []
 
     if member is not None:
-        for role in member.roles:
-            permissions.extend(
-                await GroupPermission.filter(role_id=role.id).all()
-            )
+        permissions.extend(
+            await GroupPermission.filter(role_id__in=[role.id for role in member.roles]).all()
+        )
 
     permissions.extend(
         await PermissionException.filter(ign__iexact=ign).all()
@@ -99,10 +98,7 @@ async def user_permissions(ign: str):
 
 
 async def user_permission_panel(ign: str, name: str) -> dict[str, object]:
-    actual = await Permission.filter(ign__iexact=ign).all()
-    target = await get_user_permissions(ign)
-
-    return permission_list_namelayers(actual, target, name)
+    return permission_list_namelayers(*await user_permissions(ign), name)
 
 async def namelayer_permissions(namelayer: str):
     actual = await Permission.filter(namelayer__iexact=namelayer).all()
@@ -110,7 +106,4 @@ async def namelayer_permissions(namelayer: str):
     return actual, target
 
 async def namelayer_permission_panel(namelayer: str) -> dict[str, object]:
-    actual = await Permission.filter(namelayer__iexact=namelayer).all()
-    target = await get_namelayer_permissions(namelayer)
-
-    return permission_list_members(actual, target, namelayer)
+    return permission_list_members(*await namelayer_permissions(namelayer), namelayer)

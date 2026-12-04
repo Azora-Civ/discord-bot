@@ -1,4 +1,3 @@
-import json
 import re
 from dataclasses import asdict
 
@@ -81,10 +80,7 @@ class RegistrationEmbedModal(discord.ui.Modal, title="Edit registration embed"):
                 image_url=image_url,
             )
 
-            await KeyValue.update_or_create(
-                defaults={"value": json.dumps(asdict(config))},
-                key=cfg.REGISTRATION_EMBED_KEY,
-            )
+            await KeyValue.set_json(cfg.REGISTRATION_EMBED_KEY, asdict(config))
 
             await interaction.response.send_message(
                 "Registration embed updated. New panels will use this instead.",

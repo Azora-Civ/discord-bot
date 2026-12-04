@@ -2,9 +2,8 @@ import discord
 from tortoise.signals import post_save
 
 import config as cfg
-import globals
 from citizens.models import Citizenship
-from libs.discord_utils.messages import get_message
+from libs.discord_utils.messages import get_channel, get_message
 from libs.exceptions import BadStateException
 from registration.models import Registration, RegistrationStatus
 from registration.ui.citizen_application_panel import registration_panel
@@ -42,12 +41,16 @@ async def update_registration_message(registration: Registration) -> None:
 
     await message.edit(**msg)
     await update_recruiter_message(registration)
-    if tags and isinstance(message.channel, discord.Thread):
+    if (
+        tags
+        and isinstance(message.channel, discord.Thread)
+        and set(message.channel.applied_tags) != set(tags)
+    ):
         await message.channel.edit(applied_tags=tags)
 
 
 async def update_recruiter_message(registration: Registration) -> None:
-    if registration.data.get("thread_id") is None:
+    if registration.thread_id is None:
         return
 
     message = await _existing_recruiter_message(registration)
@@ -56,12 +59,10 @@ async def update_recruiter_message(registration: Registration) -> None:
         await message.edit(**msg)
         return
 
-    thread_id = registration.thread_id
-    bot = globals.bot
-    channel = bot.get_channel(thread_id) or await bot.fetch_channel(thread_id)
+    channel = await get_channel(registration.thread_id)
     if isinstance(channel, discord.Thread):
         recruiter_message = await channel.send(**msg)
-        registration.data["recruiter_message_id"] = recruiter_message.id
+        registration.recruiter_message_id = recruiter_message.id
         if registration.status == RegistrationStatus.PENDING:
             await registration.save(update_fields=["data"])
 
@@ -70,9 +71,7 @@ async def _get_channel() -> discord.ForumChannel:
     if cfg.REGISTRATION_FORUM_ID is None:
         raise BadStateException("Registration forum is not configured.")
 
-    bot = globals.bot
-
-    channel = bot.get_channel(cfg.REGISTRATION_FORUM_ID) or await bot.fetch_channel(cfg.REGISTRATION_FORUM_ID)
+    channel = await get_channel(cfg.REGISTRATION_FORUM_ID)
     if not isinstance(channel, discord.ForumChannel):
         raise BadStateException("Configured registration channel is not a forum channel.")
     return channel

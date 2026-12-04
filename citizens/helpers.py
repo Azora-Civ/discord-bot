@@ -1,23 +1,14 @@
 import discord
-from discord import Member
 
 import config as cfg
-from citizens.models import Citizen, Citizenship
+from citizens.models import Citizenship
 from libs.discord_utils.roles import get_role
-from libs.exceptions import NotFoundException
 
 ROLE_KEY_MEMBER = "member"
 ROLE_KEY_CITIZEN = "citizen"
 
 
-async def ign_from_user(user: Member) -> str:
-    person = await Citizen.get_or_none(user_id=user.id)
-    if person is None:
-        raise NotFoundException("User is not registered as a citizen/resident.")
-
-    return person.in_game_name
-
-async def citizenship_role_ids() -> dict[Citizenship | str, int | None]:
+def citizenship_role_ids() -> dict[Citizenship | str, int | None]:
     return {
         Citizenship.RESIDENT: cfg.REGISTRATION_RESIDENT_ROLE_ID,
         Citizenship.PRIMARY_CITIZEN: cfg.REGISTRATION_PRIMARY_CITIZEN_ROLE_ID,
@@ -28,7 +19,7 @@ async def citizenship_role_ids() -> dict[Citizenship | str, int | None]:
 
 
 async def citizenship_color(citizenship: Citizenship) -> discord.Color | None:
-    role_id = (await citizenship_role_ids()).get(citizenship)
+    role_id = citizenship_role_ids().get(citizenship)
     if role_id is None:
         return None
 

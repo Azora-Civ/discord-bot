@@ -3,7 +3,7 @@ import discord
 from citizens.models import Citizen
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
-from registration.helpers import require_registration_manager
+from registration.helpers import registration_from_thread, require_registration_manager
 from registration.models import Registration, RegistrationStatus
 
 
@@ -46,16 +46,7 @@ class RegistrationRecruiterView(discord.ui.View):
             if not should_process:
                 return
 
-            registration = next(
-                (
-                    registration
-                    for registration in await Registration.all()
-                    if registration.data.get("thread_id") == interaction.channel_id
-                ),
-                None,
-            )
-            if registration is None:
-                raise BadStateException("Registration not found.")
+            registration = await registration_from_thread(interaction)
 
             if registration.status != RegistrationStatus.PENDING:
                 raise BadStateException("Recruiter can only be selected for a pending registration.")

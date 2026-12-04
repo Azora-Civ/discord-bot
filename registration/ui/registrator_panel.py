@@ -1,5 +1,3 @@
-import json
-
 import discord
 
 import config as cfg
@@ -13,11 +11,10 @@ from registration.ui.citizen_application_modal import citizen_application_modal
 
 
 async def get_embed_config():
-    item = await KeyValue.get_or_none(key=cfg.REGISTRATION_EMBED_KEY)
-    embed_config_json = item.value if item else None
+    embed_config_data = await KeyValue.get_json(cfg.REGISTRATION_EMBED_KEY)
 
-    if embed_config_json:
-        embed_config = EmbedConfig(**json.loads(embed_config_json))
+    if embed_config_data:
+        embed_config = EmbedConfig(**embed_config_data)
     else:
         embed_config = EmbedConfig(
             title="Azora Registration", description="Register as a citizen or resident.", colour=0x3498DB

@@ -63,7 +63,7 @@ def _panel_fields(farms: list[Farm]) -> list[tuple[str, str]]:
 
 def _panel_field_value(farm: Farm) -> str:
     state, ready_at = farm.get_state()
-    return format_state(state, ready_at) or "Unknown"
+    return format_state(state, ready_at)
 
 def _layered_panel_field_value(farms: list[tuple[int, Farm]]) -> str:
     ordered_farms = sorted(farms, key=lambda item: item[0])

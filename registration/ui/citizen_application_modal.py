@@ -5,7 +5,6 @@ from citizens.models import Citizenship
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
 from registration.helpers import submit_citizen_application
-from registration.listeners.registration_changed import update_registration_message
 from registration.models import Duchy, Registration
 from registration.texts import (
     CITIZEN_APPLICATION_MODAL_OTHER,
@@ -131,5 +130,4 @@ class CitizenApplicationModal(discord.ui.Modal, title=CITIZEN_APPLICATION_MODAL_
             registration.data["duchy_emoji"] = duchy.emoji or ""
 
             await submit_citizen_application(registration)
-            await update_registration_message(registration)
             await interaction.edit_original_response(content=CITIZEN_APPLICATION_MODAL_SUBMITTED)
