@@ -6,7 +6,8 @@ from discord import app_commands
 from discord.ext import commands
 
 import globals
-from registration.commands import configuration, decisions
+from registration import config_actions
+from registration.commands import decisions
 from registration.commands import recruiter as recruiter_command
 from registration.helpers import refresh_active_registration_posts
 from registration.listeners import registration_changed  # noqa: F401  registers post_save signal
@@ -37,6 +38,7 @@ class RegistrationCog(commands.Cog):
 
 async def setup(bot: "RoyalSteward"):
     await bot.add_cog(RegistrationCog(bot), guild=globals.guild)
+    config_actions.register()
     bot.add_view(RegistrationView())
     bot.add_view(RegistrationResponseView())
     bot.add_view(RegistrationRecruiterView())
@@ -46,10 +48,6 @@ async def setup(bot: "RoyalSteward"):
         description="Collection of commands used to configure citizen registration.",
     )
 
-    root_group.command(
-        name="edit-panel",
-        description="[ADMIN] Edit the registration panel.",
-    )(configuration.edit_panel)
 
     root_group.command(
         name="approve",
@@ -66,19 +64,7 @@ async def setup(bot: "RoyalSteward"):
         description="Set the recruiter for the registration in this thread.",
     )(recruiter_command.set_recruiter)
 
-    root_group.command(
-        name="panel",
-        description="[ADMIN] Setup the registration panel here.",
-    )(configuration.post_panel)
 
-    root_group.command(
-        name="set-snitch",
-        description="[ADMIN] Setup the snitch to listen for and where to listen.",
-    )(configuration.set_registration_snitch)
 
-    root_group.command(
-        name="set-duchies",
-        description="[ADMIN] Setup the duchies to consider for registration.",
-    )(configuration.set_duchies)
 
     bot.tree.add_command(root_group, guild=globals.guild)

@@ -6,13 +6,13 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
-import config as cfg
 import globals
 from citizens.commands import citizenship, listing, management
 from citizens.commands import stats as stats_command
 from citizens.decay import record_activity, run_decay
 from citizens.listeners import citizen_changed  # noqa: F401  registers pre_save/post_delete signals
 from citizens.models import Citizen
+from libs.discord_utils.users import is_kira
 
 if TYPE_CHECKING:
     from main import RoyalSteward
@@ -28,7 +28,7 @@ class CitizensCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        if message.author.id != cfg.KIRA_USER_ID:
+        if not is_kira(message.author):
             return
 
         match = SNITCH_HIT_REGEX.search(message.content)

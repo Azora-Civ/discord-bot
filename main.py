@@ -11,6 +11,7 @@ from discord.ext import commands
 import globals
 from config import DB_PATH, GUILD_ID, TOKEN
 from libs.database import Database
+from libs.settings import load as load_settings_values
 from setup_logging import setup_logging
 
 setup_logging()
@@ -19,6 +20,16 @@ log = logging.getLogger(__name__)
 SHUTDOWN_TIMEOUT_SECONDS = 30
 
 GUILD = discord.Object(id=GUILD_ID)
+
+async def load_settings() -> None:
+    # Declaring a setting registers it; import them in the order /config shows its sections.
+    import citizens.settings  # noqa: F401
+    import farms.settings  # noqa: F401
+    import libs.general_settings  # noqa: F401
+    import registration.settings  # noqa: F401
+
+    await load_settings_values(section_order=("General", "Citizens", "Registration", "Farms"))
+
 
 class RoyalSteward(commands.Bot):
     # ===== Setup =====
@@ -44,11 +55,14 @@ class RoyalSteward(commands.Bot):
         globals.guild = await self.fetch_guild(GUILD_ID)
 
         await self.db.connect()
+        await load_settings()
+
         await self.load_extension("citizens.cog")
         await self.load_extension("registration.cog")
         await self.load_extension("permissions.cog")
         await self.load_extension("tracks.cog")
         await self.load_extension("farms.cog")
+        await self.load_extension("configuration.cog")
 
         synced = await self.tree.sync(guild=GUILD)
         log.info(f"Logged in as {self.user}")

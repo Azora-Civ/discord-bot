@@ -6,11 +6,9 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 import globals
+from farms import config_actions
 from farms.commands.leaderboard import farm_leaderboard
-from farms.commands.panel import post_panel
 from farms.commands.set import set_farm
-from farms.commands.set_mod import set_farmers_mod
-from farms.commands.set_updates_channel import set_updates_channel
 from farms.commands.view import view_farm
 from farms.listeners.farm_update import handle_farm_event
 from farms.listeners.monthly_leaderboard import post_monthly_leaderboard_if_due
@@ -62,6 +60,7 @@ class FarmTrackCog(commands.Cog):
 
 async def setup(bot: "RoyalSteward") -> None:
     await bot.add_cog(FarmTrackCog(bot), guild=globals.guild)
+    config_actions.register()
 
     root_group = app_commands.Group(
         name="farms",
@@ -73,10 +72,6 @@ async def setup(bot: "RoyalSteward") -> None:
         description="[FARMERS MOD] Set or delete a farm. Passing only name deletes it.",
     )(set_farm)
 
-    root_group.command(
-        name="set_farmers_mod",
-        description="[ADMIN] Set the role permitted to make farm changes.",
-    )(set_farmers_mod)
 
     root_group.command(
         name="view",
@@ -88,14 +83,6 @@ async def setup(bot: "RoyalSteward") -> None:
         description="Show the top 20 players by farms finished recently.",
     )(farm_leaderboard)
 
-    root_group.command(
-        name="set_updates_channel",
-        description="[ADMIN] Set the channel for the monthly leaderboard and farming milestones.",
-    )(set_updates_channel)
 
-    root_group.command(
-        name="panel",
-        description="[ADMIN] Create or replace the live farms panel in this channel.",
-    )(post_panel)
 
     bot.tree.add_command(root_group, guild=globals.guild)

@@ -4,10 +4,13 @@ from discord import app_commands
 from farms.autocomplete import farm_autocomplete
 from farms.helpers import farm_name, get_layers, split_farm_name
 from farms.models import Farm
+from farms.settings import MOD_ROLE
 from farms.ui.farm_panel import farm_panel
 from libs.discord_utils.messages import respond
+from libs.discord_utils.users import has_role_or_admin
 from libs.encoding import parse_interval
 from libs.exceptions import BadRequestException
+from libs.interactions import try_accept
 
 
 @app_commands.autocomplete(name=farm_autocomplete)
@@ -21,6 +24,36 @@ from libs.exceptions import BadRequestException
     layers="Optional number of farm layers to create or keep.",
 )
 async def set_farm(
+    interaction: discord.Interaction,
+    *,
+    name: str,
+    posxyz: str | None,
+    regrow_time: str | None,
+    farm_time: str | None,
+    requirements: str | None,
+    info: str | None,
+    layers: int | None,
+) -> None:
+    async with try_accept(interaction, ephemeral=False) as should_process:
+        if not should_process:
+            return
+
+        if not has_role_or_admin(interaction, MOD_ROLE.value):
+            raise BadRequestException("You are not permitted to change farms.")
+
+        await _set_farm(
+            interaction,
+            name=name,
+            posxyz=posxyz,
+            regrow_time=regrow_time,
+            farm_time=farm_time,
+            requirements=requirements,
+            info=info,
+            layers=layers,
+        )
+
+
+async def _set_farm(
     interaction: discord.Interaction,
     *,
     name: str,

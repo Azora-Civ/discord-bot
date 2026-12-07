@@ -1,14 +1,14 @@
 import discord
 
-import config as cfg
 from farms.models import FarmCompletion
+from farms.settings import MILESTONES
 from farms.stats import post_farm_update
 from libs.discord_utils.formatting import citizen_mention
 
 
 async def announce_milestone(player: str) -> None:
     total = await FarmCompletion.filter(player=player).count()
-    if total not in cfg.FARM_MILESTONES:
+    if total not in MILESTONES.value:
         return
 
     name = await citizen_mention(player) or player

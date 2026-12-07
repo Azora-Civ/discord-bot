@@ -3,8 +3,9 @@ from collections.abc import Sequence
 import discord
 from discord import Member, User
 
-import config as cfg
 import globals
+from citizens import settings as citizen_settings
+from libs.general_settings import KIRA_USER
 
 
 async def get_user(user_id: int) -> User | None:
@@ -17,7 +18,7 @@ async def get_user(user_id: int) -> User | None:
 def is_kira(user: User | Member | None) -> bool:
     if user is None:
         return False
-    return user.id == cfg.KIRA_USER_ID
+    return user.id == KIRA_USER.value
 
 
 async def get_member(user_id: int) -> Member | None:
@@ -55,7 +56,7 @@ async def get_members(user_ids: Sequence[int]) -> Sequence[Member]:
     ]
 
 
-async def is_citizen_mod(interaction: discord.Interaction):
+def has_role_or_admin(interaction: discord.Interaction, role_id: int | None) -> bool:
     user = interaction.user
     if not isinstance(user, discord.Member):
         return False
@@ -63,7 +64,8 @@ async def is_citizen_mod(interaction: discord.Interaction):
     if user.guild_permissions.administrator:
         return True
 
-    if cfg.CITIZEN_MOD_ROLE_ID is None:
-        return False
+    return role_id is not None and user.get_role(role_id) is not None
 
-    return user.get_role(cfg.CITIZEN_MOD_ROLE_ID) is not None
+
+async def is_citizen_mod(interaction: discord.Interaction) -> bool:
+    return has_role_or_admin(interaction, citizen_settings.MOD_ROLE.value)

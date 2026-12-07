@@ -2,7 +2,7 @@ from urllib.parse import quote_plus
 
 import discord
 
-import config as cfg
+from citizens.settings import MOD_ROLE
 from libs.discord_utils.formatting import role_mention
 from libs.discord_utils.users import get_member
 from libs.interactions import try_accept
@@ -118,7 +118,7 @@ def format_duchy(registration: Registration) -> str:
 
 
 async def mentions(registration: Registration):
-    admin_mention = role_mention(cfg.CITIZEN_MOD_ROLE_ID) if cfg.CITIZEN_MOD_ROLE_ID else ""
+    admin_mention = role_mention(MOD_ROLE.value) if MOD_ROLE.value else ""
     return " ".join(
         mention
         for mention in (

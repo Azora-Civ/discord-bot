@@ -1,33 +1,32 @@
 import re
+from functools import lru_cache
 
 import discord
 
-import config as cfg
-import globals
-from libs.key_value import KeyValue
+from libs.discord_utils.users import is_kira
 from registration.models import Registration
+from registration.settings import SNITCH_GROUP, SNITCH_NAME
 
 
 async def handle_registration_snitch(message: discord.Message) -> None:
-    if message.author.id != cfg.KIRA_USER_ID:
+    if not is_kira(message.author):
         return
 
-    if globals.registration_snitch_regex is None:
+    regex = _snitch_regex(SNITCH_NAME.value, SNITCH_GROUP.value)
+    if regex is None:
         return
 
-    match = globals.registration_snitch_regex.search(message.content)
+    match = regex.search(message.content)
     if match:
         await hit_registration_snitch(match.group(1))
 
-async def cache_snitch_config() -> None:
-    snitch = await KeyValue.get_str(cfg.REGISTRATION_SNITCH_NAME_KEY)
-    snitch_group = await KeyValue.get_str(cfg.REGISTRATION_SNITCH_GROUP_KEY)
-    if not snitch or not snitch_group:
-        globals.registration_snitch_regex = None
-        return
 
-    pattern = rf"`\[{re.escape(snitch_group)}\]`\s+\*\*(.+?)\*\*\s+is at {re.escape(snitch)}"
-    globals.registration_snitch_regex = re.compile(pattern)
+@lru_cache(maxsize=4)
+def _snitch_regex(snitch: str | None, snitch_group: str | None) -> re.Pattern[str] | None:
+    if not snitch or not snitch_group:
+        return None
+    return re.compile(rf"`\[{re.escape(snitch_group)}\]`\s+\*\*(.+?)\*\*\s+is at {re.escape(snitch)}")
+
 
 async def hit_registration_snitch(ign: str) -> Registration | None:
     registration = await Registration.get_or_none(in_game_name=ign)

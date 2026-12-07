@@ -3,10 +3,9 @@ import logging
 import discord
 from tortoise.functions import Count
 
-import config as cfg
 from farms.models import FarmCompletion
+from farms.settings import UPDATES_CHANNEL
 from libs.discord_utils.messages import get_channel
-from libs.key_value import KeyValue
 
 log = logging.getLogger(__name__)
 
@@ -26,7 +25,7 @@ async def ranked_completions(start: int, end: int | None = None) -> list[tuple[s
 
 async def post_farm_update(**message) -> bool:
     """Send a message to the configured farm updates channel. Returns False if none is usable."""
-    channel_id = await KeyValue.get_int(cfg.FARMS_UPDATES_CHANNEL_ID_KEY)
+    channel_id = UPDATES_CHANNEL.value
     if channel_id is None:
         return False
 

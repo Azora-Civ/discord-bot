@@ -6,8 +6,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-import config as cfg
 import globals
+from libs.discord_utils.users import is_kira
 from permissions.commands.fix import fix
 from permissions.commands.import_membership import import_memberships
 from permissions.commands.list_config import list_config
@@ -28,9 +28,7 @@ class PermissionsCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        if not message.author.bot:
-            return
-        if message.author.id != cfg.KIRA_USER_ID:
+        if not is_kira(message.author):
             return
 
         match = REGEX.search(message.content)

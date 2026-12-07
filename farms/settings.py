@@ -1,0 +1,29 @@
+from libs.settings import Kind, Setting
+
+SECTION = "Farms"
+
+# Keys match what the old /farms commands stored.
+MOD_ROLE = Setting(
+    key="farms.mod_role_id",
+    section=SECTION,
+    label="Farmers mod role",
+    kind=Kind.ROLE,
+    description="Can create, edit and delete farms. Admins always can.",
+)
+UPDATES_CHANNEL = Setting(
+    key="farms.updates_channel_id",
+    section=SECTION,
+    label="Updates channel",
+    kind=Kind.TEXT_CHANNEL,
+    description="Monthly leaderboard and farming milestones are posted here.",
+)
+MILESTONES = Setting(
+    key="farms.milestones",
+    section=SECTION,
+    label="Milestones",
+    kind=Kind.INT_LIST,
+    description="Total finished farms that earn a shout-out. 1 is always included.",
+    default=(1, 25, 100, 250, 500, 1000, 2500, 5000, 10000),
+    minimum=1,
+    normalize=lambda values: tuple(sorted({1, *values})),
+)

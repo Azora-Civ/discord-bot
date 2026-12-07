@@ -1,22 +1,22 @@
 import discord
 from tortoise.signals import post_save
 
-import config as cfg
 from citizens.models import Citizenship
 from libs.discord_utils.messages import get_channel, get_message
 from libs.exceptions import BadStateException
+from registration import settings as reg_settings
 from registration.models import Registration, RegistrationStatus
 from registration.ui.citizen_application_panel import registration_panel
 from registration.ui.recruiter_select_panel import registration_recruiter_panel
 
-STATUS_TAG_KEYS = {
-    RegistrationStatus.ACCEPTED: cfg.REGISTRATION_ACCEPTED_TAG_ID,
-    RegistrationStatus.PENDING: cfg.REGISTRATION_PENDING_TAG_ID,
-    RegistrationStatus.REJECTED: cfg.REGISTRATION_REJECTED_TAG_ID,
+STATUS_TAGS = {
+    RegistrationStatus.ACCEPTED: reg_settings.ACCEPTED_TAG,
+    RegistrationStatus.PENDING: reg_settings.PENDING_TAG,
+    RegistrationStatus.REJECTED: reg_settings.REJECTED_TAG,
 }
-CITIZENSHIP_TAG_KEYS = {
-    Citizenship.CITIZEN: cfg.REGISTRATION_CITIZEN_TAG_ID,
-    Citizenship.RESIDENT: cfg.REGISTRATION_RESIDENCY_TAG_ID,
+CITIZENSHIP_TAGS = {
+    Citizenship.CITIZEN: reg_settings.CITIZEN_TAG,
+    Citizenship.RESIDENT: reg_settings.RESIDENCY_TAG,
 }
 
 @post_save(Registration)
@@ -67,10 +67,10 @@ async def update_recruiter_message(registration: Registration) -> None:
 
 
 async def _get_channel() -> discord.ForumChannel:
-    if cfg.REGISTRATION_FORUM_ID is None:
+    if reg_settings.FORUM.value is None:
         raise BadStateException("Registration forum is not configured.")
 
-    channel = await get_channel(cfg.REGISTRATION_FORUM_ID)
+    channel = await get_channel(reg_settings.FORUM.value)
     if not isinstance(channel, discord.ForumChannel):
         raise BadStateException("Configured registration channel is not a forum channel.")
     return channel
@@ -101,8 +101,8 @@ async def _existing_recruiter_message(registration: Registration):
 
 def _get_tags(channel: discord.ForumChannel, registration: Registration) -> list[discord.ForumTag]:
     tag_ids = [
-        STATUS_TAG_KEYS[registration.status],
-        CITIZENSHIP_TAG_KEYS.get(registration.citizenship_type),
+        STATUS_TAGS[registration.status].value,
+        tag.value if (tag := CITIZENSHIP_TAGS.get(registration.citizenship_type)) else None,
     ]
     return [
         tag

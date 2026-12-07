@@ -1,9 +1,9 @@
 """Citizenship changes driven by snitch activity.
 
-- Azorian -> Primary Azorian: active on CITIZENSHIP_PROMOTION_ACTIVE_DAYS days within the last
-  CITIZENSHIP_PROMOTION_WINDOW_DAYS days.
-- Primary Azorian -> Azorian: offline for CITIZENSHIP_PRIMARY_INACTIVE_DAYS.
-- Azorian -> Resident: offline for CITIZENSHIP_CITIZEN_INACTIVE_DAYS.
+- Azorian -> Primary Azorian: active on PROMOTION_ACTIVE_DAYS days within the last PROMOTION_WINDOW_DAYS days.
+- Primary Azorian -> Azorian: offline for PRIMARY_INACTIVE_DAYS.
+- Azorian -> Resident: offline for CITIZEN_INACTIVE_DAYS.
+(Thresholds are citizens.settings, editable in /config.)
 Residents are never changed automatically, and a lock (see Citizen.lock_active) pauses all of this.
 """
 
@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 
 from tortoise.functions import Count
 
-import config as cfg
+from citizens import settings as citizen_settings
 from citizens.models import Citizen, CitizenActivity, Citizenship
 from libs.discord_utils.formatting import utc_based
 
@@ -28,13 +28,14 @@ def decayed_citizenship(
     """The citizenship the rules call for. Demotions cascade, so a long absence can drop two levels."""
     offline = now - utc_based(last_online)
 
-    if citizenship == Citizenship.PRIMARY_CITIZEN and offline >= timedelta(days=cfg.CITIZENSHIP_PRIMARY_INACTIVE_DAYS):
+    primary_limit = timedelta(days=citizen_settings.PRIMARY_INACTIVE_DAYS.value)
+    if citizenship == Citizenship.PRIMARY_CITIZEN and offline >= primary_limit:
         citizenship = Citizenship.CITIZEN
 
     if citizenship == Citizenship.CITIZEN:
-        if offline >= timedelta(days=cfg.CITIZENSHIP_CITIZEN_INACTIVE_DAYS):
+        if offline >= timedelta(days=citizen_settings.CITIZEN_INACTIVE_DAYS.value):
             return Citizenship.RESIDENT
-        if active_days >= cfg.CITIZENSHIP_PROMOTION_ACTIVE_DAYS:
+        if active_days >= citizen_settings.PROMOTION_ACTIVE_DAYS.value:
             return Citizenship.PRIMARY_CITIZEN
 
     return citizenship
@@ -42,7 +43,7 @@ def decayed_citizenship(
 
 async def active_day_counts(now: datetime, citizen_id: int | None = None) -> dict[int, int]:
     """Active days per citizen id within the promotion window (today included)."""
-    first_day = (now - timedelta(days=cfg.CITIZENSHIP_PROMOTION_WINDOW_DAYS - 1)).date()
+    first_day = (now - timedelta(days=citizen_settings.PROMOTION_WINDOW_DAYS.value - 1)).date()
     query = CitizenActivity.filter(day__gte=first_day)
     if citizen_id is not None:
         query = query.filter(citizen_id=citizen_id)
