@@ -17,7 +17,7 @@ async def farm_leaderboard(
     *,
     days: app_commands.Range[int, 1, 3650] = 30,
 ) -> None:
-    async with try_accept(interaction) as should_process:
+    async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 

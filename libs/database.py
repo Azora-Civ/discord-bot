@@ -1,3 +1,5 @@
+import asyncio
+import contextvars
 import logging
 
 from tortoise import Tortoise
@@ -9,6 +11,7 @@ class Database:
     def __init__(self, path: str):
         self.path = path
         self.connected = False
+        self._context: contextvars.Context | None = None
 
     async def connect(self) -> None:
         log.info("Initializing database")
@@ -42,13 +45,19 @@ class Database:
         await connection.execute_script("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;")
         await self._migrate()
 
+        # Tortoise tracks open connections in a ContextVar. Remember a context that can see them, so close()
+        # works from any task, including ones created before connect() such as the shutdown signal handler.
+        self._context = contextvars.copy_context()
         self.connected = True
 
     async def close(self) -> None:
+        if not self.connected:
+            return
         try:
-            if self.connected:
-                await Tortoise.close_connections()
-                self.connected = False
+            # Closing from a context that can't see the connections would report success but leave
+            # aiosqlite's non-daemon worker thread running, which keeps the process from exiting.
+            await asyncio.get_running_loop().create_task(Tortoise.close_connections(), context=self._context)
+            self.connected = False
             log.info("Database closed successfully")
         except Exception:
             log.exception("Error closing database")
