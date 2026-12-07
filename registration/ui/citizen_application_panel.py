@@ -17,7 +17,7 @@ async def registration_panel(registration: Registration) -> dict[str, object]:
         RegistrationStatus.REJECTED: "❌ Rejected",
         RegistrationStatus.PENDING: "⌛ Pending",
     }[registration.status]
-    citizenship = registration.citizenship_type.value
+    citizenship = registration.citizenship_type.display_name
 
     verified = "✅ Yes" if registration.data.get("snitch_hit", False) else "❌ No"
 

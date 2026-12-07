@@ -59,7 +59,7 @@ def citizen_list_panel(
 def _citizen_line(citizen: Citizen) -> str:
     discord_name = discord_mention(citizen.user_id) or citizen.in_game_name
     return (
-        f"**{discord.utils.escape_markdown(citizen.in_game_name)}** - {citizen.citizenship.value} - "
+        f"**{discord.utils.escape_markdown(citizen.in_game_name)}** - {citizen.citizenship.display_name} - "
         f"{discord_name} - last online {relative_time(citizen.last_online)}"
     )
 

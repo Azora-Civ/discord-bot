@@ -1,7 +1,7 @@
 import discord
 from discord import CheckboxGroupOption, SelectOption
 
-from citizens.models import Citizenship
+from citizens.models import APPLICATION_CITIZENSHIPS, Citizenship
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
 from registration.helpers import submit_citizen_application
@@ -43,11 +43,11 @@ class CitizenApplicationModal(discord.ui.Modal, title=CITIZEN_APPLICATION_MODAL_
         self.citizenship_select = discord.ui.Select(
             options=[
                 SelectOption(
-                    label=citizenship.value,
+                    label=citizenship.display_name,
                     value=citizenship.name,
                     default=registration.citizenship_type == citizenship,
                 )
-                for citizenship in Citizenship
+                for citizenship in APPLICATION_CITIZENSHIPS
             ],
         )
         self.citizenship = discord.ui.Label(

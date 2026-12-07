@@ -3,15 +3,18 @@ import logging
 from discord import Member
 from tortoise.signals import post_delete, pre_save
 
-from citizens.helpers import ROLE_KEY_CITIZEN, ROLE_KEY_MEMBER, citizenship_role_ids
+from citizens.helpers import desired_citizenship_role_ids, managed_citizenship_role_ids
 from citizens.models import Citizen, Citizenship
 from libs.discord_utils.users import get_member
 from libs.exceptions import BadRequestException
 
+# Saving only these fields never needs validation or a Discord role sync.
+NO_SYNC_FIELDS = {"last_online", "data", "citizenship_locked", "citizenship_locked_until"}
+
 
 @pre_save(Citizen)
 async def citizen_pre_save(sender, instance: Citizen, using_db, update_fields):
-    if update_fields is not None and set(update_fields) <= {"last_online", "recruitments"}:
+    if update_fields is not None and set(update_fields) <= NO_SYNC_FIELDS:
         return
 
     # ===== IGN =====
@@ -76,10 +79,8 @@ async def sync_citizen_member(
 
 
 async def sync_citizenship_roles(member: Member, citizenship: Citizenship | None) -> None:
-    role_ids = citizenship_role_ids()
-
-    managed_role_ids = {role_id for role_id in role_ids.values() if role_id is not None}
-    desired_role_ids = desired_citizenship_role_ids(role_ids, citizenship)
+    managed_role_ids = managed_citizenship_role_ids()
+    desired_role_ids = desired_citizenship_role_ids(citizenship)
 
     roles_to_add = [
         role
@@ -98,21 +99,3 @@ async def sync_citizenship_roles(member: Member, citizenship: Citizenship | None
             *roles_to_add,
             reason="Citizenship changed",
         )
-
-
-def desired_citizenship_role_ids(
-    role_ids: dict[Citizenship, int | None],
-    citizenship: Citizenship | None,
-) -> set[int]:
-    if citizenship is None:
-        return set()
-
-    desired_role_ids = {
-        role_ids[ROLE_KEY_MEMBER],
-        role_ids.get(citizenship),
-    }
-
-    if citizenship in {Citizenship.PRIMARY_CITIZEN, Citizenship.SECONDARY_CITIZEN}:
-        desired_role_ids.add(role_ids[ROLE_KEY_CITIZEN])
-
-    return desired_role_ids - {None}

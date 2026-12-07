@@ -15,8 +15,7 @@ STATUS_TAG_KEYS = {
     RegistrationStatus.REJECTED: cfg.REGISTRATION_REJECTED_TAG_ID,
 }
 CITIZENSHIP_TAG_KEYS = {
-    Citizenship.PRIMARY_CITIZEN: cfg.REGISTRATION_PRIMARY_TAG_ID,
-    Citizenship.SECONDARY_CITIZEN: cfg.REGISTRATION_SECONDARY_TAG_ID,
+    Citizenship.CITIZEN: cfg.REGISTRATION_CITIZEN_TAG_ID,
     Citizenship.RESIDENT: cfg.REGISTRATION_RESIDENCY_TAG_ID,
 }
 
@@ -103,7 +102,7 @@ async def _existing_recruiter_message(registration: Registration):
 def _get_tags(channel: discord.ForumChannel, registration: Registration) -> list[discord.ForumTag]:
     tag_ids = [
         STATUS_TAG_KEYS[registration.status],
-        CITIZENSHIP_TAG_KEYS[registration.citizenship_type],
+        CITIZENSHIP_TAG_KEYS.get(registration.citizenship_type),
     ]
     return [
         tag

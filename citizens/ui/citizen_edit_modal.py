@@ -43,7 +43,7 @@ class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
         self.citizenship_select = discord.ui.Select(
             options=[
                 discord.SelectOption(
-                    label=citizenship.value,
+                    label=citizenship.display_name,
                     value=citizenship.name,
                     default=citizen.citizenship == citizenship,
                 )

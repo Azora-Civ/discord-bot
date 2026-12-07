@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 
 from citizens.autocomplete import ign_autocomplete
+from citizens.helpers import CITIZENSHIP_CHOICES
 from citizens.models import Citizen, Citizenship
 from citizens.ui.citizen import citizen_panel
 from libs.discord_utils.messages import respond
@@ -10,6 +11,7 @@ from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 
 
+@app_commands.choices(citizenship=CITIZENSHIP_CHOICES)
 @app_commands.describe(
     ign="In-game name for the new citizen/resident.",
     citizenship="Citizenship type to assign.",
@@ -18,7 +20,7 @@ from libs.interactions import try_accept
 async def add_citizen(
     interaction: discord.Interaction,
     ign: str,
-    citizenship: Citizenship,
+    citizenship: str,
     user: discord.Member | None = None,
 ) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
@@ -31,7 +33,7 @@ async def add_citizen(
         citizen = Citizen(
             in_game_name=ign,
             user_id=user.id if user is not None else None,
-            citizenship=citizenship,
+            citizenship=Citizenship(citizenship),
         )
         await citizen.save()
 
