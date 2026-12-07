@@ -31,4 +31,4 @@ def setup_logging():
         force=True,
     )
 
-    logging.getLogger("aiosqlite").setLevel(logging.WARNING)
+    logging.getLogger("tortoise").setLevel(logging.WARNING)
