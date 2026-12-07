@@ -30,9 +30,10 @@ async def post_farm_update(**message) -> bool:
         return False
 
     channel = await get_channel(channel_id)
-    if not isinstance(channel, discord.abc.Messageable):
-        log.warning("Farm updates channel %s is missing or not a text channel", channel_id)
+    if not isinstance(channel, discord.abc.Messageable) or isinstance(channel, discord.ForumChannel):
+        log.warning("Farm updates channel %s is missing or not a text channel or thread", channel_id)
         return False
 
+    # Sending into an archived, unlocked thread reopens it, so an archived thread keeps working.
     await channel.send(**message)
     return True

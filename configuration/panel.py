@@ -94,11 +94,7 @@ def _setting_select(setting: Setting) -> ui.Item:
             )
         case Kind.TEXT_CHANNEL | Kind.FORUM:
             exists = current is not None and globals.bot.get_channel(current) is not None
-            channel_types = (
-                [discord.ChannelType.forum]
-                if setting.kind == Kind.FORUM
-                else [discord.ChannelType.text, discord.ChannelType.news]
-            )
+            channel_types = _channel_types(setting)
             select = ui.ChannelSelect(
                 placeholder=placeholder,
                 min_values=min_values,
@@ -126,6 +122,19 @@ def _setting_select(setting: Setting) -> ui.Item:
 
     select.callback = callback
     return select
+
+
+def _channel_types(setting: Setting) -> list[discord.ChannelType]:
+    if setting.kind == Kind.FORUM:
+        return [discord.ChannelType.forum]
+    types = [discord.ChannelType.text, discord.ChannelType.news]
+    if setting.allow_threads:
+        types += [
+            discord.ChannelType.public_thread,
+            discord.ChannelType.private_thread,
+            discord.ChannelType.news_thread,
+        ]
+    return types
 
 
 def _defaults(value: int | None, kind: discord.SelectDefaultValueType) -> list[discord.SelectDefaultValue]:
@@ -161,6 +170,10 @@ def _forum_tag_select(setting: Setting, placeholder: str) -> ui.Select:
 
 def _heading(setting: Setting) -> str:
     text = f"**{setting.label}**"
+    # The picker can't pre-select a channel the bot hasn't cached (e.g. an archived thread), so name it here.
+    if setting.kind in (Kind.TEXT_CHANNEL, Kind.FORUM) and setting.value is not None:
+        if globals.bot.get_channel(setting.value) is None:
+            text += f" · currently {settings.display(setting)}"
     if setting.description:
         text += f"\n-# {setting.description}"
     return text

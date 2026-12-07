@@ -51,6 +51,7 @@ class Setting:
     env: tuple[str, ...] = ()  # legacy env vars, first one set wins; copied into the database once
     minimum: int | None = None
     forum: "Setting | None" = None  # FORUM_TAG only: the forum whose tags are offered
+    allow_threads: bool = False  # TEXT_CHANNEL only: threads can be picked too
     normalize: Callable[[Any], Any] | None = None
 
     def __post_init__(self) -> None:

@@ -15,7 +15,8 @@ UPDATES_CHANNEL = Setting(
     section=SECTION,
     label="Updates channel",
     kind=Kind.TEXT_CHANNEL,
-    description="Monthly leaderboard and farming milestones are posted here.",
+    description="Monthly leaderboard and farming milestones are posted here. Can be a thread.",
+    allow_threads=True,
 )
 MILESTONES = Setting(
     key="farms.milestones",
