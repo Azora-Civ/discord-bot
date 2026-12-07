@@ -6,10 +6,16 @@ from discord import app_commands
 from discord.ext import commands
 
 import globals
+from libs.discord_utils.messages import get_channel
 from registration import config_actions
 from registration.commands import decisions
 from registration.commands import recruiter as recruiter_command
-from registration.helpers import refresh_active_registration_posts
+from registration.helpers import (
+    forget_registration_of_deleted_thread,
+    handle_archived_registration_thread,
+    refresh_active_registration_posts,
+    registration_by_thread_id,
+)
 from registration.listeners import registration_changed  # noqa: F401  registers post_save signal
 from registration.listeners.snitch_hit import handle_registration_snitch
 from registration.ui.citizen_application_panel import RegistrationResponseView
@@ -34,6 +40,28 @@ class RegistrationCog(commands.Cog):
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         await handle_registration_snitch(message)
+
+    @commands.Cog.listener()
+    async def on_raw_thread_update(self, payload: discord.RawThreadUpdateEvent) -> None:
+        metadata = payload.data.get("thread_metadata") or {}
+        if not metadata.get("archived"):
+            return
+
+        registration = await registration_by_thread_id(payload.thread_id)
+        if registration is None:
+            return
+
+        # Raw events arrive before discord.py refreshes its cached thread, so take the archive time from the event.
+        thread = await get_channel(payload.thread_id)
+        if isinstance(thread, discord.Thread):
+            archived_at = discord.utils.parse_time(metadata.get("archive_timestamp"))
+            await handle_archived_registration_thread(registration, thread, archived_at)
+
+    @commands.Cog.listener()
+    async def on_raw_thread_delete(self, payload: discord.RawThreadDeleteEvent) -> None:
+        registration = await registration_by_thread_id(payload.thread_id)
+        if registration is not None:
+            await forget_registration_of_deleted_thread(registration)
 
 
 async def setup(bot: "RoyalSteward"):

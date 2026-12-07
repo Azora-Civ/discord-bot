@@ -5,6 +5,7 @@ from citizens.models import Citizenship
 from libs.discord_utils.messages import get_channel, get_message
 from libs.exceptions import BadStateException
 from registration import settings as reg_settings
+from registration.helpers import forget_registration_of_deleted_thread, handle_archived_registration_thread
 from registration.models import Registration, RegistrationStatus
 from registration.ui.citizen_application_panel import registration_panel
 from registration.ui.recruiter_select_panel import registration_recruiter_panel
@@ -34,8 +35,20 @@ async def update_registration_message(registration: Registration) -> None:
         await _create_registration_thread(channel, msg, tags, registration)
         return
 
-    message = await get_message(registration.thread_id, registration.message_id)
-    if message is None:
+    thread = await get_channel(registration.thread_id)
+    if thread is None:
+        # The thread was deleted while the bot wasn't watching (e.g. offline).
+        await forget_registration_of_deleted_thread(registration)
+        return
+
+    if isinstance(thread, discord.Thread) and thread.archived:
+        # Archived while the bot wasn't watching: closed by a person, or idle and reopened.
+        if await handle_archived_registration_thread(registration, thread, thread.archive_timestamp):
+            return
+
+    try:
+        message = await thread.fetch_message(registration.message_id)
+    except discord.NotFound:
         return
 
     await message.edit(**msg)

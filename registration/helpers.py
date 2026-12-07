@@ -1,4 +1,6 @@
+import asyncio
 import logging
+from datetime import datetime, timedelta
 
 import discord
 
@@ -18,15 +20,86 @@ async def require_registration_manager(
 
     raise BadRequestException(f"You are not permitted to {action}.")
 
-async def registration_from_thread(interaction: discord.Interaction) -> Registration:
-    registration = next(
-        (
-            registration
-            for registration in await Registration.all()
-            if registration.thread_id == interaction.channel_id
-        ),
+async def registration_by_thread_id(thread_id: int) -> Registration | None:
+    # thread_id lives in the JSON data column, so it can't be filtered in SQL.
+    return next(
+        (registration for registration in await Registration.all() if registration.thread_id == thread_id),
         None,
     )
+
+
+async def forget_registration_of_deleted_thread(registration: Registration, reason: str = "deleted") -> None:
+    logging.getLogger(__name__).info(
+        "Registration thread %s was %s; removing registration %s (%s)",
+        registration.thread_id,
+        reason,
+        registration.id,
+        registration.in_game_name,
+    )
+    await registration.delete()
+
+
+async def handle_archived_registration_thread(
+    registration: Registration,
+    thread: discord.Thread,
+    archived_at: datetime | None,
+) -> bool:
+    """A person archiving the thread closes the registration; Discord's inactivity auto-archive does not,
+    so the thread is reopened instead. Returns True if the registration was removed."""
+    if await _archived_by_member(thread, archived_at):
+        await forget_registration_of_deleted_thread(registration, reason="archived")
+        return True
+
+    log = logging.getLogger(__name__)
+    try:
+        await thread.edit(archived=False)
+        log.info("Reopened auto-archived registration thread %s (%s)", thread.id, registration.in_game_name)
+    except discord.HTTPException:
+        log.exception("Could not reopen auto-archived registration thread %s", thread.id)
+    return False
+
+
+AUDIT_LOG_MATCH_WINDOW = timedelta(minutes=1)
+AUDIT_LOG_RETRIES = 3
+AUDIT_LOG_RETRY_SECONDS = 2
+
+
+async def _archived_by_member(thread: discord.Thread, archived_at: datetime | None) -> bool:
+    """Manual archives leave a thread_update audit log entry; Discord's auto-archive leaves none."""
+    if archived_at is None:
+        return False
+
+    # Entries can show up a moment after the event, so retry while the archive is fresh.
+    fresh = discord.utils.utcnow() - archived_at < AUDIT_LOG_MATCH_WINDOW
+    attempts = AUDIT_LOG_RETRIES if fresh else 1
+
+    try:
+        for attempt in range(attempts):
+            async for entry in thread.guild.audit_logs(
+                action=discord.AuditLogAction.thread_update,
+                after=archived_at - AUDIT_LOG_MATCH_WINDOW,
+                limit=100,
+            ):
+                if (
+                    entry.target is not None
+                    and entry.target.id == thread.id
+                    and getattr(entry.after, "archived", None) is True
+                    and abs(entry.created_at - archived_at) <= AUDIT_LOG_MATCH_WINDOW
+                ):
+                    return True
+            if attempt + 1 < attempts:
+                await asyncio.sleep(AUDIT_LOG_RETRY_SECONDS)
+    except discord.Forbidden:
+        logging.getLogger(__name__).warning(
+            "Missing View Audit Log permission; treating the archive of thread %s as manual", thread.id
+        )
+        return True
+
+    return False
+
+
+async def registration_from_thread(interaction: discord.Interaction) -> Registration:
+    registration = await registration_by_thread_id(interaction.channel_id)
     if registration is None:
         raise BadStateException("This command must be used in a pending registration thread.")
     return registration
