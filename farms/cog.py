@@ -11,6 +11,7 @@ from farms.commands.leaderboard import farm_leaderboard
 from farms.commands.set import set_farm
 from farms.commands.view import view_farm
 from farms.listeners.farm_update import handle_farm_event
+from farms.listeners.live_leaderboard import refresh_live_leaderboard_if_month_changed
 from farms.listeners.monthly_leaderboard import post_monthly_leaderboard_if_due
 from farms.listeners.panel_refresh import refresh_panel_after_change
 from farms.listeners.replace_mention import replace_mention
@@ -51,6 +52,10 @@ class FarmTrackCog(commands.Cog):
             await post_monthly_leaderboard_if_due()
         except Exception:  # keep the loop alive; it retries next tick
             log.exception("Failed to post monthly farm leaderboard")
+        try:
+            await refresh_live_leaderboard_if_month_changed()
+        except Exception:
+            log.exception("Failed to reset the live farm leaderboard")
 
     @update_panel.before_loop
     @monthly_leaderboard.before_loop

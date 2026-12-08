@@ -13,7 +13,7 @@ def farm_leaderboard_panel(rows: list[tuple[str, int]], period: str, title: str 
         return {"embed": embed}
 
     embed.description = "\n".join(
-        f"`{rank:>2}.` **{discord.utils.escape_markdown(player)}** — {count}"
+        f"`{rank:>2}.` **{player}** — {count}"
         for rank, (player, count) in enumerate(rows[:LEADERBOARD_SIZE], 1)
     )
     embed.set_footer(

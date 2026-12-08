@@ -52,7 +52,7 @@ async def _user_from_message(content: str) -> User | None:
         return None
 
     player_name = match.group(1).strip()
-    citizen = await Citizen.get_or_none(in_game_name=player_name)
+    citizen = await Citizen.filter(in_game_name__iexact=player_name).first()
     if not citizen:
         return None
     if not citizen.user_id:

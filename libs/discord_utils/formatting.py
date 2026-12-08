@@ -5,8 +5,9 @@ from citizens.models import Citizen
 
 async def citizen_mention(citizen: str | Citizen | None) -> str:
     if isinstance(citizen, str):
-        ign = citizen
-        citizen = await Citizen.get_or_none(in_game_name=ign)
+        ign = citizen.strip()
+        # In-game names are case-insensitive, and relayed names don't always match the stored casing.
+        citizen = await Citizen.filter(in_game_name__iexact=ign).first()
     elif isinstance(citizen, Citizen):
         ign = citizen.in_game_name
     else:
