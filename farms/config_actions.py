@@ -36,3 +36,12 @@ def register() -> None:
     settings.register_action(
         settings.Action(SECTION, "Post farms panel here", _post_panel, emoji="📌", style=discord.ButtonStyle.success)
     )
+    settings.register_action(
+        settings.Action(
+            SECTION,
+            "Post live leaderboard here",
+            _post_live_leaderboard,
+            emoji="🏆",
+            style=discord.ButtonStyle.success,
+        )
+    )
