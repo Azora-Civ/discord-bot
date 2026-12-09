@@ -3,19 +3,21 @@ from typing import TYPE_CHECKING
 
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 import globals
 from libs.discord_utils.messages import get_channel
 from registration import config_actions
 from registration.commands import decisions
 from registration.commands import recruiter as recruiter_command
+from registration.commands.leaderboard import recruiting_leaderboard
 from registration.helpers import (
     forget_registration_of_deleted_thread,
     handle_archived_registration_thread,
     refresh_active_registration_posts,
     registration_by_thread_id,
 )
+from registration.leaderboard import RECRUITING_LEADERBOARD
 from registration.listeners import registration_changed  # noqa: F401  registers post_save signal
 from registration.listeners.snitch_hit import handle_registration_snitch
 from registration.ui.citizen_application_panel import RegistrationResponseView
@@ -25,6 +27,8 @@ from registration.ui.registrator_panel import RegistrationView
 if TYPE_CHECKING:
     from main import RoyalSteward
 
+MONTHLY_CHECK_MINUTES = 15
+
 
 class RegistrationCog(commands.Cog):
     def __init__(self, bot: "RoyalSteward"):
@@ -32,6 +36,18 @@ class RegistrationCog(commands.Cog):
 
     async def cog_load(self) -> None:
         self._refresh_task = asyncio.create_task(self._refresh_posts_when_ready())
+        self.monthly_leaderboard.start()
+
+    def cog_unload(self) -> None:
+        self.monthly_leaderboard.cancel()
+
+    @tasks.loop(minutes=MONTHLY_CHECK_MINUTES)
+    async def monthly_leaderboard(self) -> None:
+        await RECRUITING_LEADERBOARD.tick()
+
+    @monthly_leaderboard.before_loop
+    async def _before_monthly_leaderboard(self) -> None:
+        await self.bot.wait_until_ready()
 
     async def _refresh_posts_when_ready(self) -> None:
         await self.bot.wait_until_ready()
@@ -91,6 +107,11 @@ async def setup(bot: "RoyalSteward"):
         name="set-recruiter",
         description="Set the recruiter for the registration in this thread.",
     )(recruiter_command.set_recruiter)
+
+    root_group.command(
+        name="leaderboard",
+        description="Show the top 20 recruiters by accepted recruits recently.",
+    )(recruiting_leaderboard)
 
 
 

@@ -1,9 +1,12 @@
+import logging
 from typing import Any
 
 import discord
 from discord import Message
 
 import globals
+
+log = logging.getLogger(__name__)
 
 
 async def get_channel(channel_id: int):
@@ -71,3 +74,16 @@ async def respond_if_empty(
         await interaction.edit_original_response(**msg)
 
 
+async def send_to_updates_channel(channel_id: int | None, **message: Any) -> bool:
+    """Send to a configured updates channel (a text channel or thread). Returns False if none is usable."""
+    if channel_id is None:
+        return False
+
+    channel = await get_channel(channel_id)
+    if not isinstance(channel, discord.abc.Messageable) or isinstance(channel, discord.ForumChannel):
+        log.warning("Updates channel %s is missing or not a text channel or thread", channel_id)
+        return False
+
+    # Sending into an archived, unlocked thread reopens it, so an archived thread keeps working.
+    await channel.send(**message)
+    return True

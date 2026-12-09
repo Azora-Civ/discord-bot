@@ -1,14 +1,11 @@
-import time
+from datetime import UTC, datetime, timedelta
 
 import discord
 from discord import app_commands
 
-from farms.stats import ranked_completions
-from farms.ui.leaderboard_panel import farm_leaderboard_panel
+from farms.leaderboard import FARM_LEADERBOARD
 from libs.discord_utils.messages import respond
 from libs.interactions import try_accept
-
-SECONDS_PER_DAY = 86_400
 
 
 @app_commands.describe(days="Size of the recent window in days (default 30).")
@@ -21,10 +18,6 @@ async def farm_leaderboard(
         if not should_process:
             return
 
-        rows = await ranked_completions(int(time.time()) - days * SECONDS_PER_DAY)
-
-        await respond(
-            interaction,
-            ephemeral=False,
-            **farm_leaderboard_panel(rows, f"in the last {days}d"),
-        )
+        start = datetime.now(UTC) - timedelta(days=days)
+        message = await FARM_LEADERBOARD.message(start, None, f"in the last {days}d")
+        await respond(interaction, ephemeral=False, **message)

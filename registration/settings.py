@@ -26,6 +26,15 @@ CITIZEN_TAG = _tag(
 )
 RESIDENCY_TAG = _tag("registration.residency_tag_id", "Residency application tag", ("REGISTRATION_RESIDENCY_TAG_ID",))
 
+UPDATES_CHANNEL = Setting(
+    key="registration.recruiting_updates_channel_id",
+    section=SECTION,
+    label="Recruiting updates channel",
+    kind=Kind.TEXT_CHANNEL,
+    description="The monthly recruiting leaderboard is posted here. Can be a thread.",
+    allow_threads=True,
+)
+
 # Keys match what /registration set-snitch used to store.
 SNITCH_NAME = Setting(
     key="registration.snitch_name",

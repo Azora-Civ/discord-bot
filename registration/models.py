@@ -19,6 +19,18 @@ class RegistrationStatus(StrEnum):
     REJECTED = "rejected"
 
 
+class Recruitment(Model):
+    """One accepted registration credited to its recruiter."""
+
+    id = fields.IntField(pk=True)
+    recruiter = fields.ForeignKeyField("models.Citizen", related_name="recruits", on_delete=fields.CASCADE)
+    recruit_name = fields.CharField(max_length=255)
+    recruited_at = fields.BigIntField(index=True)
+
+    class Meta:
+        table = "recruitments"
+
+
 class Registration(Model):
     id = fields.IntField(pk=True)
     poster_id = fields.BigIntField()

@@ -1,3 +1,5 @@
+import time
+
 import discord
 from discord import app_commands
 
@@ -7,7 +9,8 @@ from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 from permissions.ui.commands import permission_command_embeds
 from registration.helpers import registration_from_thread
-from registration.models import Registration, RegistrationStatus
+from registration.leaderboard import RECRUITING_LEADERBOARD
+from registration.models import Recruitment, Registration, RegistrationStatus
 
 
 @app_commands.describe(force="Approve even if the registration snitch has not been hit.")
@@ -78,13 +81,22 @@ async def _accept_registration(
         citizenship=registration.citizenship_type,
     )
 
+    recruiter = None
     if recruiter_id := registration.data.get("recruiter_citizen_id"):
         recruiter = await Citizen.get_or_none(id=recruiter_id)
         if recruiter:
             recruiter.recruitments += 1
             await recruiter.save(update_fields=["data"])
+            await Recruitment.create(
+                recruiter=recruiter,
+                recruit_name=registration.in_game_name,
+                recruited_at=int(time.time()),
+            )
 
     registration.status = RegistrationStatus.ACCEPTED
     await registration.save(update_fields=["status"])
+
+    if recruiter:
+        await RECRUITING_LEADERBOARD.refresh_live_safely()
 
     return citizen

@@ -4,7 +4,7 @@ import time
 
 import discord
 
-from farms.listeners.live_leaderboard import refresh_live_leaderboard
+from farms.leaderboard import FARM_LEADERBOARD
 from farms.listeners.milestones import announce_milestone
 from farms.models import Farm, FarmCompletion
 from libs.discord_utils.users import is_kira
@@ -39,10 +39,7 @@ async def handle_farm_event(message: discord.Message):
             await announce_milestone(player_name)
         except Exception:
             log.exception("Failed to announce farm milestone for %s", player_name)
-        try:
-            await refresh_live_leaderboard()
-        except Exception:
-            log.exception("Failed to update the live farm leaderboard")
+        await FARM_LEADERBOARD.refresh_live_safely()
 
 
 def _farm_event_from_message(content: str) -> tuple[str, str, str | None] | None:

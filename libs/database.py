@@ -165,8 +165,27 @@ async def _migration_citizenship_decay(connection) -> None:
     )
 
 
+async def _migration_recruitments(connection) -> None:
+    """Recruits used to be a bare counter per citizen. Backfill dated records from accepted registrations that
+    named a recruiter, dated by their thread's creation (a Discord snowflake: ms since 2015 in the top bits)."""
+    await connection.execute_script(
+        """
+        INSERT INTO recruitments (recruiter_id, recruit_name, recruited_at)
+        SELECT citizens.id,
+               registrations.in_game_name,
+               ((CAST(json_extract(registrations.data, '$.thread_id') AS INTEGER) >> 22) + 1420070400000) / 1000
+        FROM registrations
+        JOIN citizens
+            ON citizens.id = CAST(json_extract(registrations.data, '$.recruiter_citizen_id') AS INTEGER)
+        WHERE registrations.status = 'accepted'
+          AND json_extract(registrations.data, '$.thread_id') IS NOT NULL;
+        """
+    )
+
+
 # Append only: a migration's position is its version number.
 MIGRATIONS = (
     _migration_legacy_values,
     _migration_citizenship_decay,
+    _migration_recruitments,
 )
