@@ -4,7 +4,7 @@ from discord import app_commands
 from farms.autocomplete import farm_autocomplete
 from farms.helpers import farm_name, get_layers, split_farm_name
 from farms.models import Farm
-from farms.settings import MOD_ROLE
+from farms.settings import MOD_ROLES
 from farms.ui.farm_panel import farm_panel
 from libs.discord_utils.messages import respond
 from libs.discord_utils.users import has_role_or_admin
@@ -38,7 +38,7 @@ async def set_farm(
         if not should_process:
             return
 
-        if not has_role_or_admin(interaction, MOD_ROLE.value):
+        if not has_role_or_admin(interaction, MOD_ROLES.value):
             raise BadRequestException("You are not permitted to change farms.")
 
         await _set_farm(

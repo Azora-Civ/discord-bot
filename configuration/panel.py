@@ -86,6 +86,17 @@ def _setting_select(setting: Setting) -> ui.Item:
                 min_values=min_values,
                 default_values=_defaults(current if exists else None, discord.SelectDefaultValueType.role),
             )
+        case Kind.ROLE_LIST:
+            existing = [role_id for role_id in current or () if globals.guild.get_role(role_id) is not None]
+            select = ui.RoleSelect(
+                placeholder=placeholder,
+                min_values=0,
+                max_values=25,
+                default_values=[
+                    discord.SelectDefaultValue(id=role_id, type=discord.SelectDefaultValueType.role)
+                    for role_id in existing[:25]
+                ],
+            )
         case Kind.USER:
             select = ui.UserSelect(
                 placeholder=placeholder,
@@ -111,7 +122,9 @@ def _setting_select(setting: Setting) -> ui.Item:
             if not should_process:
                 return
             value = None
-            if select.values:
+            if setting.kind == Kind.ROLE_LIST:
+                value = tuple(sorted(role.id for role in select.values)) or None
+            elif select.values:
                 picked = select.values[0]
                 value = int(picked) if isinstance(picked, str) else picked.id
             try:

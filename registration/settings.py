@@ -26,6 +26,14 @@ CITIZEN_TAG = _tag(
 )
 RESIDENCY_TAG = _tag("registration.residency_tag_id", "Residency application tag", ("REGISTRATION_RESIDENCY_TAG_ID",))
 
+REVIEWER_ROLES = Setting(
+    key="registration.reviewer_role_ids",
+    section=SECTION,
+    label="Registration reviewer roles",
+    kind=Kind.ROLE_LIST,
+    description="Can approve, reject and edit registrations, like the citizen mod role, but are not pinged.",
+)
+
 UPDATES_CHANNEL = Setting(
     key="registration.recruiting_updates_channel_id",
     section=SECTION,

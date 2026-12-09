@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 import discord
 
 from citizens.models import Citizen
-from libs.discord_utils.users import is_citizen_mod
+from libs.discord_utils.users import is_registration_reviewer
 from libs.exceptions import BadRequestException, BadStateException
 from registration.models import Registration
 
@@ -15,7 +15,7 @@ async def require_registration_manager(
     registration: Registration,
     action: str,
 ) -> None:
-    if registration.poster_id == interaction.user.id or await is_citizen_mod(interaction):
+    if registration.poster_id == interaction.user.id or await is_registration_reviewer(interaction):
         return
 
     raise BadRequestException(f"You are not permitted to {action}.")

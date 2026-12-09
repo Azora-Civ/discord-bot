@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 import discord
 from discord import Member, User
@@ -56,7 +56,8 @@ async def get_members(user_ids: Sequence[int]) -> Sequence[Member]:
     ]
 
 
-def has_role_or_admin(interaction: discord.Interaction, role_id: int | None) -> bool:
+def has_role_or_admin(interaction: discord.Interaction, role_ids: int | Iterable[int] | None) -> bool:
+    """True for admins and for members holding any of the given roles."""
     user = interaction.user
     if not isinstance(user, discord.Member):
         return False
@@ -64,8 +65,20 @@ def has_role_or_admin(interaction: discord.Interaction, role_id: int | None) -> 
     if user.guild_permissions.administrator:
         return True
 
-    return role_id is not None and user.get_role(role_id) is not None
+    if role_ids is None:
+        return False
+    if isinstance(role_ids, int):
+        role_ids = (role_ids,)
+    return any(user.get_role(role_id) is not None for role_id in role_ids)
 
 
 async def is_citizen_mod(interaction: discord.Interaction) -> bool:
     return has_role_or_admin(interaction, citizen_settings.MOD_ROLE.value)
+
+
+async def is_registration_reviewer(interaction: discord.Interaction) -> bool:
+    """Citizen mods plus the extra (unpinged) registration reviewer roles."""
+    from registration.settings import REVIEWER_ROLES
+
+    role_ids = [citizen_settings.MOD_ROLE.value, *(REVIEWER_ROLES.value or ())]
+    return has_role_or_admin(interaction, [role_id for role_id in role_ids if role_id is not None])

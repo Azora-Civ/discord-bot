@@ -2,12 +2,12 @@ from libs.settings import Kind, Setting
 
 SECTION = "Farms"
 
-# Keys match what the old /farms commands stored.
-MOD_ROLE = Setting(
+# Keys match what the old /farms commands stored. The mod roles reuse the key of the former single role.
+MOD_ROLES = Setting(
     key="farms.mod_role_id",
     section=SECTION,
-    label="Farmers mod role",
-    kind=Kind.ROLE,
+    label="Farmers mod roles",
+    kind=Kind.ROLE_LIST,
     description="Can create, edit and delete farms. Admins always can.",
 )
 UPDATES_CHANNEL = Setting(

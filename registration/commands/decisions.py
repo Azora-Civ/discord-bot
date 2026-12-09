@@ -4,7 +4,7 @@ import discord
 from discord import app_commands
 
 from citizens.models import Citizen
-from libs.discord_utils.users import is_citizen_mod
+from libs.discord_utils.users import is_registration_reviewer
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 from permissions.ui.commands import permission_command_embeds
@@ -23,7 +23,7 @@ async def approve_registration(
         if not should_process:
             return
 
-        if not await is_citizen_mod(interaction):
+        if not await is_registration_reviewer(interaction):
             raise BadRequestException("You are not permitted to approve the registration.")
 
         registration = await registration_from_thread(interaction)
@@ -40,7 +40,7 @@ async def deny_registration(interaction: discord.Interaction) -> None:
         if not should_process:
             return
 
-        if not await is_citizen_mod(interaction):
+        if not await is_registration_reviewer(interaction):
             raise BadRequestException("You are not permitted to deny the registration.")
 
         registration = await registration_from_thread(interaction)

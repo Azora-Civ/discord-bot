@@ -23,6 +23,7 @@ log = logging.getLogger(__name__)
 
 class Kind(Enum):
     ROLE = "role"
+    ROLE_LIST = "role_list"
     USER = "user"
     TEXT_CHANNEL = "text_channel"
     FORUM = "forum"
@@ -32,7 +33,7 @@ class Kind(Enum):
     INT_LIST = "int_list"
 
 
-SELECT_KINDS = {Kind.ROLE, Kind.USER, Kind.TEXT_CHANNEL, Kind.FORUM, Kind.FORUM_TAG}
+SELECT_KINDS = {Kind.ROLE, Kind.ROLE_LIST, Kind.USER, Kind.TEXT_CHANNEL, Kind.FORUM, Kind.FORUM_TAG}
 MODAL_KINDS = {Kind.TEXT, Kind.INT, Kind.INT_LIST}
 
 _REGISTRY: dict[str, "Setting"] = {}
@@ -159,6 +160,8 @@ def display(setting: Setting) -> str:
     match setting.kind:
         case Kind.ROLE:
             return f"<@&{value}>"
+        case Kind.ROLE_LIST:
+            return " ".join(f"<@&{role_id}>" for role_id in value) or "*Not set*"
         case Kind.USER:
             return f"<@{value}>"
         case Kind.TEXT_CHANNEL | Kind.FORUM:
@@ -186,7 +189,7 @@ def _ints(parts: Iterable[str], setting: Setting) -> list[int]:
 def _encode(setting: Setting, value: Any) -> str:
     if value is None:
         return ""
-    if setting.kind == Kind.INT_LIST:
+    if setting.kind in (Kind.INT_LIST, Kind.ROLE_LIST):
         return json.dumps(list(value))
     return str(value)
 
@@ -196,6 +199,9 @@ def _decode(setting: Setting, raw: str) -> Any:
         return None
     if setting.kind == Kind.TEXT:
         return raw
-    if setting.kind == Kind.INT_LIST:
-        return tuple(int(number) for number in json.loads(raw))
+    if setting.kind in (Kind.INT_LIST, Kind.ROLE_LIST):
+        decoded = json.loads(raw)
+        # A ROLE_LIST may reuse the key of a former single ROLE setting, stored as a bare id.
+        numbers = decoded if isinstance(decoded, list) else [decoded]
+        return tuple(int(number) for number in numbers)
     return int(raw)
