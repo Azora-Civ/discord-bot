@@ -1,6 +1,6 @@
 import logging
 
-from discord import Member
+from discord import Guild, Member
 from tortoise.signals import post_delete, pre_save
 
 from citizens.helpers import desired_citizenship_role_ids, managed_citizenship_role_ids
@@ -78,7 +78,12 @@ async def sync_citizen_member(
         log.exception("Failed to update roles after citizen change: %s", user_id)
 
 
-async def sync_citizenship_roles(member: Member, citizenship: Citizenship | None) -> None:
+async def sync_citizenship_roles(
+    member: Member,
+    citizenship: Citizenship | None,
+    reason: str = "Citizenship changed",
+) -> bool:
+    """Give the member exactly the managed roles their citizenship calls for. True if anything changed."""
     managed_role_ids = managed_citizenship_role_ids()
     desired_role_ids = desired_citizenship_role_ids(citizenship)
 
@@ -90,12 +95,34 @@ async def sync_citizenship_roles(member: Member, citizenship: Citizenship | None
     roles_to_remove = [role for role in member.roles if role.id in managed_role_ids and role.id not in desired_role_ids]
 
     if roles_to_remove:
-        await member.remove_roles(
-            *roles_to_remove,
-            reason="Citizenship changed",
-        )
+        await member.remove_roles(*roles_to_remove, reason=reason)
     if roles_to_add:
-        await member.add_roles(
-            *roles_to_add,
-            reason="Citizenship changed",
-        )
+        await member.add_roles(*roles_to_add, reason=reason)
+    return bool(roles_to_add or roles_to_remove)
+
+
+async def sync_all_citizenship_roles(guild: Guild) -> int:
+    """Check every guild member against the citizens table and fix their roles. Returns members changed."""
+    log = logging.getLogger("citizens.sync_all_citizenship_roles")
+
+    rows = await Citizen.filter(user_id__not_isnull=True).values_list("user_id", "citizenship")
+    citizenship_by_user = {user_id: Citizenship(citizenship) for user_id, citizenship in rows}
+    if not citizenship_by_user:
+        # An empty table is far more likely a broken database than a town with no citizens;
+        # syncing would strip every member's roles.
+        log.warning("No linked citizens found; skipping role sync")
+        return 0
+
+    if not guild.chunked:
+        await guild.chunk()
+
+    changed = 0
+    for member in guild.members:
+        if member.bot:
+            continue
+        try:
+            if await sync_citizenship_roles(member, citizenship_by_user.get(member.id), reason="Daily role sync"):
+                changed += 1
+        except Exception:  # one failing member must not stop the rest
+            log.exception("Failed to sync roles for %s", member.id)
+    return changed

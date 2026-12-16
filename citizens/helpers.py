@@ -31,8 +31,8 @@ def desired_citizenship_role_ids(citizenship: Citizenship | None) -> set[int]:
 
 
 def managed_citizenship_role_ids() -> set[int]:
-    """Roles the bot adds and removes, including the retired secondary-citizen role."""
-    role_ids = {citizen_settings.MEMBER_ROLE.value, citizen_settings.LEGACY_SECONDARY_ROLE.value}
+    """Roles the bot adds and removes."""
+    role_ids = {citizen_settings.MEMBER_ROLE.value}
     role_ids.update(citizenship_role_id(citizenship) for citizenship in Citizenship)
     return role_ids - {None}
 

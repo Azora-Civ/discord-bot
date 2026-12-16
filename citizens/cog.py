@@ -1,3 +1,4 @@
+import datetime
 import logging
 import re
 from typing import TYPE_CHECKING
@@ -10,7 +11,7 @@ import globals
 from citizens.commands import citizenship, listing, management
 from citizens.commands import stats as stats_command
 from citizens.decay import record_activity, run_decay
-from citizens.listeners import citizen_changed  # noqa: F401  registers pre_save/post_delete signals
+from citizens.listeners import citizen_changed  # also registers pre_save/post_delete signals
 from citizens.models import Citizen
 from libs.discord_utils.users import is_kira
 
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 DECAY_CHECK_HOURS = 1
+ROLE_SYNC_TIME = datetime.time(hour=1, tzinfo=datetime.UTC)
 SNITCH_HIT_REGEX = re.compile(r"`\[[^\]]+\]`\s+\*\*(.+?)\*\*\s+is at\s+.+")
 
 
@@ -50,11 +52,27 @@ class CitizensCog(commands.Cog):
     async def before_decay(self) -> None:
         await self.bot.wait_until_ready()
 
+    @tasks.loop(time=ROLE_SYNC_TIME)
+    async def role_sync(self) -> None:
+        try:
+            # globals.guild starts as a REST-only guild; the gateway one has the member and role caches.
+            guild = self.bot.get_guild(globals.guild.id) or globals.guild
+            changed = await citizen_changed.sync_all_citizenship_roles(guild)
+            log.info("Daily role sync changed %d member(s)", changed)
+        except Exception:  # keep the loop alive; it retries tomorrow
+            log.exception("Daily role sync failed")
+
+    @role_sync.before_loop
+    async def before_role_sync(self) -> None:
+        await self.bot.wait_until_ready()
+
     async def cog_load(self) -> None:
         self.decay.start()
+        self.role_sync.start()
 
     def cog_unload(self) -> None:
         self.decay.cancel()
+        self.role_sync.cancel()
 
 
 async def setup(bot: "RoyalSteward"):

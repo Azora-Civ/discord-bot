@@ -40,14 +40,6 @@ PRIMARY_CITIZEN_ROLE = Setting(
     kind=Kind.ROLE,
     env=("REGISTRATION_PRIMARY_CITIZEN_ROLE_ID",),
 )
-LEGACY_SECONDARY_ROLE = Setting(
-    key="citizens.legacy_secondary_role_id",
-    section=SECTION,
-    label="Old secondary citizen role",
-    kind=Kind.ROLE,
-    description="No longer given out; removed from members when their roles sync. Clear once it's gone.",
-    env=("REGISTRATION_SECONDARY_CITIZEN_ROLE_ID",),
-)
 
 PROMOTION_ACTIVE_DAYS = Setting(
     key="citizens.decay.promotion_active_days",
