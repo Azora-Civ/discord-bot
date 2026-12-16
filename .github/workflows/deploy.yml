@@ -1,0 +1,38 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push replaces a queued one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger AMP update webhook
+        env:
+          AMP_WEBHOOK_URL: ${{ secrets.AMP_WEBHOOK_URL }}
+          AMP_WEBHOOK_TOKEN: ${{ secrets.AMP_WEBHOOK_TOKEN }}
+        run: |
+          auth_headers=()
+          if [ -n "$AMP_WEBHOOK_TOKEN" ]; then
+            # Only needed when AMP's "require a bearer token" webhook option is on.
+            # AMP's forum documents the header as "Authorize"; "Authorization" is also sent in case that is a typo.
+            # SESSIONID in the body is AMP's documented workaround for its ADS proxy.
+            auth_headers=(-H "Authorize: Bearer $AMP_WEBHOOK_TOKEN" -H "Authorization: Bearer $AMP_WEBHOOK_TOKEN")
+            body=$(jq -n --arg token "$AMP_WEBHOOK_TOKEN" --arg sha "$GITHUB_SHA" \
+              '{payload: "deploy", data: $sha, SESSIONID: $token}')
+          else
+            body=$(jq -n --arg sha "$GITHUB_SHA" '{payload: "deploy", data: $sha}')
+          fi
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "$AMP_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            "${auth_headers[@]}" \
+            -d "$body"
