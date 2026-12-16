@@ -8,6 +8,7 @@ import globals
 from libs import settings
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
+from libs.log_channel import report
 from libs.settings import MODAL_KINDS, Action, Kind, Setting
 
 MODAL_MAX_INPUTS = 5
@@ -127,10 +128,12 @@ def _setting_select(setting: Setting) -> ui.Item:
             elif select.values:
                 picked = select.values[0]
                 value = int(picked) if isinstance(picked, str) else picked.id
+            before = settings.display(setting)
             try:
                 await settings.set_value(setting, value)
             except ValueError as error:
                 raise BadRequestException(str(error)) from None
+            _report_change(interaction, setting, before)
             await refresh(interaction, setting.section)
 
     select.callback = callback
@@ -254,8 +257,20 @@ class TypedSettingsModal(ui.Modal):
                 raise BadRequestException("Nothing was saved.\n" + "\n".join(f"- {error}" for error in errors))
 
             for setting, value in parsed:
+                before = settings.display(setting)
                 await settings.set_value(setting, value)
+                _report_change(interaction, setting, before)
             await refresh(interaction, self.section)
+
+
+def _report_change(interaction: discord.Interaction, setting: Setting, before: str) -> None:
+    after = settings.display(setting)
+    if after != before:
+        report(
+            "Setting changed",
+            f"**{setting.section} · {setting.label}**: {before} → {after}",
+            actor=interaction.user,
+        )
 
 
 def _raw(setting: Setting) -> str:

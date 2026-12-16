@@ -3,9 +3,11 @@ from discord import Member, app_commands
 
 from citizens.autocomplete import ign_autocomplete
 from citizens.models import Citizen
+from libs.discord_utils.formatting import citizen_mention, role_mention
 from libs.discord_utils.messages import respond
 from libs.exceptions import BadStateException, NotFoundException
 from libs.interactions import try_accept
+from libs.log_channel import REMOVAL, report
 from permissions.autocomplete import namelayer_autocomplete
 from permissions.models import GroupPermission, PermissionException, PermissionLevel
 from permissions.ui.permission_changed import permission_changed_panel
@@ -62,12 +64,40 @@ async def set(
         if permission is None:
             raise BadStateException("How did you get here?")
 
+        old_level = permission.level if permission.pk is not None else None
         permission.level = level
         await permission.save()
+        await _report_permission(interaction, permission, old_level)
 
         await respond(
             interaction,
             ephemeral=False,
 
             **await permission_changed_panel(permission)
+        )
+
+
+async def _report_permission(
+    interaction: discord.Interaction,
+    permission: GroupPermission | PermissionException,
+    old_level: PermissionLevel | None,
+) -> None:
+    if isinstance(permission, GroupPermission):
+        target = role_mention(permission.role_id)
+    else:
+        target = await citizen_mention(permission.ign) or f"`{permission.ign}`"
+
+    before = old_level.name if old_level is not None else PermissionLevel.DEFAULT.name
+    if permission.level == PermissionLevel.DEFAULT:
+        report(
+            "Permission removed",
+            f"{target} on `{permission.namelayer}` (was {before}).",
+            actor=interaction.user,
+            colour=REMOVAL,
+        )
+    else:
+        report(
+            "Permission set",
+            f"{target} on `{permission.namelayer}`: {before} → **{permission.level.name}**",
+            actor=interaction.user,
         )

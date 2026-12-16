@@ -11,6 +11,7 @@ from libs.discord_utils.users import has_role_or_admin
 from libs.encoding import parse_interval
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
+from libs.log_channel import REMOVAL, report
 
 
 @app_commands.autocomplete(name=farm_autocomplete)
@@ -81,9 +82,27 @@ async def _set_farm(
         if v is not None
     }
 
+    # What the mod typed, for the logs channel.
+    given = {
+        "Position": posxyz,
+        "Regrow time": regrow_time,
+        "Farm time": farm_time,
+        "Requirements": requirements,
+        "Info": info,
+        "Layers": layers,
+    }
+    details = "\n".join(f"{label}: `{value}`" for label, value in given.items() if value is not None)
+
     # name only -> delete all
     if not updates and layers is None:
         await Farm.filter(id__in=[f.id for f in farms]).delete()
+        if farms:
+            report(
+                "Farm deleted",
+                f"`{base}` ({len(farms)} layer(s)).",
+                actor=interaction.user,
+                colour=REMOVAL,
+            )
         await respond(
             interaction,
             ephemeral=False,
@@ -115,8 +134,10 @@ async def _set_farm(
                 farm_time=parsed_farm_time,
             )
 
+        created = farm.pk is None
         apply(farm)
         await farm.save()
+        report(f"Farm {'created' if created else 'updated'}: {farm.name}", details, actor=interaction.user)
         await respond(
             interaction,
             ephemeral=False,
@@ -164,3 +185,5 @@ async def _set_farm(
 
             **await farm_panel(name)
         )
+
+    report(f"Farm set: {base}", details, actor=interaction.user)

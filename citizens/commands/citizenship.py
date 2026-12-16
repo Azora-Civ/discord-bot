@@ -13,6 +13,7 @@ from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException, NotFoundException
 from libs.interactions import try_accept
+from libs.log_channel import report
 
 
 @app_commands.describe(
@@ -41,10 +42,17 @@ async def set_citizenship(
             raise BadRequestException("Choose either `lock_days` or `lock_permanently`, not both.")
 
         now = datetime.now(UTC)
+        old = citizen.citizenship
         citizen.citizenship = Citizenship(citizenship)
         if lock_days is not None or lock_permanently:
             citizen.set_lock(_lock_until(now, lock_days))
         await citizen.save()
+        report(
+            "Citizenship set",
+            f"`{citizen.in_game_name}`: {old.display_name} → **{citizen.citizenship.display_name}**. "
+            f"{_lock_text(citizen)}",
+            actor=interaction.user,
+        )
 
         content = f"`{citizen.in_game_name}` is now **{citizen.citizenship.display_name}**. {_lock_text(citizen)}"
         content += await _decay_warning(citizen, now)
@@ -70,6 +78,11 @@ async def lock_citizenship(
         citizen = await _mod_target(interaction, user, ign)
         citizen.set_lock(_lock_until(datetime.now(UTC), days))
         await citizen.save(update_fields=["citizenship_locked", "citizenship_locked_until"])
+        report(
+            "Citizenship locked",
+            f"`{citizen.in_game_name}` stays **{citizen.citizenship.display_name}**. {_lock_text(citizen)}",
+            actor=interaction.user,
+        )
 
         await respond(
             interaction,
@@ -92,6 +105,11 @@ async def unlock_citizenship(
         citizen = await _mod_target(interaction, user, ign)
         citizen.set_lock(None, locked=False)
         await citizen.save(update_fields=["citizenship_locked", "citizenship_locked_until"])
+        report(
+            "Citizenship unlocked",
+            f"`{citizen.in_game_name}` ({citizen.citizenship.display_name}); activity decay applies again.",
+            actor=interaction.user,
+        )
 
         now = datetime.now(UTC)
         content = f"`{citizen.in_game_name}` is unlocked; activity decay applies again."

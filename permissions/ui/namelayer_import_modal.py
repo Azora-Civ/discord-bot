@@ -7,6 +7,7 @@ from libs.discord_utils.messages import respond
 from libs.encoding import deflate_text, inflate_text
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
+from libs.log_channel import report
 from permissions.models import Permission, PermissionLevel
 
 
@@ -44,6 +45,12 @@ class NameLayerImportModal(
             entries = parse_results(macro_output)
             await Permission.all().delete()
             await Permission.bulk_create(entries)
+            namelayer_count = len({entry.namelayer for entry in entries})
+            report(
+                "NameLayer memberships imported",
+                f"Replaced all memberships with {len(entries)} entries across {namelayer_count} NameLayer(s).",
+                actor=interaction.user,
+            )
 
             await respond(
                 interaction,

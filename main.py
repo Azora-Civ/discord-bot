@@ -10,6 +10,7 @@ from discord.ext import commands
 
 import globals
 from config import DB_PATH, GUILD_ID, TOKEN
+from libs import log_channel
 from libs.database import Database
 from libs.settings import load as load_settings_values
 from setup_logging import setup_logging
@@ -56,6 +57,7 @@ class RoyalSteward(commands.Bot):
 
         await self.db.connect()
         await load_settings()
+        log_channel.start(self)
 
         await self.load_extension("citizens.cog")
         await self.load_extension("registration.cog")
@@ -71,6 +73,7 @@ class RoyalSteward(commands.Bot):
     async def on_ready(self) -> None:
         # fetch_guild returns a REST-only guild without member/role cache; swap in the gateway-backed one.
         globals.guild = self.get_guild(GUILD_ID) or globals.guild
+        await log_channel.report_startup()
 
     # ===== Secure Interaction =====
     @contextmanager
@@ -123,10 +126,13 @@ class RoyalSteward(commands.Bot):
         # 1. Wait for active interactions
         await self.wait_for_interactions()
 
-        # 2. Close database
+        # 2. Report the shutdown while Discord is still connected
+        await log_channel.report_shutdown()
+
+        # 3. Close database
         await self.db.close()
 
-        # 3. Let discord_utils.py do its cleanup
+        # 4. Let discord_utils.py do its cleanup
         await super().close()
         log.info("Bot shutdown complete")
 

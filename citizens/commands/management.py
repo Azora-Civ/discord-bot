@@ -9,6 +9,7 @@ from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
+from libs.log_channel import report
 
 
 @app_commands.choices(citizenship=CITIZENSHIP_CHOICES)
@@ -36,6 +37,12 @@ async def add_citizen(
             citizenship=Citizenship(citizenship),
         )
         await citizen.save()
+        linked = f", linked to {user.mention}" if user is not None else ""
+        report(
+            "Citizen added",
+            f"`{citizen.in_game_name}` as **{citizen.citizenship.display_name}**{linked}.",
+            actor=interaction.user,
+        )
 
         await respond(
             interaction,

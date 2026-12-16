@@ -62,7 +62,7 @@ async def try_accept(
             )
 
         except Exception:
-            logger.exception("Interaction failed")
+            logger.exception("Interaction failed: %s by %s", _describe(interaction), interaction.user.mention)
             await _respond(
                 interaction,
                 edit_original=deferred,
@@ -74,3 +74,11 @@ async def try_accept(
         else:
             if deferred:
                 await respond_if_empty(interaction, content="Done.")
+
+
+def _describe(interaction: discord.Interaction) -> str:
+    """Name what was used, for error logs: /command, or the button/select/modal's custom id."""
+    if interaction.command is not None:
+        return f"`/{interaction.command.qualified_name}`"
+    custom_id = (interaction.data or {}).get("custom_id")
+    return f"{interaction.type.name} `{custom_id}`" if custom_id else interaction.type.name

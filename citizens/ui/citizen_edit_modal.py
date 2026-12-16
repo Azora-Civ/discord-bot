@@ -1,10 +1,12 @@
 import discord
 
 from citizens.models import Citizen, Citizenship
+from libs.discord_utils.formatting import discord_mention
 from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException, ShownException
 from libs.interactions import try_accept
+from libs.log_channel import report
 
 
 class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
@@ -69,11 +71,17 @@ class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
 
             from citizens.ui.citizen import citizen_panel
 
+            old_name, old_user_id, old_citizenship = (
+                self.citizen.in_game_name,
+                self.citizen.user_id,
+                self.citizen.citizenship,
+            )
             self.citizen.in_game_name = str(self.in_game_name.value)
             self.citizen.user_id = _selected_user_id(self.discord_user_select)
             self.citizen.citizenship = Citizenship[self.citizenship_select.values[0]]
 
             await self.citizen.save()
+            _report_edit(interaction, self.citizen, old_name, old_user_id, old_citizenship)
 
             await respond(
                 interaction,
@@ -87,6 +95,26 @@ class CitizenEditModal(discord.ui.Modal, title="Edit citizen"):
             return
 
         raise error
+
+
+def _report_edit(
+    interaction: discord.Interaction,
+    citizen: Citizen,
+    old_name: str,
+    old_user_id: int | None,
+    old_citizenship: Citizenship,
+) -> None:
+    changes = []
+    if citizen.in_game_name != old_name:
+        changes.append(f"In-game name: `{old_name}` → `{citizen.in_game_name}`")
+    if citizen.user_id != old_user_id:
+        before = discord_mention(old_user_id) or "*none*"
+        after = discord_mention(citizen.user_id) or "*none*"
+        changes.append(f"Discord user: {before} → {after}")
+    if citizen.citizenship != old_citizenship:
+        changes.append(f"Citizenship: {old_citizenship.display_name} → **{citizen.citizenship.display_name}**")
+    if changes:
+        report(f"Citizen edited: {citizen.in_game_name}", "\n".join(changes), actor=interaction.user)
 
 
 def _selected_user_id(select: discord.ui.UserSelect) -> int | None:

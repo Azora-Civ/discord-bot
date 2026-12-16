@@ -1,12 +1,13 @@
 import logging
 
-from discord import Guild, Member
+from discord import Guild, Member, Role
 from tortoise.signals import post_delete, pre_save
 
 from citizens.helpers import desired_citizenship_role_ids, managed_citizenship_role_ids
 from citizens.models import Citizen, Citizenship
 from libs.discord_utils.users import get_member
 from libs.exceptions import BadRequestException
+from libs.log_channel import AUTOMATIC, lines_or_more, report
 
 # Saving only these fields never needs validation or a Discord role sync.
 NO_SYNC_FIELDS = {"last_online", "data", "citizenship_locked", "citizenship_locked_until"}
@@ -70,20 +71,20 @@ async def sync_citizen_member(
         try:
             await member.edit(nick=nickname)
         except Exception:  # Some Discord HTTP failures are not consistently typed here.
-            log.exception("Failed to edit nickname after citizen change: %s", user_id)
+            log.warning("Failed to set the nickname of <@%s> after a citizen change", user_id, exc_info=True)
 
     try:
         await sync_citizenship_roles(member, citizenship)
     except Exception:  # Some Discord HTTP failures are not consistently typed here.
-        log.exception("Failed to update roles after citizen change: %s", user_id)
+        log.warning("Failed to update the roles of <@%s> after a citizen change", user_id, exc_info=True)
 
 
 async def sync_citizenship_roles(
     member: Member,
     citizenship: Citizenship | None,
     reason: str = "Citizenship changed",
-) -> bool:
-    """Give the member exactly the managed roles their citizenship calls for. True if anything changed."""
+) -> tuple[list[Role], list[Role]]:
+    """Give the member exactly the managed roles their citizenship calls for. Returns (added, removed)."""
     managed_role_ids = managed_citizenship_role_ids()
     desired_role_ids = desired_citizenship_role_ids(citizenship)
 
@@ -98,7 +99,7 @@ async def sync_citizenship_roles(
         await member.remove_roles(*roles_to_remove, reason=reason)
     if roles_to_add:
         await member.add_roles(*roles_to_add, reason=reason)
-    return bool(roles_to_add or roles_to_remove)
+    return roles_to_add, roles_to_remove
 
 
 async def sync_all_citizenship_roles(guild: Guild) -> int:
@@ -116,13 +117,21 @@ async def sync_all_citizenship_roles(guild: Guild) -> int:
     if not guild.chunked:
         await guild.chunk()
 
-    changed = 0
+    changes = []
     for member in guild.members:
         if member.bot:
             continue
         try:
-            if await sync_citizenship_roles(member, citizenship_by_user.get(member.id), reason="Daily role sync"):
-                changed += 1
+            added, removed = await sync_citizenship_roles(
+                member, citizenship_by_user.get(member.id), reason="Daily role sync"
+            )
         except Exception:  # one failing member must not stop the rest
-            log.exception("Failed to sync roles for %s", member.id)
-    return changed
+            log.warning("Daily role sync failed for %s", member.mention, exc_info=True)
+            continue
+        if added or removed:
+            role_changes = [f"+{role.mention}" for role in added] + [f"−{role.mention}" for role in removed]
+            changes.append(f"{member.mention}: {' '.join(role_changes)}")
+
+    if changes:
+        report("Daily role sync", lines_or_more(changes), colour=AUTOMATIC)
+    return len(changes)

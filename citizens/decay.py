@@ -15,6 +15,7 @@ from tortoise.functions import Count
 from citizens import settings as citizen_settings
 from citizens.models import Citizen, CitizenActivity, Citizenship
 from libs.discord_utils.formatting import utc_based
+from libs.log_channel import AUTOMATIC, lines_or_more, report
 
 log = logging.getLogger(__name__)
 
@@ -80,14 +81,18 @@ async def run_decay(now: datetime | None = None) -> int:
     now = now or datetime.now(UTC)
     counts = await active_day_counts(now)
 
-    changed = 0
+    changes = []
     for citizen in await Citizen.exclude(citizenship=Citizenship.RESIDENT):
+        old = citizen.citizenship
         try:
-            if await apply_decay(citizen, counts.get(citizen.id, 0), now):
-                changed += 1
+            if new := await apply_decay(citizen, counts.get(citizen.id, 0), now):
+                changes.append(f"`{citizen.in_game_name}`: {old.display_name} → **{new.display_name}**")
         except Exception:
             log.exception("Failed to apply citizenship decay to %s", citizen.in_game_name)
-    return changed
+
+    if changes:
+        report("Citizenship decay", lines_or_more(changes), colour=AUTOMATIC)
+    return len(changes)
 
 
 async def record_activity(citizen: Citizen, now: datetime | None = None) -> None:
@@ -99,5 +104,11 @@ async def record_activity(citizen: Citizen, now: datetime | None = None) -> None
     await CitizenActivity.get_or_create(citizen=citizen, day=now.date())
 
     if citizen.citizenship == Citizenship.CITIZEN:
+        old = citizen.citizenship
         counts = await active_day_counts(now, citizen.id)
-        await apply_decay(citizen, counts.get(citizen.id, 0), now)
+        if new := await apply_decay(citizen, counts.get(citizen.id, 0), now):
+            report(
+                "Citizenship decay",
+                f"`{citizen.in_game_name}`: {old.display_name} → **{new.display_name}** (active enough to promote).",
+                colour=AUTOMATIC,
+            )

@@ -1,9 +1,11 @@
 import discord
 from discord import app_commands
 
+from libs.discord_utils.formatting import role_mention
 from libs.discord_utils.messages import respond
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
+from libs.log_channel import report
 from tracks.autocomplete import track_autocomplete
 from tracks.models import RoleTrack
 from tracks.ui.track import track_panel
@@ -48,6 +50,11 @@ async def set_track(
         track, _ = await RoleTrack.get_or_create(name=track_name)
         track.role_ids = [role.id for role in roles]
         await track.save(update_fields=["role_ids"])
+        report(
+            "Track set",
+            f"`{track.name}`: " + " → ".join(role_mention(role_id) for role_id in track.role_ids),
+            actor=interaction.user,
+        )
 
         await respond(
             interaction=interaction,

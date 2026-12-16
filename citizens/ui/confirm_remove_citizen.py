@@ -4,6 +4,7 @@ from citizens.models import Citizen
 from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
+from libs.log_channel import REMOVAL, report
 
 
 def confirm_remove_citizen(citizen: Citizen):
@@ -37,6 +38,12 @@ class CitizenRemoveConfirmView(discord.ui.View):
                 return
 
             await self.citizen.delete()
+            report(
+                "Citizen removed",
+                f"`{self.citizen.in_game_name}` ({self.citizen.citizenship.display_name}).",
+                actor=interaction.user,
+                colour=REMOVAL,
+            )
 
             await respond(
                 interaction,

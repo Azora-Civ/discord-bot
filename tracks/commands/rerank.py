@@ -5,6 +5,7 @@ from libs.discord_utils.formatting import role_mention
 from libs.discord_utils.messages import respond
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
+from libs.log_channel import report
 from tracks.helpers import current_track_index, set_member_track_role
 from tracks.models import RoleTrack
 from tracks.ui.rerank import rerank_panel
@@ -26,6 +27,7 @@ async def rerank(interaction: discord.Interaction, name: str, user: Member, diff
     title = "Track Demotion" if diff < 0 else "Track Promotion"
     description = f"{user.mention} is now at: {role_mention(track.role_ids[target_index])} of `{track.name}`." \
         if target_index >= 0 else f"{user.mention} is now removed from `{track.name}`."
+    report(title, description, actor=interaction.user)
 
     await respond(
         interaction=interaction,
