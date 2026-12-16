@@ -19,6 +19,15 @@ jobs:
           AMP_WEBHOOK_URL: ${{ secrets.AMP_WEBHOOK_URL }}
           AMP_WEBHOOK_TOKEN: ${{ secrets.AMP_WEBHOOK_TOKEN }}
         run: |
+          # Pasted secrets often end in a newline or spaces, which curl rejects as a malformed URL.
+          AMP_WEBHOOK_URL="$(printf '%s' "$AMP_WEBHOOK_URL" | tr -d '[:space:]')"
+          AMP_WEBHOOK_TOKEN="$(printf '%s' "$AMP_WEBHOOK_TOKEN" | tr -d '[:space:]')"
+          case "$AMP_WEBHOOK_URL" in
+            https://*|http://*) ;;
+            "") echo "::error::The AMP_WEBHOOK_URL repository secret is missing or empty."; exit 1 ;;
+            *) echo "::error::AMP_WEBHOOK_URL must start with https:// (no quotes around it)."; exit 1 ;;
+          esac
+
           auth_headers=()
           if [ -n "$AMP_WEBHOOK_TOKEN" ]; then
             # Only needed when AMP's "require a bearer token" webhook option is on.
