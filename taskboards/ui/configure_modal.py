@@ -6,7 +6,7 @@ from libs.encoding import format_duration
 from libs.exceptions import BadRequestException, ShownException
 from libs.interactions import try_accept
 from libs.log_channel import report
-from taskboards.helpers import TaskSpec, format_labels, format_tasks, parse_labels, parse_tasks
+from taskboards.helpers import TaskSpec, format_tasks, parse_tasks
 from taskboards.models import BoardTask, TaskBoard
 
 MAX_MANAGER_ROLES = 5
@@ -45,20 +45,6 @@ class ConfigureBoardModal(discord.ui.Modal):
                 text="Tasks",
                 description="One per line: Name | interval. Units: w, d, h, m (e.g. 7d, 1w 2d, 12h30m).",
                 component=self.tasks_input,
-            )
-        )
-
-        self.labels_input = discord.ui.TextInput(
-            default=format_labels(board.done_label, board.due_label),
-            placeholder="✅ Done | ⏰ Due",
-            max_length=2 * 64 + 3,
-            required=False,
-        )
-        self.add_item(
-            discord.ui.Label(
-                text="State labels",
-                description="How done and due tasks are shown: done | due. Empty resets to the defaults.",
-                component=self.labels_input,
             )
         )
 
@@ -114,13 +100,10 @@ class ConfigureBoardModal(discord.ui.Modal):
                 raise BadRequestException("This board no longer exists.")
 
             specs = parse_tasks(self.tasks_input.value)
-            done_label, due_label = parse_labels(self.labels_input.value)
 
             changes = _board_changes(
                 board,
                 title=self.title_input.value.strip(),
-                done_label=done_label,
-                due_label=due_label,
                 manager_role_ids=sorted(role.id for role in self.roles_select.values),
                 alert_channel_id=self.alert_select.values[0].id if self.alert_select.values else None,
             )
@@ -150,11 +133,6 @@ def _board_changes(board: TaskBoard, **values) -> list[str]:
     changes = []
     if values["title"] != board.title:
         changes.append(f"Title: `{board.title}` → `{values['title']}`")
-    if (values["done_label"], values["due_label"]) != (board.done_label, board.due_label):
-        changes.append(
-            f"Labels: `{format_labels(board.done_label, board.due_label)}` → "
-            f"`{format_labels(values['done_label'], values['due_label'])}`"
-        )
     if values["manager_role_ids"] != sorted(board.manager_role_ids):
         changes.append(f"Managers: {_roles(board.manager_role_ids)} → {_roles(values['manager_role_ids'])}")
     if values["alert_channel_id"] != board.alert_channel_id:

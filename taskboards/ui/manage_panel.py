@@ -64,6 +64,7 @@ class ManageView(discord.ui.View):
             self.add_item(MarkButton(TaskState.DONE, row=1))
             self.add_item(MarkButton(TaskState.DUE, row=1))
         self.add_item(ConfigureButton(row=1))
+        self.add_item(AppearanceButton(row=1))
 
 
 class TaskSelect(discord.ui.Select["ManageView"]):
@@ -153,6 +154,25 @@ class ConfigureButton(discord.ui.Button["ManageView"]):
             if board is None:
                 raise BadRequestException("This board no longer exists.")
             await interaction.response.send_modal(ConfigureBoardModal(board, await board.ordered_tasks()))
+
+
+class AppearanceButton(discord.ui.Button["ManageView"]):
+    def __init__(self, row: int):
+        super().__init__(label="Appearance", emoji="🎨", style=discord.ButtonStyle.secondary, row=row)
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        async with try_accept(interaction, defer=False) as should_process:
+            if not should_process:
+                return
+
+            from taskboards.ui.appearance_modal import AppearanceModal
+            from taskboards.ui.configure_modal import require_admin
+
+            require_admin(interaction)
+            board = await TaskBoard.get_or_none(id=self.view.board_id)
+            if board is None:
+                raise BadRequestException("This board no longer exists.")
+            await interaction.response.send_modal(AppearanceModal(board))
 
 
 def _state_text(task: BoardTask, now: int) -> str:

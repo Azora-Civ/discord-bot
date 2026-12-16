@@ -184,9 +184,21 @@ async def _migration_recruitments(connection) -> None:
     )
 
 
+async def _migration_task_board_display(connection) -> None:
+    """Board description and display options, added after task boards first shipped."""
+    columns = await _columns(connection, "task_boards")
+    if "description" not in columns:
+        await connection.execute_script("ALTER TABLE task_boards ADD COLUMN description TEXT;")
+    if "compact" not in columns:
+        await connection.execute_script("ALTER TABLE task_boards ADD COLUMN compact INT NOT NULL DEFAULT 0;")
+    if "show_interval" not in columns:
+        await connection.execute_script("ALTER TABLE task_boards ADD COLUMN show_interval INT NOT NULL DEFAULT 1;")
+
+
 # Append only: a migration's position is its version number.
 MIGRATIONS = (
     _migration_legacy_values,
     _migration_citizenship_decay,
     _migration_recruitments,
+    _migration_task_board_display,
 )

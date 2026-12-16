@@ -23,6 +23,9 @@ class TaskBoard(Model):
     done_label = fields.CharField(max_length=64, default=DEFAULT_DONE_LABEL)
     due_label = fields.CharField(max_length=64, default=DEFAULT_DUE_LABEL)
     alert_channel_id = fields.BigIntField(null=True)
+    description = fields.TextField(null=True)
+    compact = fields.BooleanField(default=False)  # one line per task instead of a grid
+    show_interval = fields.BooleanField(default=True)
     created_at = fields.BigIntField(default=lambda: int(time.time()))
 
     tasks: fields.ReverseRelation["BoardTask"]

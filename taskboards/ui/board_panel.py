@@ -8,19 +8,28 @@ from libs.discord_utils.formatting import relative_time
 from libs.encoding import format_duration
 from taskboards.models import BoardTask, TaskBoard, TaskState
 
+EMBED_DESCRIPTION_LIMIT = 4096
+
 
 async def board_message(board: TaskBoard) -> dict[str, Any]:
     tasks = await board.ordered_tasks()
     now = int(time.time())
 
     embed = discord.Embed(title=board.title, timestamp=discord.utils.utcnow())
+    intro = (board.description or "").strip()
 
     if not tasks:
-        embed.description = "No tasks yet. A manager can add some with **⚙️ Manage → Configure**."
+        empty = "No tasks yet. A manager can add some with **⚙️ Manage → Configure**."
+        embed.description = "\n\n".join(filter(None, [intro, empty]))
         embed.colour = discord.Colour.light_grey()
     else:
-        for task in tasks:
-            embed.add_field(name=task.name, value=_task_value(board, task, now), inline=True)
+        if board.compact:
+            lines = "\n".join(_task_line(board, task, now) for task in tasks)
+            embed.description = _fit("\n\n".join(filter(None, [intro, lines])))
+        else:
+            embed.description = intro or None
+            for task in tasks:
+                embed.add_field(name=task.name, value=_task_value(board, task, now), inline=True)
         all_done = all(task.state(now) == TaskState.DONE for task in tasks)
         embed.colour = discord.Colour.green() if all_done else discord.Colour.gold()
 
@@ -31,16 +40,40 @@ async def board_message(board: TaskBoard) -> dict[str, Any]:
     return {"embed": embed, "view": view}
 
 
-def _task_value(board: TaskBoard, task: BoardTask, now: int) -> str:
-    every = f"every {format_duration(task.interval)}"
+def _status(board: TaskBoard, task: BoardTask, now: int) -> tuple[str, str | None]:
+    """The state label, and when the task is (or was) due: `("✅ Done", "due in 3 days")`."""
     if task.state(now) == TaskState.DONE:
-        status = f"{board.done_label} · due {relative_time(task.due_at)}"
-        return f"{status}\n-# {every}"
-
-    status = board.due_label
+        return board.done_label, f"due {relative_time(task.due_at)}"
     if task.due_at is not None:
-        status += f" · {relative_time(task.due_at)}"
-    return f"{status}\n-# {every}"
+        return board.due_label, relative_time(task.due_at)
+    return board.due_label, None
+
+
+def _interval(task: BoardTask) -> str:
+    return f"every {format_duration(task.interval)}"
+
+
+def _task_value(board: TaskBoard, task: BoardTask, now: int) -> str:
+    """A grid cell: `✅ Done · due in 3 days`, with the interval in small text below."""
+    value = " · ".join(filter(None, _status(board, task, now)))
+    if board.show_interval:
+        value += f"\n-# {_interval(task)}"
+    return value
+
+
+def _task_line(board: TaskBoard, task: BoardTask, now: int) -> str:
+    """One line: `✅ Done **Cleaning Rails** · due in 3 days · every 1w`."""
+    label, when = _status(board, task, now)
+    parts = [f"{label} **{task.name}**", when]
+    if board.show_interval:
+        parts.append(_interval(task))
+    return " · ".join(filter(None, parts))
+
+
+def _fit(text: str) -> str:
+    if len(text) <= EMBED_DESCRIPTION_LIMIT:
+        return text
+    return text[: EMBED_DESCRIPTION_LIMIT - 1] + "…"
 
 
 def _footer(board: TaskBoard, tasks: list[BoardTask], now: int) -> str:
