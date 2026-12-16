@@ -64,6 +64,7 @@ class RoyalSteward(commands.Bot):
         await self.load_extension("permissions.cog")
         await self.load_extension("tracks.cog")
         await self.load_extension("farms.cog")
+        await self.load_extension("taskboards.cog")
         await self.load_extension("configuration.cog")
 
         synced = await self.tree.sync(guild=GUILD)

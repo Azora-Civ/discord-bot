@@ -32,6 +32,7 @@ class Database:
                             "libs.key_value",
                             "permissions.models",
                             "registration.models",
+                            "taskboards.models",
                             "tracks.models",
                         ],
                         "default_connection": "default",
