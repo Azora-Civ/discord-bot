@@ -31,6 +31,7 @@ class Kind(Enum):
     TEXT = "text"
     INT = "int"
     INT_LIST = "int_list"
+    BOOL = "bool"
 
 
 SELECT_KINDS = {Kind.ROLE, Kind.ROLE_LIST, Kind.USER, Kind.TEXT_CHANNEL, Kind.FORUM, Kind.FORUM_TAG}
@@ -54,6 +55,7 @@ class Setting:
     forum: "Setting | None" = None  # FORUM_TAG only: the forum whose tags are offered
     allow_threads: bool = False  # TEXT_CHANNEL only: threads can be picked too
     normalize: Callable[[Any], Any] | None = None
+    on_change: Callable[[], None] | None = None  # called after a new value is saved
 
     def __post_init__(self) -> None:
         if self.key in _REGISTRY:
@@ -134,6 +136,8 @@ async def set_value(setting: Setting, value: Any) -> None:
 
     await KeyValue.set_str(setting.key, _encode(setting, value))
     _values[setting.key] = value
+    if setting.on_change is not None:
+        setting.on_change()
 
 
 def parse(setting: Setting, raw: str) -> Any:
@@ -168,6 +172,8 @@ def display(setting: Setting) -> str:
             return f"<#{value}>"
         case Kind.INT_LIST:
             return ", ".join(f"{number:,}" for number in value)
+        case Kind.BOOL:
+            return "On" if value else "Off"
         case Kind.TEXT:
             return f"`{discord.utils.escape_markdown(value)}`"
         case _:
@@ -191,6 +197,8 @@ def _encode(setting: Setting, value: Any) -> str:
         return ""
     if setting.kind in (Kind.INT_LIST, Kind.ROLE_LIST):
         return json.dumps(list(value))
+    if setting.kind == Kind.BOOL:
+        return str(int(value))
     return str(value)
 
 
@@ -204,4 +212,6 @@ def _decode(setting: Setting, raw: str) -> Any:
         # A ROLE_LIST may reuse the key of a former single ROLE setting, stored as a bare id.
         numbers = decoded if isinstance(decoded, list) else [decoded]
         return tuple(int(number) for number in numbers)
+    if setting.kind == Kind.BOOL:
+        return bool(int(raw))
     return int(raw)

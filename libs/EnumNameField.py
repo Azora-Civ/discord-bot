@@ -13,7 +13,7 @@ class EnumNameField(fields.CharField):
         return value
 
     def to_python_value(self, value):
-        if isinstance(value, self.enum_type):
+        if value is None or isinstance(value, self.enum_type):
             return value
 
         try:

@@ -10,6 +10,7 @@ from discord.ext import commands
 
 import globals
 from config import DB_PATH, GUILD_ID, TOKEN
+from creative.access import manager as creative_access
 from libs import log_channel
 from libs.database import Database
 from libs.settings import load as load_settings_values
@@ -25,11 +26,12 @@ GUILD = discord.Object(id=GUILD_ID)
 async def load_settings() -> None:
     # Declaring a setting registers it; import them in the order /config shows its sections.
     import citizens.settings  # noqa: F401
+    import creative.settings  # noqa: F401
     import farms.settings  # noqa: F401
     import libs.general_settings  # noqa: F401
     import registration.settings  # noqa: F401
 
-    await load_settings_values(section_order=("General", "Citizens", "Registration", "Farms"))
+    await load_settings_values(section_order=("General", "Citizens", "Registration", "Farms", "Creative"))
 
 
 class RoyalSteward(commands.Bot):
@@ -65,6 +67,7 @@ class RoyalSteward(commands.Bot):
         await self.load_extension("tracks.cog")
         await self.load_extension("farms.cog")
         await self.load_extension("taskboards.cog")
+        await self.load_extension("creative.cog")
         await self.load_extension("configuration.cog")
 
         synced = await self.tree.sync(guild=GUILD)
@@ -127,13 +130,16 @@ class RoyalSteward(commands.Bot):
         # 1. Wait for active interactions
         await self.wait_for_interactions()
 
-        # 2. Report the shutdown while Discord is still connected
+        # 2. Stop syncing with the creative server, which needs the database
+        await creative_access.stop()
+
+        # 3. Report the shutdown while Discord is still connected
         await log_channel.report_shutdown()
 
-        # 3. Close database
+        # 4. Close database
         await self.db.close()
 
-        # 4. Let discord_utils.py do its cleanup
+        # 5. Let discord_utils.py do its cleanup
         await super().close()
         log.info("Bot shutdown complete")
 

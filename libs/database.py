@@ -28,6 +28,7 @@ class Database:
                     "models": {
                         "models": [
                             "citizens.models",
+                            "creative.models",
                             "farms.models",
                             "libs.key_value",
                             "permissions.models",

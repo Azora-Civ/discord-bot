@@ -30,6 +30,9 @@ class ConfigPanel(ui.LayoutView):
         for setting in section_settings:
             if setting.kind in MODAL_KINDS:
                 continue
+            if setting.kind == Kind.BOOL:
+                container.add_item(ui.Section(_heading(setting), accessory=ToggleButton(setting)))
+                continue
             container.add_item(ui.TextDisplay(_heading(setting)))
             container.add_item(ui.ActionRow(_setting_select(setting)))
 
@@ -200,6 +203,23 @@ def _typed_line(setting: Setting) -> str:
     if setting.description:
         line += f"\n-# {setting.description}"
     return line
+
+
+# ===== On/off =====
+class ToggleButton(ui.Button):
+    def __init__(self, setting: Setting):
+        style = discord.ButtonStyle.success if setting.value else discord.ButtonStyle.secondary
+        super().__init__(label=settings.display(setting), style=style)
+        self.setting = setting
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        async with try_accept(interaction, defer=False) as should_process:
+            if not should_process:
+                return
+            before = settings.display(self.setting)
+            await settings.set_value(self.setting, not self.setting.value)
+            _report_change(interaction, self.setting, before)
+            await refresh(interaction, self.setting.section)
 
 
 # ===== Typed values (modal) =====

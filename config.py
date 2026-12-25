@@ -43,6 +43,12 @@ GUILD_ID = _env_int("GUILD_ID")
 DB_PATH = os.getenv("DB_PATH") or "azora.db"
 
 
+# Creative server link. Off without a token; the plugin's .env needs the same one as BOT_TOKEN.
+CREATIVE_LINK_TOKEN = (os.getenv("CREATIVE_LINK_TOKEN") or "").strip()
+CREATIVE_LINK_HOST = os.getenv("CREATIVE_LINK_HOST") or "127.0.0.1"
+CREATIVE_LINK_PORT = _env_int("CREATIVE_LINK_PORT", 8765, minimum=1)
+
+
 # Logging
 LOG_FILE = os.getenv("LOG_FILE") or "bot.log"
 LOG_PATH = Path(os.getenv("LOG_PATH") or "logs")
