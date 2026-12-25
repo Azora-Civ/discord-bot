@@ -17,7 +17,7 @@ def _roles(level: Level, description: str) -> Setting:
 LEVEL_ROLES = {
     Level.SPECTATOR: _roles(Level.SPECTATOR, "Citizens with these are whitelisted. The highest level from roles wins."),
     Level.BUILDER: _roles(Level.BUILDER, "Whitelisted, and in the `builders` group."),
-    Level.MODERATOR: _roles(Level.MODERATOR, "In the `mods` group. Can use `/creative list` and `/creative status`."),
+    Level.MODERATOR: _roles(Level.MODERATOR, "In the `mods` group. Can use `/creative list`."),
     Level.ADMIN: _roles(Level.ADMIN, "In the `admins` group. Can use every `/creative` command for everyone."),
 }
 MODS_CAN_SET = Setting(

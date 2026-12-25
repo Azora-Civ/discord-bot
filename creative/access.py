@@ -43,6 +43,7 @@ class AccessManager:
         # Names Mojang did not know, so they are not looked up on every sync. Cleared on restart.
         self._unknown_names: set[str] = set()
         self._warned_empty = False
+        self._logged_problems: set[str] = set()
 
     # ===== Lifecycle =====
     async def start(self) -> None:
@@ -101,6 +102,10 @@ class AccessManager:
             return Level.REMOVED
         if user.guild_permissions.administrator:
             return Level.ADMIN
+        return await self.creative_level(user)
+
+    async def creative_level(self, user: discord.Member) -> Level:
+        """The level a Discord user has on the server."""
         access = await CreativeAccess.filter(citizen__user_id=user.id).prefetch_related("citizen").first()
         return desired_level(access.direct if access else None, self.level_from_roles(user))
 
@@ -169,6 +174,7 @@ class AccessManager:
                 return
 
             await self._link_citizens(guild)
+            self._log_problems()
 
             snapshot = self.link.snapshot
             if not self.link.connected or snapshot is None:
@@ -176,6 +182,23 @@ class AccessManager:
             self.last_snapshot = snapshot
             await KeyValue.set_json(SNAPSHOT_KEY, snapshot.to_json())
             await self._sync_server(snapshot)
+
+    def _log_problems(self) -> None:
+        """Log what keeps people from getting access, once per problem."""
+        problems = {f"User {user_id} has a creative role, but is not a citizen"
+                    for user_id in self.role_problems.without_citizen}
+        problems |= {f"{citizen.in_game_name} has a creative role, but no Minecraft account has that name"
+                     for citizen in self.role_problems.without_account}
+        if self.link.connected:
+            snapshot = self.link.snapshot
+            problems.update(snapshot.problems)
+            if not snapshot.whitelist_enabled:
+                problems.add("The creative server's whitelist is off, so everyone can join")
+            if not snapshot.online_mode:
+                problems.add("The creative server is in offline mode, so it can't recognise accounts")
+        for problem in sorted(problems - self._logged_problems):
+            log.warning(problem)
+        self._logged_problems = problems
 
     async def _link_citizens(self, guild: discord.Guild) -> None:
         """Find the Minecraft accounts of citizens who are on the server or have a role that gives access."""

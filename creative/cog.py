@@ -10,7 +10,7 @@ from citizens.listeners.citizen_changed import NO_SYNC_FIELDS
 from citizens.models import Citizen
 from creative.access import manager
 from creative.commands.set import set_level
-from creative.commands.view import list_access, show_status
+from creative.commands.view import list_access, show_info
 from creative.settings import LEVEL_ROLES
 
 if TYPE_CHECKING:
@@ -70,8 +70,8 @@ async def setup(bot: "RoyalSteward") -> None:
     )(list_access)
 
     root_group.command(
-        name="status",
-        description="[CREATIVE MOD] Show whether the creative server is up and who is online.",
-    )(show_status)
+        name="info",
+        description="Show the creative server's IP, whether it is up, who is online, and your permission level.",
+    )(show_info)
 
     bot.tree.add_command(root_group, guild=globals.guild)
