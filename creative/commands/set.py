@@ -34,7 +34,7 @@ async def set_level(
     user: discord.Member | None = None,
     ign: str | None = None,
 ) -> None:
-    # Errors and details are only for who used the command; the result is announced in a separate, public message.
+    # Errors and details are only for who used the command, so the result is announced in a separate, public message.
     async with try_accept(interaction) as should_process:
         if not should_process:
             return
@@ -75,24 +75,28 @@ async def set_level(
             note += "\nThey have no linked Discord user, so `/creative info` won't work for them. Give them the IP."
         await respond(interaction, content=change + note, allowed_mentions=discord.AllowedMentions.none())
 
-        # A new message rather than an edit of the deferred response, so that the mention pings.
-        ping = [discord.Object(user_id)] if added and user_id is not None else False
         await respond(
             interaction,
             ephemeral=False,
             edit_original=False,
-            content=announcement(name, before, after, linked=user_id is not None),
-            allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=ping),
+            embed=announcement(name, before, after, linked=user_id is not None),
+            allowed_mentions=discord.AllowedMentions.none(),
         )
 
 
-def announcement(name: str, before: Level, after: Level, linked: bool) -> str:
+def announcement(name: str, before: Level, after: Level, linked: bool) -> discord.Embed:
     if after == Level.REMOVED:
-        return f"{name} no longer has access to the creative server."
-    if before != Level.REMOVED:
-        return f"{name} is now **{after.display_name}** on the creative server."
-    text = f"{name} has been added to the creative server as **{after.display_name}**."
-    return text + (" Use `/creative info` to see the IP." if linked else "")
+        text = f"{name} no longer has access to the creative server."
+        colour = REMOVAL
+    elif before != Level.REMOVED:
+        text = f"{name} is now **{after.display_name}** on the creative server."
+        colour = discord.Colour.blurple()
+    else:
+        text = f"{name} has been added to the creative server as **{after.display_name}**."
+        if linked:
+            text += " Use `/creative info` to see the IP."
+        colour = discord.Colour.green()
+    return discord.Embed(title="Creative access", description=text, colour=colour)
 
 
 async def _find(user: discord.Member | None, ign: str | None) -> CreativeAccess:
