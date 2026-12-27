@@ -29,7 +29,7 @@ class CreativeAccess(Model):
     # The citizen's in-game name when the account was found; the account is looked up again if it is edited.
     citizen_name = fields.CharField(max_length=255, null=True)
 
-    # Set with /creative set or in-game. Beats Discord roles; None means the roles decide.
+    # Set with /creative access or in-game. Beats Discord roles; None means the roles decide.
     direct = EnumNameField(Level, null=True)
     # The last level the server confirmed. None if it never reported on this account.
     applied = EnumNameField(Level, null=True)

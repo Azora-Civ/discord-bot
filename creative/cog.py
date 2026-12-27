@@ -60,7 +60,7 @@ async def setup(bot: "RoyalSteward") -> None:
     )
 
     root_group.command(
-        name="set",
+        name="access",
         description="[CREATIVE MOD] Set what someone can do on the creative server.",
     )(set_level)
 

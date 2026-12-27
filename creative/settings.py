@@ -25,6 +25,6 @@ MODS_CAN_SET = Setting(
     section=SECTION,
     label="Moderators can add people",
     kind=Kind.BOOL,
-    description="Lets moderators use `/creative set` for spectators and builders.",
+    description="Lets moderators use `/creative access` for spectators and builders.",
     default=True,
 )
