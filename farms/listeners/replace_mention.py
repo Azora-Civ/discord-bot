@@ -5,6 +5,7 @@ from discord import User
 
 from citizens.models import Citizen
 from libs.discord_utils.users import get_user, is_kira
+from libs.kira import plain_name
 
 PUBLIC_PING_PLACEHOLDER = "<@!>"
 PRIVATE_PING_PLACEHOLDER = "<@!p>"
@@ -51,7 +52,7 @@ async def _user_from_message(content: str) -> User | None:
     if not match:
         return None
 
-    player_name = match.group(1).strip()
+    player_name = plain_name(match.group(1))
     citizen = await Citizen.filter(in_game_name__iexact=player_name).first()
     if not citizen:
         return None

@@ -56,7 +56,7 @@ def get_info_lines(farm: Farm):
     ]
 
     if last_farmed_by := farm.additional_data.get("last_farmed_by"):
-        lines.append(f"🧑‍🌾 **Last farmed by:** {last_farmed_by}")
+        lines.append(f"🧑‍🌾 **Last farmed by:** {discord.utils.escape_markdown(last_farmed_by)}")
 
     if requirements := farm.additional_data.get("requirements"):
         lines.extend(["", f"**Requirements:** {requirements}"])

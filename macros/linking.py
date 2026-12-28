@@ -10,6 +10,8 @@ import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
+from libs.kira import plain_name
+
 VALID_SECONDS = 120
 MAX_PENDING = 200
 CODE_LENGTH = 6
@@ -56,7 +58,7 @@ def codes_in(content: str, group: str) -> Iterator[tuple[str, str]]:
     for line in content.splitlines():
         match = LINE_REGEX.fullmatch(line.strip())
         if match and match.group(1).casefold() == group.casefold():
-            yield match.group(2).replace("\\", ""), match.group(3)
+            yield plain_name(match.group(2)), match.group(3)
 
 
 class PendingLinks:

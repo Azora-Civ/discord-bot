@@ -4,6 +4,7 @@ from functools import lru_cache
 import discord
 
 from libs.discord_utils.users import is_kira
+from libs.kira import plain_name
 from registration.models import Registration
 from registration.settings import SNITCH_GROUP, SNITCH_NAME
 
@@ -16,9 +17,9 @@ async def handle_registration_snitch(message: discord.Message) -> None:
     if regex is None:
         return
 
-    match = regex.search(message.content)
-    if match:
-        await hit_registration_snitch(match.group(1))
+    # Kira may put several hits in one message
+    for name in dict.fromkeys(plain_name(name) for name in regex.findall(message.content)):
+        await hit_registration_snitch(name)
 
 
 @lru_cache(maxsize=4)

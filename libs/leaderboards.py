@@ -33,7 +33,8 @@ def leaderboard_message(
         return {"embed": embed}
 
     embed.description = "\n".join(
-        f"`{rank:>2}.` **{name}** — {count}" for rank, (name, count) in enumerate(rows[:LEADERBOARD_SIZE], 1)
+        f"`{rank:>2}.` **{discord.utils.escape_markdown(name)}** — {count}"
+        for rank, (name, count) in enumerate(rows[:LEADERBOARD_SIZE], 1)
     )
     embed.set_footer(text=f"{sum(count for _, count in rows)} {counted} {period} by {len(rows)} {people}")
     return {"embed": embed}

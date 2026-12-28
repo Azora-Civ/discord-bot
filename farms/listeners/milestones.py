@@ -11,7 +11,7 @@ async def announce_milestone(player: str) -> None:
     if total not in MILESTONES.value:
         return
 
-    name = await citizen_mention(player) or player
+    name = discord.utils.escape_markdown(await citizen_mention(player) or player)
     text = "their first farm" if total == 1 else f"their {ordinal(total)} farm"
     await post_farm_update(
         content=f"🌾 {name} just finished {text}!",

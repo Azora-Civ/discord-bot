@@ -14,6 +14,7 @@ from citizens.decay import record_activity, run_decay
 from citizens.listeners import citizen_changed  # also registers pre_save/post_delete signals
 from citizens.models import Citizen
 from libs.discord_utils.users import is_kira
+from libs.kira import plain_name
 
 if TYPE_CHECKING:
     from main import RoyalSteward
@@ -22,6 +23,11 @@ log = logging.getLogger(__name__)
 DECAY_CHECK_HOURS = 1
 ROLE_SYNC_TIME = datetime.time(hour=1, tzinfo=datetime.UTC)
 SNITCH_HIT_REGEX = re.compile(r"`\[[^\]]+\]`\s+\*\*(.+?)\*\*\s+is at\s+.+")
+
+
+def snitch_hits(content: str) -> list[str]:
+    """Everyone seen on a snitch in a message, once each: Kira may put several hits in one."""
+    return list(dict.fromkeys(plain_name(name) for name in SNITCH_HIT_REGEX.findall(content)))
 
 
 class CitizensCog(commands.Cog):
@@ -33,11 +39,13 @@ class CitizensCog(commands.Cog):
         if not is_kira(message.author):
             return
 
-        match = SNITCH_HIT_REGEX.search(message.content)
-        if match:
-            citizen = await Citizen.get_or_none(in_game_name=match.group(1))
-            if citizen is not None:
-                await record_activity(citizen)
+        for name in snitch_hits(message.content):
+            try:
+                citizen = await Citizen.get_or_none(in_game_name=name)
+                if citizen is not None:
+                    await record_activity(citizen)
+            except Exception:  # one failing citizen must not stop the rest
+                log.exception("Failed to record the snitch hit of %s", name)
 
     @tasks.loop(hours=DECAY_CHECK_HOURS)
     async def decay(self) -> None:

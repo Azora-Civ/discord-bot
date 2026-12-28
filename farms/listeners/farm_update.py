@@ -8,6 +8,7 @@ from farms.leaderboard import FARM_LEADERBOARD
 from farms.listeners.milestones import announce_milestone
 from farms.models import Farm, FarmCompletion
 from libs.discord_utils.users import is_kira
+from libs.kira import plain_name
 
 log = logging.getLogger(__name__)
 
@@ -17,32 +18,38 @@ async def handle_farm_event(message: discord.Message):
     if not is_kira(message.author):
         return
 
-    event = _farm_event_from_message(message.content)
-    if not event:
-        return
+    completed = False
+    for action, farm_name, player_name in farm_events(message.content):
+        completed |= await _apply_event(action, farm_name, player_name)
 
-    action, farm_name, player_name = event
+    if completed:
+        await FARM_LEADERBOARD.refresh_live_safely()
+
+
+async def _apply_event(action: str, farm_name: str, player_name: str) -> bool:
+    """Returns whether a run was completed."""
     now = int(time.time())
 
     farm = await Farm.get_or_none(name__iexact=farm_name)
     if farm is None:
-        return
+        return False
 
-    action = action+"_time"
-    setattr(farm, action, now)
+    setattr(farm, f"{action}_time", now)
     farm.last_user = player_name
     await farm.save()
 
-    if action == "finished_time" and player_name:
-        await FarmCompletion.create(player=player_name, farm_name=farm.name, finished_at=now)
-        try:
-            await announce_milestone(player_name)
-        except Exception:
-            log.exception("Failed to announce farm milestone for %s", player_name)
-        await FARM_LEADERBOARD.refresh_live_safely()
+    if action != "finished" or not player_name:
+        return False
+
+    await FarmCompletion.create(player=player_name, farm_name=farm.name, finished_at=now)
+    try:
+        await announce_milestone(player_name)
+    except Exception:
+        log.exception("Failed to announce farm milestone for %s", player_name)
+    return True
 
 
-def _farm_event_from_message(content: str) -> tuple[str, str, str | None] | None:
-    if match := FARM_EVENT_REGEX.search(content):
-        return match.group(2).lower(), match.group(3), match.group(1).strip()
-    return None
+def farm_events(content: str) -> list[tuple[str, str, str]]:
+    """The (action, farm, player) of each line about a farm: Kira may put several chat messages in one."""
+    matches = (FARM_EVENT_REGEX.search(line) for line in content.splitlines())
+    return [(match.group(2).lower(), match.group(3).strip(), plain_name(match.group(1))) for match in matches if match]

@@ -197,10 +197,28 @@ async def _migration_task_board_display(connection) -> None:
         await connection.execute_script("ALTER TABLE task_boards ADD COLUMN show_interval INT NOT NULL DEFAULT 1;")
 
 
+async def _migration_plain_farmer_names(connection) -> None:
+    """Names came from Kira with a backslash before underscores, so they didn't match the citizens."""
+    await connection.execute_script(
+        r"""
+        UPDATE farm_completions
+        SET player = REPLACE(player, '\', '')
+        WHERE INSTR(player, '\');
+
+        UPDATE farms
+        SET additional_data = json_set(
+            additional_data, '$.last_farmed_by', REPLACE(json_extract(additional_data, '$.last_farmed_by'), '\', '')
+        )
+        WHERE INSTR(json_extract(additional_data, '$.last_farmed_by'), '\');
+        """
+    )
+
+
 # Append only: a migration's position is its version number.
 MIGRATIONS = (
     _migration_legacy_values,
     _migration_citizenship_decay,
     _migration_recruitments,
     _migration_task_board_display,
+    _migration_plain_farmer_names,
 )
