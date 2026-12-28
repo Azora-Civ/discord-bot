@@ -49,6 +49,12 @@ CREATIVE_LINK_HOST = os.getenv("CREATIVE_LINK_HOST") or "127.0.0.1"
 CREATIVE_LINK_PORT = _env_int("CREATIVE_LINK_PORT", 8765, minimum=1)
 
 
+# Macros API. Off without a token: a fine-grained GitHub token that can only read the contents of the macros repo.
+MACROS_GITHUB_TOKEN = (os.getenv("MACROS_GITHUB_TOKEN") or "").strip()
+MACROS_API_HOST = os.getenv("MACROS_API_HOST") or "127.0.0.1"
+MACROS_API_PORT = _env_int("MACROS_API_PORT", 8095, minimum=1)
+
+
 # Logging
 LOG_FILE = os.getenv("LOG_FILE") or "bot.log"
 LOG_PATH = Path(os.getenv("LOG_PATH") or "logs")

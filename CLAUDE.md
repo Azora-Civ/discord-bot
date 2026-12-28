@@ -12,7 +12,7 @@ Uses the `.venv` in this folder (pytest is not installed; tests use unittest):
     .venv/Scripts/python -m unittest discover tests
     .venv/Scripts/python -m unittest tests.test_creative_rules.ReconcileTest.test_nothing_to_do
     .venv/Scripts/ruff check .
-    .venv/Scripts/python main.py     # connects to Discord for real; needs DISCORD_TOKEN and GUILD_ID in .env
+    .venv/Scripts/python main.py     # connects to Discord for real; needs a .env, see .env.example
 
 The code is not kept in `ruff format` style; don't reformat files as a side effect.
 
@@ -47,6 +47,12 @@ pending ones. The rules are pure functions in `rules.py`, with tests; `access.py
 `creative/link.py` is the WebSocket server that the AzoraCreative plugin (separate repo, `creative-plugin`) connects to;
 the protocol is documented at its top. The names in `Level` (`creative/models.py`) are sent over the wire, so they must
 match the plugin's `Level.java`.
+
+**Macros access** (`macros/`): the players' `run.js` (separate repo, `macros`) gets its updates here, because that repo
+is to become private. `run.js` is only a starter: it runs `updater.js`, which the API serves. `mirror.py` keeps the newest GitHub releases, `api.py` is the HTTP API (documented at its top; public
+through a Cloudflare Tunnel, so treat every request as hostile), `linking.py` the sign-in through Kira and `access.py` who
+may use it. Released copies of `run.js` depend on the API: keep it backwards compatible. The macros run whatever this
+API sends them, so a mistake here reaches every player's PC.
 
 **Messages from the game** arrive through the third-party Kira bot and are parsed by regex: snitch hits in the citizens
 and registration features, and `started: <farm>` / `finished: <farm>` in `farms/listeners/farm_update.py`. The latter

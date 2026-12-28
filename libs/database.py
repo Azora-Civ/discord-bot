@@ -31,6 +31,7 @@ class Database:
                             "creative.models",
                             "farms.models",
                             "libs.key_value",
+                            "macros.models",
                             "permissions.models",
                             "registration.models",
                             "taskboards.models",

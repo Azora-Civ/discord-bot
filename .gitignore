@@ -227,3 +227,4 @@ __marimo__/
 *.db-journal
 /backups
 /logs/
+/macros_cache/

@@ -14,6 +14,7 @@ from creative.access import manager as creative_access
 from libs import log_channel
 from libs.database import Database
 from libs.settings import load as load_settings_values
+from macros.manager import manager as macros
 from setup_logging import setup_logging
 
 setup_logging()
@@ -29,9 +30,10 @@ async def load_settings() -> None:
     import creative.settings  # noqa: F401
     import farms.settings  # noqa: F401
     import libs.general_settings  # noqa: F401
+    import macros.settings  # noqa: F401
     import registration.settings  # noqa: F401
 
-    await load_settings_values(section_order=("General", "Citizens", "Registration", "Farms", "Creative"))
+    await load_settings_values(section_order=("General", "Citizens", "Registration", "Farms", "Creative", "Macros"))
 
 
 class RoyalSteward(commands.Bot):
@@ -68,6 +70,7 @@ class RoyalSteward(commands.Bot):
         await self.load_extension("farms.cog")
         await self.load_extension("taskboards.cog")
         await self.load_extension("creative.cog")
+        await self.load_extension("macros.cog")
         await self.load_extension("configuration.cog")
 
         synced = await self.tree.sync(guild=GUILD)
@@ -130,8 +133,9 @@ class RoyalSteward(commands.Bot):
         # 1. Wait for active interactions
         await self.wait_for_interactions()
 
-        # 2. Stop syncing with the creative server, which needs the database
+        # 2. Stop syncing with the creative server and the macros API, which need the database
         await creative_access.stop()
+        await macros.stop()
 
         # 3. Report the shutdown while Discord is still connected
         await log_channel.report_shutdown()
