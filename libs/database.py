@@ -231,6 +231,26 @@ async def _migration_recruit_link(connection) -> None:
     )
 
 
+async def _migration_one_off_tasks(connection) -> None:
+    """One-off tasks, and whether a board's new repeating tasks start done."""
+    if "start_done" not in await _columns(connection, "task_boards"):
+        await connection.execute_script("ALTER TABLE task_boards ADD COLUMN start_done INT NOT NULL DEFAULT 0;")
+    columns = await _columns(connection, "task_board_tasks")
+    if "delete_after" not in columns:
+        await connection.execute_script("ALTER TABLE task_board_tasks ADD COLUMN delete_after INT;")
+    if "added_at" not in columns:
+        await connection.execute_script("ALTER TABLE task_board_tasks ADD COLUMN added_at BIGINT NOT NULL DEFAULT 0;")
+
+
+async def _migration_task_board_reposts(connection) -> None:
+    """Letting everyone mark tasks done, and reposting a board below a conversation."""
+    columns = await _columns(connection, "task_boards")
+    if "open_marking" not in columns:
+        await connection.execute_script("ALTER TABLE task_boards ADD COLUMN open_marking INT NOT NULL DEFAULT 0;")
+    if "repost_after" not in columns:
+        await connection.execute_script("ALTER TABLE task_boards ADD COLUMN repost_after INT;")
+
+
 # Append only: a migration's position is its version number.
 MIGRATIONS = (
     _migration_legacy_values,
@@ -239,4 +259,6 @@ MIGRATIONS = (
     _migration_task_board_display,
     _migration_plain_farmer_names,
     _migration_recruit_link,
+    _migration_one_off_tasks,
+    _migration_task_board_reposts,
 )

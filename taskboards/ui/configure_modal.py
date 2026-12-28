@@ -1,13 +1,15 @@
+import time
+
 import discord
 
 import globals
 from libs.discord_utils.formatting import role_mention
-from libs.encoding import format_duration
 from libs.exceptions import BadRequestException, ShownException
 from libs.interactions import try_accept
 from libs.log_channel import report
-from taskboards.helpers import TaskSpec, format_tasks, parse_tasks
-from taskboards.models import BoardTask, TaskBoard
+from taskboards.actions import create_task
+from taskboards.helpers import MAX_TASKS, TaskSpec, format_tasks, parse_tasks
+from taskboards.models import BoardTask, TaskBoard, TaskState
 
 MAX_MANAGER_ROLES = 5
 ALERT_CHANNEL_TYPES = [
@@ -29,6 +31,8 @@ class ConfigureBoardModal(discord.ui.Modal):
     def __init__(self, board: TaskBoard, tasks: list[BoardTask]):
         super().__init__(title="Configure task board")
         self.board_id = board.id
+        tasks = [task for task in tasks if not task.completed]
+        self.opened_names = {task.name.casefold() for task in tasks}
 
         self.title_input = discord.ui.TextInput(default=board.title, max_length=256, required=True)
         self.add_item(discord.ui.Label(text="Title", component=self.title_input))
@@ -36,14 +40,14 @@ class ConfigureBoardModal(discord.ui.Modal):
         self.tasks_input = discord.ui.TextInput(
             style=discord.TextStyle.paragraph,
             default=format_tasks(tasks) or None,
-            placeholder="Cleaning Rails | 7d\nRestock Furnaces | 1d 12h",
+            placeholder="Cleaning Rails | 7d\nFix the gate | now | 1d\nHarvest the trees | 2d 12h | 1d",
             max_length=4000,
             required=False,
         )
         self.add_item(
             discord.ui.Label(
                 text="Tasks",
-                description="One per line: Name | interval. Units: w, d, h, m (e.g. 7d, 1w 2d, 12h30m).",
+                description="Name | repeat every (1w 2d, 12h). One-off: Name | due in (or now) | delete after done",
                 component=self.tasks_input,
             )
         )
@@ -107,8 +111,8 @@ class ConfigureBoardModal(discord.ui.Modal):
                 manager_role_ids=sorted(role.id for role in self.roles_select.values),
                 alert_channel_id=self.alert_select.values[0].id if self.alert_select.values else None,
             )
-            await board.save()
-            changes += await _sync_tasks(board, specs)
+            changes += await sync_tasks(board, specs, self.opened_names)
+            await board.save(update_fields=["title", "manager_role_ids", "alert_channel_id"])
 
             if changes:
                 report(f"Task board configured: {board.title}", "\n".join(changes), actor=interaction.user)
@@ -143,29 +147,53 @@ def _board_changes(board: TaskBoard, **values) -> list[str]:
     return changes
 
 
-async def _sync_tasks(board: TaskBoard, specs: list[TaskSpec]) -> list[str]:
-    """Make the board's tasks match the specs. Tasks are matched by name, case-insensitive, so their history
-    survives reordering, interval changes and renames of other tasks."""
-    existing = {task.name.casefold(): task for task in await board.ordered_tasks()}
+async def sync_tasks(board: TaskBoard, specs: list[TaskSpec], opened_names: set[str]) -> list[str]:
+    """Make the board's open tasks match the specs. Tasks are matched by name, case-insensitive, so their history
+    survives reordering, interval changes and renames of other tasks. Completed one-off tasks are left alone.
+
+    opened_names are the tasks the modal listed when it was opened. Those that are gone by now, e.g. completed, must
+    not come back, and tasks that were added in the meantime must stay.
+    """
+    now = int(time.time())
+    existing: dict[str, BoardTask] = {}
+    for task in await board.ordered_tasks():
+        if not task.completed:
+            existing[task.name.casefold()] = task
+    listed = {spec.name.casefold() for spec in specs}
+    added_meanwhile = existing.keys() - listed - opened_names
+    if len(specs) + len(added_meanwhile) > MAX_TASKS:
+        raise BadRequestException(
+            f"Nothing was saved. Tasks were added in the meantime, and a board holds at most {MAX_TASKS}."
+        )
+    removed = []
     changes = []
 
     for position, spec in enumerate(specs):
-        task = existing.pop(spec.name.casefold(), None)
+        key = spec.name.casefold()
+        task = existing.pop(key, None)
+        if task is None and key in opened_names:
+            continue
+        if task is not None and task.one_off != spec.one_off:
+            removed.append(task)
+            task = None
         if task is None:
-            await BoardTask.create(board=board, name=spec.name, interval=spec.interval, position=position)
-            changes.append(f"Added: **{spec.name}** every {format_duration(spec.interval)}")
+            await create_task(board, spec, position)
+            changes.append(f"Added: **{spec.name}** {spec.summary}")
             continue
 
-        if task.interval != spec.interval:
-            changes.append(
-                f"Interval of **{spec.name}**: {format_duration(task.interval)} → {format_duration(spec.interval)}"
-            )
-        task.name, task.interval, task.position = spec.name, spec.interval, position
+        old = TaskSpec(task.name, task.interval, task.delete_after)
+        task.name, task.interval, task.delete_after = spec.name, spec.interval, spec.delete_after
+        task.position = position
+        if old.summary != spec.summary:
+            changes.append(f"Changed **{spec.name}**: {old.summary} → {spec.summary}")
+            if task.state(now) != TaskState.DUE:
+                task.alerted = False  # it may have been due before, and becomes due again
         await task.save()
 
-    if existing:
-        await BoardTask.filter(id__in=[task.id for task in existing.values()]).delete()
-        changes += [f"Removed: **{task.name}**" for task in existing.values()]
+    removed += [task for key, task in existing.items() if key not in added_meanwhile]
+    if removed:
+        await BoardTask.filter(id__in=[task.id for task in removed]).delete()
+        changes += [f"Removed: **{task.name}**" for task in removed]
     return changes
 
 

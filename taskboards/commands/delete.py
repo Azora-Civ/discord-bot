@@ -6,6 +6,7 @@ from libs.interactions import try_accept
 from libs.log_channel import REMOVAL, report
 from taskboards.autocomplete import board_autocomplete, board_from_option
 from taskboards.refresh import forget
+from taskboards.ui.configure_modal import require_admin
 
 
 @app_commands.describe(board="The board to delete, with all its tasks.")
@@ -14,6 +15,7 @@ async def delete_board(interaction: discord.Interaction, board: str) -> None:
     async with try_accept(interaction) as should_process:
         if not should_process:
             return
+        require_admin(interaction)
 
         target = await board_from_option(board)
         if target.message_id is not None:
