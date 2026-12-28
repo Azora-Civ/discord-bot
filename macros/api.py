@@ -25,7 +25,7 @@ from uuid import UUID
 
 from aiohttp import web
 
-from macros.access import Unavailable
+from macros.access import Unavailable, refusal
 from macros.linking import TooManyPending
 from macros.mirror import CHANNELS, VERSION_REGEX
 
@@ -203,8 +203,8 @@ class MacrosApi:
             return error(401, "You need to sign in again.")
         if not self._key_requests.allow(str(key.id)):
             return error(429, "Too many requests. Try again in a minute.")
-        refusal = await self._manager.refusal(key.citizen)
-        return None if refusal is None else error(403, refusal)
+        reason = await refusal(key.citizen)
+        return None if reason is None else error(403, reason)
 
 
 def _account(request: web.Request) -> str:

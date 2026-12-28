@@ -76,6 +76,11 @@ class Citizen(Model):
         return citizen
 
     @classmethod
+    async def find_by_name(cls, name: str) -> "Citizen | None":
+        # In-game names are case-insensitive, and relayed names don't always match the stored casing.
+        return await cls.filter(in_game_name__iexact=name).first()
+
+    @classmethod
     async def get_ign_from_user(cls, user):
         if user is None:
             return None

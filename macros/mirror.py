@@ -179,8 +179,10 @@ class Mirror:
                 problem = error
 
         # Together and without awaiting in between, so a request never sees half of it.
+        changed = wanted != self._releases or zips.keys() != self._zips.keys()
         self._releases, self._zips = wanted, zips
-        self._save()
+        if changed:  # GitHub's list also changes for other reasons, such as download counts
+            self._save()
         for channel in CHANNELS:
             latest = self.latest(channel)
             if latest is not None and latest != before[channel]:

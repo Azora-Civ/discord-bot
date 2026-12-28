@@ -5,10 +5,8 @@ import os
 os.environ.setdefault("DISCORD_TOKEN", "test")
 os.environ.setdefault("GUILD_ID", "1")
 
-import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -17,7 +15,6 @@ from aiohttp.test_utils import TestClient, TestServer
 from citizens.models import Citizen, Citizenship
 from config import GUILD_ID
 from libs import settings
-from libs.database import Database
 from libs.general_settings import KIRA_USER
 from macros import access, api, manager
 from macros.manager import KEY_VALID, MacrosManager
@@ -25,6 +22,7 @@ from macros.mirror import Release
 from macros.models import MacroKey
 from macros.settings import SIGN_IN_GROUP, USER_ROLES
 from macros.ui.status import status_panel
+from tests.helpers import temp_database
 
 ACCOUNT = "069a79f4-44e9-4726-a5be-fca90e38aaf5"
 OTHER_ACCOUNT = "853c80ef-3c37-49fd-aa49-938b674adae6"
@@ -33,11 +31,7 @@ ROLE = 77
 
 class ApiTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.addCleanup(folder.cleanup)
-        self.db = Database(str(Path(folder.name) / "test.db"))
-        await self.db.connect()
-        self.addAsyncCleanup(self.db.close)
+        await temp_database(self)
 
         self.members = {100: [ROLE], 101: []}
         self.bot = SimpleNamespace(is_ready=lambda: True)

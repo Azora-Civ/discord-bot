@@ -14,7 +14,7 @@ from citizens.decay import record_activity, run_decay
 from citizens.listeners import citizen_changed  # also registers pre_save/post_delete signals
 from citizens.models import Citizen
 from libs.discord_utils.users import is_kira
-from libs.kira import plain_name
+from libs.kira import names_in
 
 if TYPE_CHECKING:
     from main import RoyalSteward
@@ -26,8 +26,8 @@ SNITCH_HIT_REGEX = re.compile(r"`\[[^\]]+\]`\s+\*\*(.+?)\*\*\s+is at\s+.+")
 
 
 def snitch_hits(content: str) -> list[str]:
-    """Everyone seen on a snitch in a message, once each: Kira may put several hits in one."""
-    return list(dict.fromkeys(plain_name(name) for name in SNITCH_HIT_REGEX.findall(content)))
+    """Everyone seen on a snitch in a message, once each."""
+    return names_in(content, SNITCH_HIT_REGEX)
 
 
 class CitizensCog(commands.Cog):

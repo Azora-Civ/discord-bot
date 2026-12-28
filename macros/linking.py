@@ -96,10 +96,11 @@ class PendingLinks:
 
     def forget(self, citizen_id: int | None = None) -> None:
         """Drop the approved sign-ins of a citizen, or everything."""
+        if citizen_id is None:
+            self._by_ticket.clear()
+            return
         self._by_ticket = {
-            key: pending
-            for key, pending in self._by_ticket.items()
-            if citizen_id is not None and pending.citizen_id != citizen_id
+            key: pending for key, pending in self._by_ticket.items() if pending.citizen_id != citizen_id
         }
 
     def _drop_expired(self) -> None:

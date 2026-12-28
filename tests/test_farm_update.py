@@ -3,9 +3,7 @@ import os
 os.environ.setdefault("DISCORD_TOKEN", "test")
 os.environ.setdefault("GUILD_ID", "1")
 
-import tempfile
 import unittest
-from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -17,6 +15,7 @@ from farms.models import Farm, FarmCompletion
 from farms.stats import ranked_completions
 from libs.database import MIGRATIONS, Database, _migration_plain_farmer_names
 from libs.general_settings import KIRA_USER
+from tests.helpers import temp_database, temp_db_path
 
 BULK = "\n".join([
     "`[23:27:58]` `[AzoraFarms]` **[borito185]** finished: Badlands Oak L7",
@@ -53,9 +52,7 @@ class PlainNamesTest(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_migration(self):
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.addCleanup(folder.cleanup)
-        path = str(Path(folder.name) / "test.db")
+        path = temp_db_path(self)
         db = Database(path)
         await db.connect()
         place = {"posxyz": "0 0 0", "regrow_time": 1, "farm_time": 1}
@@ -80,11 +77,7 @@ class PlainNamesTest(unittest.IsolatedAsyncioTestCase):
 
 class HandleFarmEventTest(unittest.IsolatedAsyncioTestCase):
     async def test_bulk(self):
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.addCleanup(folder.cleanup)
-        db = Database(str(Path(folder.name) / "test.db"))
-        await db.connect()
-        self.addAsyncCleanup(db.close)
+        await temp_database(self)
         for name in ("Badlands Oak L7", "Savanna Oak L2", "Savanna Melon"):
             await Farm.create(name=name, posxyz="0 0 0", regrow_time=1, farm_time=1)
 

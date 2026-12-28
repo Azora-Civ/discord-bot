@@ -40,10 +40,5 @@ async def refusal(citizen: Citizen | None) -> str | None:
     return None if has_any_role((role.id for role in member.roles), USER_ROLES.value) else NO_ROLE
 
 
-async def find_citizen(name: str) -> Citizen | None:
-    # In-game names are case-insensitive, and relayed names don't always match the stored casing.
-    return await Citizen.filter(in_game_name__iexact=name).first()
-
-
 def is_macros_mod(interaction: discord.Interaction) -> bool:
     return has_role_or_admin(interaction, MOD_ROLES.value)

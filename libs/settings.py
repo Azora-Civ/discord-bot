@@ -128,12 +128,17 @@ async def load(section_order: Iterable[str] = ()) -> None:
             log.warning("Ignoring unreadable stored value for setting %s", key)
 
 
-async def set_value(setting: Setting, value: Any) -> None:
+def validate(setting: Setting, value: Any) -> Any:
+    """The value as it will be stored. Raises ValueError with a user-facing message."""
     if value is None and not setting.optional:
         raise ValueError(f"{setting.label} cannot be empty.")
     if value is not None and setting.normalize is not None:
         value = setting.normalize(value)
+    return value
 
+
+async def set_value(setting: Setting, value: Any) -> None:
+    value = validate(setting, value)
     await KeyValue.set_str(setting.key, _encode(setting, value))
     _values[setting.key] = value
     if setting.on_change is not None:

@@ -267,11 +267,7 @@ class TypedSettingsModal(ui.Modal):
             for setting, text_input in self.inputs:
                 try:
                     value = settings.parse(setting, text_input.value)
-                    if value is None and not setting.optional:
-                        raise ValueError(f"{setting.label} cannot be empty.")
-                    if value is not None and setting.normalize is not None:
-                        value = setting.normalize(value)
-                    parsed.append((setting, value))
+                    parsed.append((setting, settings.validate(setting, value)))
                 except ValueError as error:
                     errors.append(str(error))
 

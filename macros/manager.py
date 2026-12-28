@@ -11,7 +11,7 @@ import discord
 import globals
 from citizens.models import Citizen
 from config import DB_PATH, GUILD_ID, MACROS_API_HOST, MACROS_API_PORT, MACROS_GITHUB_TOKEN
-from libs.discord_utils.formatting import utc_based
+from libs.discord_utils.formatting import discord_mention, utc_based
 from libs.discord_utils.users import is_kira
 from libs.log_channel import AUTOMATIC, WARNING, report
 from macros import access
@@ -82,7 +82,7 @@ class MacrosManager:
                 await self._claim(pending, name)
 
     async def _claim(self, pending: Pending, name: str) -> None:
-        citizen = await access.find_citizen(name)
+        citizen = await Citizen.find_by_name(name)
         try:
             refusal = await access.refusal(citizen)
         except access.Unavailable:
@@ -103,9 +103,6 @@ class MacrosManager:
         return key
 
     # ===== Keys =====
-    async def refusal(self, citizen: Citizen) -> str | None:
-        return await access.refusal(citizen)
-
     async def use_key(self, secret: str, account: str, version: str | None) -> MacroKey | None:
         """The key with this secret, if it is valid for this Minecraft account."""
         key = await MacroKey.get_or_none(key_hash=hash_secret(secret)).prefetch_related("citizen")
@@ -147,7 +144,8 @@ class MacrosManager:
 
 def describe(citizen: Citizen) -> str:
     name = f"`{citizen.in_game_name}`"
-    return f"{name} (<@{citizen.user_id}>)" if citizen.user_id else name
+    mention = discord_mention(citizen.user_id)
+    return f"{name} ({mention})" if mention else name
 
 
 def people_with_role() -> int:

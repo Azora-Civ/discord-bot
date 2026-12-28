@@ -113,7 +113,7 @@ class AccessManager:
     async def find(self, name: str | None = None, citizen: Citizen | None = None) -> CreativeAccess | None:
         """Find someone's entry, or an unsaved new one if Mojang knows the name. May raise LookupFailed."""
         if citizen is None and name is not None:
-            citizen = await Citizen.filter(in_game_name__iexact=name).first()
+            citizen = await Citizen.find_by_name(name)
         if citizen is not None:
             access = await CreativeAccess.filter(citizen_id=citizen.id).prefetch_related("citizen").first()
             name = citizen.in_game_name
