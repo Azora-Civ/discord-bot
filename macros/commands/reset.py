@@ -2,12 +2,13 @@ import discord
 from discord import app_commands
 
 from citizens.models import Citizen
+from libs.discord_utils.formatting import citizen_label
 from libs.discord_utils.messages import respond
 from libs.exceptions import BadRequestException, NotFoundException
 from libs.interactions import try_accept
 from libs.log_channel import REMOVAL, report
 from macros.access import is_macros_mod
-from macros.manager import describe, manager
+from macros.manager import manager
 from macros.ui.confirm_reset import confirm_reset_everyone
 
 AGAIN = "The macros sign in again by themselves on the next key press on CivMC, for whoever still has the role."
@@ -40,7 +41,7 @@ async def reset(
             raise NotFoundException("That user is not a citizen." if user else "You are not a citizen.")
         count = await manager.reset(citizen)
         if count:
-            report("Macros sign-ins reset", f"{describe(citizen)}: {count} signed out.",
+            report("Macros sign-ins reset", f"{citizen_label(citizen)}: {count} signed out.",
                    actor=interaction.user, colour=REMOVAL)
         await respond(
             interaction,

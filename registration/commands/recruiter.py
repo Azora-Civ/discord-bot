@@ -6,6 +6,7 @@ from citizens.models import Citizen
 from libs.exceptions import BadRequestException
 from libs.interactions import try_accept
 from registration.helpers import registration_from_thread, require_registration_manager
+from registration.ui.recruiter_select_panel import select_recruiter
 
 
 @app_commands.describe(
@@ -37,8 +38,7 @@ async def set_recruiter(
         if recruiter is None:
             raise BadRequestException("Recruiter must be a citizen.")
 
-        registration.recruiter_citizen_id = recruiter.id
-        await registration.save(update_fields=["data"])
+        await select_recruiter(registration, recruiter, interaction.user)
         await interaction.edit_original_response(
             content=(
                 f"Recruiter set to `{recruiter.in_game_name}`. "

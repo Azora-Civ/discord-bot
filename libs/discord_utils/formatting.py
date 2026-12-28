@@ -17,6 +17,15 @@ async def citizen_mention(citizen: str | Citizen | None) -> str:
 
     return discord_mention(citizen.user_id) or ign
 
+def citizen_label(citizen: Citizen, *, with_name: bool = False) -> str:
+    """How to show a citizen in an embed: a mention, or the in-game name if no Discord user is linked."""
+    name = f"`{citizen.in_game_name}`"
+    mention = discord_mention(citizen.user_id)
+    if mention is None:
+        return name
+    return f"{mention} ({name})" if with_name else mention
+
+
 def discord_mention(user_id: int | None) -> str | None:
     if user_id is None:
         return None

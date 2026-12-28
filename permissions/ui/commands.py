@@ -20,6 +20,7 @@ async def permission_command_embeds(
         actual_by_ign = {p.ign: p for p in actual}
 
         title = f"Commands to align '{namelayer}' namelayer"
+        intro = ""
         commands = await _to_commands(target_by_ign, actual_by_ign)
     else:
         ign = await Citizen.get_ign_from_user(user) or ign
@@ -27,19 +28,20 @@ async def permission_command_embeds(
         target_by_nl = {p.namelayer: p for p in target}
         actual_by_nl = {p.namelayer: p for p in actual}
 
-        title = f"Commands to align permissions for {await citizen_mention(ign)}"
+        title = "Commands to align permissions"
+        intro = f"For {await citizen_mention(ign)}\n"  # a title can't show a mention
         commands = await _to_commands(target_by_nl, actual_by_nl)
 
-    return _permission_command_embeds(title=title, commands=commands)
+    return _permission_command_embeds(title=title, intro=intro, commands=commands)
 
 
-def _permission_command_embeds(title: str, commands: list[str]) -> dict[str, object]:
+def _permission_command_embeds(title: str, intro: str, commands: list[str]) -> dict[str, object]:
     if not commands:
         return paginated_panel(
             [
                 discord.Embed(
                     title=title,
-                    description="No commands needed.",
+                    description=f"{intro}No commands needed.",
                     color=discord.Color.green(),
                 )
             ]
@@ -52,7 +54,7 @@ def _permission_command_embeds(title: str, commands: list[str]) -> dict[str, obj
         [
             discord.Embed(
                 title=f"{title} ({index}/{total})" if total > 1 else title,
-                description=f"{len(commands)} command(s):\n```{_join_commands(chunk)}```",
+                description=f"{intro}{len(commands)} command(s):\n```{_join_commands(chunk)}```",
                 color=discord.Color.blue(),
             )
             for index, chunk in enumerate(chunks, start=1)

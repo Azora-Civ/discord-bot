@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 
 import discord
 
-from libs.discord_utils.formatting import relative_time, utc_based
+from libs.discord_utils.formatting import citizen_label, relative_time, utc_based
 from libs.discord_utils.messages import respond
 from libs.interactions import try_accept
 from libs.ui.paginated import paginated_panel
@@ -65,7 +65,7 @@ def _versions() -> str:
 
 
 def _line(key: MacroKey) -> str:
-    return f"`{key.citizen.in_game_name}` {key.version or '-'}, {relative_time(key.last_used)}"
+    return f"{citizen_label(key.citizen)} {key.version or '-'}, {relative_time(key.last_used)}"
 
 
 class FullListView(discord.ui.View):

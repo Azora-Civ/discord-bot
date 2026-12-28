@@ -37,6 +37,8 @@ Conventions that span files:
   Saving a permission with level `DEFAULT` deletes it.
 - **Logs channel**: call `report()` (`libs/log_channel.py`) for mod actions and automatic changes. Warnings from the
   bot's code and all errors are forwarded there too, so don't log expected situations as warnings.
+- **People in embeds** are mentions, not names: `citizen_label()` (`libs/discord_utils/formatting.py`). Embed titles,
+  authors and footers can't show mentions, so put them in the description or a field.
 - `globals.guild` is a REST-only guild without member or role cache until `on_ready`; use `bot.get_guild(...)` when
   those matter. Treat missing data as "skip", not as "nobody has access": the sync code guards against this.
 
@@ -49,7 +51,8 @@ the protocol is documented at its top. The names in `Level` (`creative/models.py
 match the plugin's `Level.java`.
 
 **Macros access** (`macros/`): the players' `run.js` (separate repo, `macros`) gets its updates here, because that repo
-is to become private. `run.js` is only a starter: it runs `updater.js`, which the API serves. `mirror.py` keeps the newest GitHub releases, `api.py` is the HTTP API (documented at its top; public
+is to become private. `run.js` is only a starter: it runs `updater.js`, which the API serves. `mirror.py` keeps the newest GitHub releases, `announce.py`
+posts new ones in Discord, `api.py` is the HTTP API (documented at its top; public
 through a Cloudflare Tunnel, so treat every request as hostile), `linking.py` the sign-in through Kira and `access.py` who
 may use it. Released copies of `run.js` depend on the API: keep it backwards compatible. The macros run whatever this
 API sends them, so a mistake here reaches every player's PC.

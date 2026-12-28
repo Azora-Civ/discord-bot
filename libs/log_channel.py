@@ -55,6 +55,8 @@ def report(
     """Queue an entry for the logs channel. `actor` is whoever caused it; leave it out for automatic changes."""
     if len(description) > DESCRIPTION_LIMIT:
         description = description[:DESCRIPTION_LIMIT] + "\n…"
+    if actor is not None:  # not as the embed's author, which can't show a mention
+        description = f"{description}\n-# By {actor.mention}".lstrip()
 
     embed = discord.Embed(
         title=title[:256],
@@ -62,8 +64,6 @@ def report(
         colour=colour,
         timestamp=datetime.now(UTC),
     )
-    if actor is not None:
-        embed.set_author(name=actor.display_name, icon_url=actor.display_avatar.url)
     _enqueue(embed)
 
 

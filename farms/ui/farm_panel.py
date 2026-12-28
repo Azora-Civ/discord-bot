@@ -3,7 +3,7 @@ import discord
 from farms.formatting import format_state, state_to_color
 from farms.helpers import get_layers, split_farm_name
 from farms.models import Farm
-from libs.discord_utils.formatting import relative_time
+from libs.discord_utils.formatting import citizen_mention, relative_time
 from libs.encoding import format_interval
 
 
@@ -18,7 +18,7 @@ async def farm_panel(farm_name):
     if not target:
         return _not_found_farm(farm_name)
     else:
-        return _n_farms(target)
+        return await _n_farms(target)
 
 
 def _not_found_farm(name):
@@ -29,9 +29,9 @@ def _not_found_farm(name):
     )
     return {"embed": embed}
 
-def _n_farms(farms: list[Farm]):
+async def _n_farms(farms: list[Farm]):
     farm = farms[0]
-    lines = get_info_lines(farm)
+    lines = await get_info_lines(farm)
 
     if len(farms) <= 1:
         lines.extend(get_time_lines_single(farm))
@@ -46,7 +46,7 @@ def _n_farms(farms: list[Farm]):
     )
     return {"embed": embed}
 
-def get_info_lines(farm: Farm):
+async def get_info_lines(farm: Farm):
     state, ready_at = farm.get_state()
 
     lines = [
@@ -56,7 +56,8 @@ def get_info_lines(farm: Farm):
     ]
 
     if last_farmed_by := farm.additional_data.get("last_farmed_by"):
-        lines.append(f"🧑‍🌾 **Last farmed by:** {discord.utils.escape_markdown(last_farmed_by)}")
+        farmer = discord.utils.escape_markdown(await citizen_mention(last_farmed_by))
+        lines.append(f"🧑‍🌾 **Last farmed by:** {farmer}")
 
     if requirements := farm.additional_data.get("requirements"):
         lines.extend(["", f"**Requirements:** {requirements}"])

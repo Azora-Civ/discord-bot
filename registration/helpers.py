@@ -5,8 +5,10 @@ from datetime import datetime, timedelta
 import discord
 
 from citizens.models import Citizen
+from libs.discord_utils.formatting import discord_mention
 from libs.discord_utils.users import is_registration_reviewer
 from libs.exceptions import BadRequestException, BadStateException
+from libs.log_channel import REMOVAL, report
 from registration.models import Registration
 
 
@@ -20,6 +22,12 @@ async def require_registration_manager(
 
     raise BadRequestException(f"You are not permitted to {action}.")
 
+def applicant_label(registration: Registration) -> str:
+    """Who an application is for, for the logs channel."""
+    mention, name = discord_mention(registration.poster_id), f"`{registration.in_game_name}`"
+    return f"{mention} ({name})" if registration.is_for_self else f"{name} (submitted by {mention})"
+
+
 async def registration_by_thread_id(thread_id: int) -> Registration | None:
     # thread_id lives in the JSON data column, so it can't be filtered in SQL.
     return next(
@@ -28,7 +36,9 @@ async def registration_by_thread_id(thread_id: int) -> Registration | None:
     )
 
 
-async def forget_registration_of_deleted_thread(registration: Registration, reason: str = "deleted") -> None:
+async def forget_registration_of_deleted_thread(
+    registration: Registration, reason: str = "deleted", actor: discord.abc.User | None = None
+) -> None:
     logging.getLogger(__name__).info(
         "Registration thread %s was %s; removing registration %s (%s)",
         registration.thread_id,
@@ -36,7 +46,14 @@ async def forget_registration_of_deleted_thread(registration: Registration, reas
         registration.id,
         registration.in_game_name,
     )
-    await registration.delete()
+    # Discord can report the same thread more than once; only the first one still finds it.
+    if await Registration.filter(id=registration.id).delete():
+        report(
+            "Registration closed",
+            f"{applicant_label(registration)}: its thread was {reason} before a decision.",
+            actor=actor,
+            colour=REMOVAL,
+        )
 
 
 async def handle_archived_registration_thread(
@@ -46,8 +63,9 @@ async def handle_archived_registration_thread(
 ) -> bool:
     """A person archiving the thread closes the registration; Discord's inactivity auto-archive does not,
     so the thread is reopened instead. Returns True if the registration was removed."""
-    if await _archived_by_member(thread, archived_at):
-        await forget_registration_of_deleted_thread(registration, reason="archived")
+    by_member, member = await _archived_by_member(thread, archived_at)
+    if by_member:
+        await forget_registration_of_deleted_thread(registration, reason="archived", actor=member)
         return True
 
     log = logging.getLogger(__name__)
@@ -64,10 +82,13 @@ AUDIT_LOG_RETRIES = 3
 AUDIT_LOG_RETRY_SECONDS = 2
 
 
-async def _archived_by_member(thread: discord.Thread, archived_at: datetime | None) -> bool:
-    """Manual archives leave a thread_update audit log entry; Discord's auto-archive leaves none."""
+async def _archived_by_member(
+    thread: discord.Thread, archived_at: datetime | None
+) -> tuple[bool, discord.abc.User | None]:
+    """Whether a person archived it, and who if known.
+    Manual archives leave a thread_update audit log entry; Discord's auto-archive leaves none."""
     if archived_at is None:
-        return False
+        return False, None
 
     # Entries can show up a moment after the event, so retry while the archive is fresh.
     fresh = discord.utils.utcnow() - archived_at < AUDIT_LOG_MATCH_WINDOW
@@ -86,16 +107,16 @@ async def _archived_by_member(thread: discord.Thread, archived_at: datetime | No
                     and getattr(entry.after, "archived", None) is True
                     and abs(entry.created_at - archived_at) <= AUDIT_LOG_MATCH_WINDOW
                 ):
-                    return True
+                    return True, entry.user
             if attempt + 1 < attempts:
                 await asyncio.sleep(AUDIT_LOG_RETRY_SECONDS)
     except discord.Forbidden:
         logging.getLogger(__name__).warning(
             "Missing View Audit Log permission; treating the archive of thread %s as manual", thread.id
         )
-        return True
+        return True, None
 
-    return False
+    return False, None
 
 
 async def registration_from_thread(interaction: discord.Interaction) -> Registration:

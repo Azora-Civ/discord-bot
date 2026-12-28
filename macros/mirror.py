@@ -10,7 +10,8 @@ import hashlib
 import json
 import logging
 import re
-from dataclasses import asdict, dataclass
+from collections.abc import Awaitable, Callable
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -49,6 +50,7 @@ class Release:
     prerelease: bool
     asset_id: int
     sha256: str
+    notes: str = field(default="", compare=False)  # its description on GitHub
 
 
 def version_key(version: str) -> tuple:
@@ -68,7 +70,8 @@ def parse_releases(data: list[dict]) -> list[Release]:
         digest = DIGEST_REGEX.fullmatch((asset or {}).get("digest") or "")
         if item["draft"] or digest is None or not VERSION_REGEX.fullmatch(item["tag_name"]):
             continue
-        releases.append(Release(item["tag_name"], item["prerelease"], asset["id"], digest.group(1)))
+        notes = item.get("body") or ""
+        releases.append(Release(item["tag_name"], item["prerelease"], asset["id"], digest.group(1), notes))
     return sorted(releases, key=lambda release: version_key(release.version), reverse=True)
 
 
@@ -78,9 +81,12 @@ def in_channel(releases: list[Release], channel: str) -> list[Release]:
 
 
 class Mirror:
-    def __init__(self, token: str, directory: Path):
+    def __init__(
+        self, token: str, directory: Path, on_checked: Callable[[list[Release]], Awaitable[None]] | None = None
+    ):
         self._token = token
         self._directory = directory
+        self._on_checked = on_checked  # gets what players can download, after every check
         self._etag: str | None = None
         self._releases: list[Release] = []  # the ones to keep, newest first
         self._zips: dict[str, bytes] = {}  # by version
@@ -93,6 +99,10 @@ class Mirror:
     # ===== What players get =====
     def latest(self, channel: str) -> Release | None:
         return next((r for r in in_channel(self._releases, channel) if r.version in self._zips), None)
+
+    def available(self) -> list[Release]:
+        """What players can download, newest first."""
+        return [release for release in self._releases if release.version in self._zips]
 
     def zip(self, version: str) -> bytes | None:
         return self._zips.get(version)
@@ -112,7 +122,13 @@ class Mirror:
         headers = {"Authorization": f"Bearer {self._token}", "X-GitHub-Api-Version": "2022-11-28"}
         async with aiohttp.ClientSession(headers=headers, timeout=aiohttp.ClientTimeout(total=30)) as session:
             while True:
-                await asyncio.sleep(await self._step(session))
+                wait = await self._step(session)
+                if self._on_checked is not None:
+                    try:
+                        await self._on_checked(self.available())
+                    except Exception:  # keep the loop alive
+                        log.exception("Announcing new macros failed")
+                await asyncio.sleep(wait)
 
     async def _step(self, session: aiohttp.ClientSession) -> float:
         """Check once. Returns how long to wait for the next check."""

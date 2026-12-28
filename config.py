@@ -63,6 +63,7 @@ LOG_PATH = Path(os.getenv("LOG_PATH") or "logs")
 # Internal state stored in key_values (not user settings)
 REGISTRATION_EMBED_KEY = "registration.embed"
 REGISTRATION_DUCHY_KEY = "registration.duchy"
+MACROS_ANNOUNCED_KEY = "macros.announced_versions"
 FARMS_PANEL_CHANNEL_ID_KEY = "farms.panel_channel_id"
 FARMS_PANEL_MESSAGE_ID_KEY = "farms.panel_message_id"
 FARMS_LEADERBOARD_LAST_MONTH_KEY = "farms.leaderboard_last_month"

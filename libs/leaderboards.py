@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 import discord
 
+from libs.discord_utils.formatting import citizen_mention
 from libs.discord_utils.messages import get_message, respond
 from libs.exceptions import BadRequestException
 from libs.key_value import KeyValue
@@ -83,8 +84,9 @@ class Leaderboard:
 
     async def message(self, start: datetime, end: datetime | None, period: str, title: str | None = None):
         rows = await self.query(start, end)
+        listed = [(await citizen_mention(name), count) for name, count in rows[:LEADERBOARD_SIZE]]
         return leaderboard_message(
-            rows,
+            listed + rows[LEADERBOARD_SIZE:],
             title=title or self.name,
             period=period,
             counted=self.counted,

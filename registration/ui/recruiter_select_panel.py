@@ -1,9 +1,11 @@
 import discord
 
 from citizens.models import Citizen
+from libs.discord_utils.formatting import citizen_label
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
-from registration.helpers import registration_from_thread, require_registration_manager
+from libs.log_channel import report
+from registration.helpers import applicant_label, registration_from_thread, require_registration_manager
 from registration.models import Registration, RegistrationStatus
 
 
@@ -58,7 +60,7 @@ class RegistrationRecruiterView(discord.ui.View):
             if recruiter is None:
                 raise BadRequestException("Selected user is not a linked citizen.")
 
-            recruiter = await select_recruiter(registration, recruiter)
+            recruiter = await select_recruiter(registration, recruiter, interaction.user)
             await interaction.edit_original_response(
                 content=(
                     f"Recruiter set to `{recruiter.in_game_name}`. "
@@ -67,10 +69,18 @@ class RegistrationRecruiterView(discord.ui.View):
             )
 
 
-async def select_recruiter(registration: Registration, recruiter: Citizen) -> Citizen:
+async def select_recruiter(registration: Registration, recruiter: Citizen, actor: discord.abc.User) -> Citizen:
     if registration.status != RegistrationStatus.PENDING:
         raise BadStateException("Recruiter can only be selected for a pending registration.")
 
+    old_id = registration.recruiter_citizen_id
     registration.recruiter_citizen_id = recruiter.id
     await registration.save(update_fields=["data"])
+    if old_id != recruiter.id:
+        old = await Citizen.get_or_none(id=old_id) if old_id is not None else None
+        report(
+            "Registration recruiter set",
+            f"{applicant_label(registration)}: {citizen_label(old) if old else '*none*'} → {citizen_label(recruiter)}",
+            actor=actor,
+        )
     return recruiter

@@ -11,10 +11,11 @@ import discord
 import globals
 from citizens.models import Citizen
 from config import DB_PATH, GUILD_ID, MACROS_API_HOST, MACROS_API_PORT, MACROS_GITHUB_TOKEN
-from libs.discord_utils.formatting import discord_mention, utc_based
+from libs.discord_utils.formatting import citizen_label, utc_based
 from libs.discord_utils.users import is_kira
 from libs.log_channel import AUTOMATIC, WARNING, report
 from macros import access
+from macros.announce import announce_new
 from macros.api import MacrosApi
 from macros.linking import Pending, PendingLinks, chat_command, codes_in, hash_secret
 from macros.mirror import Mirror
@@ -30,7 +31,7 @@ SAVE_USE_EVERY = timedelta(minutes=5)
 class MacrosManager:
     def __init__(self) -> None:
         self.links = PendingLinks()
-        self.mirror = Mirror(MACROS_GITHUB_TOKEN, Path(DB_PATH).resolve().parent / "macros_cache")
+        self.mirror = Mirror(MACROS_GITHUB_TOKEN, Path(DB_PATH).resolve().parent / "macros_cache", announce_new)
         self.api = MacrosApi(self, MACROS_API_HOST, MACROS_API_PORT)
         self._lock = asyncio.Lock()  # one start or stop of the API at a time
         self._started = False
@@ -99,7 +100,7 @@ class MacrosManager:
         key = secrets.token_urlsafe(32)
         citizen = await Citizen.get(id=pending.citizen_id)
         await MacroKey.create(citizen=citizen, key_hash=hash_secret(key), account=pending.account)
-        report("Macros sign-in", f"{describe(citizen)} signed in on a new Minecraft instance.", colour=AUTOMATIC)
+        report("Macros sign-in", f"{citizen_label(citizen)} signed in on a new Minecraft instance.", colour=AUTOMATIC)
         return key
 
     # ===== Keys =====
@@ -127,8 +128,8 @@ class MacrosManager:
         self._reported_accounts.add((key.id, account))
         report(
             "Macros key used by another account",
-            f"The key of {describe(key.citizen)} was refused for Minecraft account `{account}`. They may have shared "
-            "their files. `/macros reset` cancels their keys.",
+            f"The key of {citizen_label(key.citizen)} was refused for Minecraft account `{account}`. "
+            "They may have shared their files. `/macros reset` cancels their keys.",
             colour=WARNING,
         )
 
@@ -140,12 +141,6 @@ class MacrosManager:
 
     async def delete_expired(self) -> None:
         await MacroKey.filter(last_used__lt=datetime.now(UTC) - KEY_VALID).delete()
-
-
-def describe(citizen: Citizen) -> str:
-    name = f"`{citizen.in_game_name}`"
-    mention = discord_mention(citizen.user_id)
-    return f"{name} ({mention})" if mention else name
 
 
 def people_with_role() -> int:

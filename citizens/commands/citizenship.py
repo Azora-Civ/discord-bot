@@ -8,7 +8,7 @@ from citizens.decay import active_day_counts, decayed_citizenship
 from citizens.helpers import CITIZENSHIP_CHOICES
 from citizens.models import Citizen, Citizenship
 from citizens.ui.citizen import citizen_panel
-from libs.discord_utils.formatting import relative_time
+from libs.discord_utils.formatting import citizen_label, relative_time
 from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException, NotFoundException
@@ -49,7 +49,7 @@ async def set_citizenship(
         await citizen.save()
         report(
             "Citizenship set",
-            f"`{citizen.in_game_name}`: {old.display_name} → **{citizen.citizenship.display_name}**. "
+            f"{citizen_label(citizen)}: {old.display_name} → **{citizen.citizenship.display_name}**. "
             f"{_lock_text(citizen)}",
             actor=interaction.user,
         )
@@ -80,7 +80,7 @@ async def lock_citizenship(
         await citizen.save(update_fields=["citizenship_locked", "citizenship_locked_until"])
         report(
             "Citizenship locked",
-            f"`{citizen.in_game_name}` stays **{citizen.citizenship.display_name}**. {_lock_text(citizen)}",
+            f"{citizen_label(citizen)} stays **{citizen.citizenship.display_name}**. {_lock_text(citizen)}",
             actor=interaction.user,
         )
 
@@ -107,7 +107,7 @@ async def unlock_citizenship(
         await citizen.save(update_fields=["citizenship_locked", "citizenship_locked_until"])
         report(
             "Citizenship unlocked",
-            f"`{citizen.in_game_name}` ({citizen.citizenship.display_name}); activity decay applies again.",
+            f"{citizen_label(citizen)} ({citizen.citizenship.display_name}); activity decay applies again.",
             actor=interaction.user,
         )
 

@@ -14,6 +14,8 @@ from creative.models import CreativeAccess, Level
 from creative.mojang import Account, LookupFailed, find_accounts
 from creative.rules import desired_level, reconcile
 from creative.settings import LEVEL_ROLES
+from creative.ui.names import player_name
+from libs.discord_utils.formatting import citizen_label, citizen_mention, discord_mention
 from libs.key_value import KeyValue
 from libs.log_channel import AUTOMATIC, lines_or_more, report
 
@@ -185,9 +187,10 @@ class AccessManager:
 
     def _log_problems(self) -> None:
         """Log what keeps people from getting access, once per problem."""
-        problems = {f"User {user_id} has a creative role, but is not a citizen"
+        problems = {f"{discord_mention(user_id)} has a creative role, but is not a citizen"
                     for user_id in self.role_problems.without_citizen}
-        problems |= {f"{citizen.in_game_name} has a creative role, but no Minecraft account has that name"
+        problems |= {f"{citizen_label(citizen)} has a creative role, but no Minecraft account is called "
+                     f"`{citizen.in_game_name}`"
                      for citizen in self.role_problems.without_account}
         if self.link.connected:
             snapshot = self.link.snapshot
@@ -267,7 +270,8 @@ class AccessManager:
                 )
                 access.citizen = None
                 await access.save()
-                kept.append(f"`{access.name}`: {player.level.display_name}")
+                name = discord.utils.escape_markdown(await citizen_mention(access.name))
+                kept.append(f"{name}: {player.level.display_name}")
                 self.request_sync()  # links it to a citizen, if there is one
 
         for access in entries.values():
@@ -284,14 +288,14 @@ class AccessManager:
                     await self._apply(access, decision.send)
                 except ChangeFailed as error:
                     log.warning("Could not make %s %s on the creative server: %s",
-                                access.name, decision.send.display_name, error)
+                                player_name(access), decision.send.display_name, error)
                     if not self.link.connected:
                         return
                     continue
-                changed.append(f"`{access.name}`: {before.display_name} → {decision.send.display_name}")
+                changed.append(f"{player_name(access)}: {before.display_name} → {decision.send.display_name}")
             elif access.direct != decision.direct or access.applied != observed:
                 if access.direct != decision.direct:
-                    kept.append(f"`{access.name}`: {observed.display_name}")
+                    kept.append(f"{player_name(access)}: {observed.display_name}")
                 access.direct = decision.direct
                 access.applied = observed
                 await access.save(update_fields=["direct", "applied"])

@@ -5,6 +5,7 @@ from citizens.autocomplete import ign_autocomplete
 from citizens.helpers import CITIZENSHIP_CHOICES
 from citizens.models import Citizen, Citizenship
 from citizens.ui.citizen import citizen_panel
+from libs.discord_utils.formatting import citizen_label
 from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException
@@ -37,10 +38,9 @@ async def add_citizen(
             citizenship=Citizenship(citizenship),
         )
         await citizen.save()
-        linked = f", linked to {user.mention}" if user is not None else ""
         report(
             "Citizen added",
-            f"`{citizen.in_game_name}` as **{citizen.citizenship.display_name}**{linked}.",
+            f"{citizen_label(citizen, with_name=True)} as **{citizen.citizenship.display_name}**.",
             actor=interaction.user,
         )
 

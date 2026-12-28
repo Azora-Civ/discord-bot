@@ -1,7 +1,7 @@
 import discord
 
 from citizens.models import Citizen, Citizenship
-from libs.discord_utils.formatting import discord_mention
+from libs.discord_utils.formatting import citizen_label, discord_mention
 from libs.discord_utils.messages import respond
 from libs.discord_utils.users import is_citizen_mod
 from libs.exceptions import BadRequestException, ShownException
@@ -114,7 +114,7 @@ def _report_edit(
     if citizen.citizenship != old_citizenship:
         changes.append(f"Citizenship: {old_citizenship.display_name} → **{citizen.citizenship.display_name}**")
     if changes:
-        report(f"Citizen edited: {citizen.in_game_name}", "\n".join(changes), actor=interaction.user)
+        report("Citizen edited", "\n".join([citizen_label(citizen), *changes]), actor=interaction.user)
 
 
 def _selected_user_id(select: discord.ui.UserSelect) -> int | None:

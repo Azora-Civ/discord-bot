@@ -43,3 +43,11 @@ SIGN_IN_GROUP = Setting(
     default="AzoraFarms",
     normalize=_group,
 )
+UPDATES_CHANNEL = Setting(
+    key="macros.updates_channel_id",
+    section=SECTION,
+    label="Macros updates channel",
+    kind=Kind.TEXT_CHANNEL,
+    description="New releases and betas are posted here with their description. Can be a thread.",
+    allow_threads=True,
+)

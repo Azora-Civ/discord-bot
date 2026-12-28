@@ -4,7 +4,8 @@ from discord import CheckboxGroupOption, SelectOption
 from citizens.models import APPLICATION_CITIZENSHIPS, Citizenship
 from libs.exceptions import BadRequestException, BadStateException
 from libs.interactions import try_accept
-from registration.helpers import submit_citizen_application
+from libs.log_channel import report
+from registration.helpers import applicant_label, submit_citizen_application
 from registration.models import Duchy, Registration
 from registration.texts import (
     CITIZEN_APPLICATION_MODAL_OTHER,
@@ -129,5 +130,24 @@ class CitizenApplicationModal(discord.ui.Modal, title=CITIZEN_APPLICATION_MODAL_
             registration.data["duchy_mention"] = duchy.mention or ""
             registration.data["duchy_emoji"] = duchy.emoji or ""
 
+            before = await Registration.get_or_none(id=registration.id) if registration.id else None
             await submit_citizen_application(registration)
+            if before is not None:
+                _report_edit(interaction, before, registration)
             await interaction.edit_original_response(content=CITIZEN_APPLICATION_MODAL_SUBMITTED)
+
+
+def _report_edit(interaction: discord.Interaction, before: Registration, after: Registration) -> None:
+    changes = []
+    if after.in_game_name != before.in_game_name:
+        changes.append(f"In-game name: `{before.in_game_name}` → `{after.in_game_name}`")
+    if after.citizenship_type != before.citizenship_type:
+        changes.append(
+            f"Citizenship: {before.citizenship_type.display_name} → **{after.citizenship_type.display_name}**"
+        )
+    if after.duchy_name != before.duchy_name:
+        changes.append(f"Duchy/city: {before.duchy_name or '*none*'} → {after.duchy_name}")
+    if after.about != before.about:
+        changes.append("About text changed")
+    if changes:
+        report("Registration edited", "\n".join([applicant_label(after), *changes]), actor=interaction.user)
