@@ -19,7 +19,9 @@ from registration.models import Recruitment
 ACTIVITY_DAYS = 14
 
 
-async def add_details(interaction: discord.Interaction, embed: discord.Embed, citizen: Citizen) -> None:
+async def add_details(
+    interaction: discord.Interaction, embed: discord.Embed, citizen: Citizen, *, public: bool
+) -> None:
     now = datetime.now(UTC)
     seen = await days_seen(citizen, now.date(), ACTIVITY_DAYS)
     strip = "".join("🟩" if day else "⬛" for day in seen)
@@ -28,7 +30,8 @@ async def add_details(interaction: discord.Interaction, embed: discord.Embed, ci
     )
     embed.add_field(name="Farming", value=await _farming(citizen, now), inline=False)
     embed.add_field(name="Recruiting", value=await _recruiting(citizen, now), inline=False)
-    if access := await access_lines(interaction, citizen):
+    # Everyone in the channel sees a public reply, whatever the one who asked may know.
+    if not public and (access := await access_lines(interaction, citizen)):
         embed.add_field(name="Access", value="\n".join(access), inline=False)
 
 

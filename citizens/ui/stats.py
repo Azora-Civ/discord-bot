@@ -15,6 +15,7 @@ from citizens.stats import (
     most_active,
     new_members,
     retention,
+    unique_seen,
 )
 from farms.stats import ranked_completions
 from libs.discord_utils.formatting import citizen_label, citizen_mention, role_mention
@@ -30,6 +31,7 @@ async def citizen_stats_panel(period: Period, now: datetime | None = None) -> di
     still_playing = retention([(citizen.joined_at, citizen) for citizen in joined], now)
 
     lines = [*_count_lines(await count_stats(period, today)), ""]
+    lines.append(f"**Seen in total:** {_unique_text(period, await unique_seen(period))}")
     lines.append(f"**Seen per day:** {_average_text(period, await average_per_day(period, today))}")
     lines.append(f"**New members:** {len(joined)}")
     if still_playing.text:
@@ -84,13 +86,22 @@ def _role(role_id: int | None, name: str) -> str:
     return role_mention(role_id) if role_id is not None else name
 
 
+def _unique_text(period: Period, people: int) -> str:
+    if period.last < ACTIVITY_SINCE:
+        return "not recorded"
+    return f"{people} different {'person' if people == 1 else 'people'}{_since_text(period)}"
+
+
 def _average_text(period: Period, average: float | None) -> str:
     if period.last < ACTIVITY_SINCE:
         return "not recorded"
     if average is None:
         return "no full day yet"
-    since = f" (since {day_text(ACTIVITY_SINCE)})" if period.first < ACTIVITY_SINCE else ""
-    return f"{average:.1f} people on average{since}"
+    return f"{average:.1f} people on average{_since_text(period)}"
+
+
+def _since_text(period: Period) -> str:
+    return f" (since {day_text(ACTIVITY_SINCE)})" if period.first < ACTIVITY_SINCE else ""
 
 
 async def _mentioned(rows: Sequence[tuple[str, int]]) -> list[tuple[str, int]]:

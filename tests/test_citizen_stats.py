@@ -3,6 +3,8 @@ import unittest
 from datetime import UTC, date, datetime, timedelta
 from unittest import mock
 
+import discord
+
 from citizens import stats
 from citizens.models import Citizen, CitizenActivity, CitizenCount, Citizenship
 from citizens.period import Period, parse_period, recent_months
@@ -91,6 +93,8 @@ class StatsTest(unittest.IsolatedAsyncioTestCase):
             await CitizenActivity.create(citizen=citizen, day=date(2026, 12, day))
         period = Period(date(2026, 12, 1), date(2026, 12, 10), "")
         self.assertEqual(await stats.average_per_day(period, TODAY), 4 / 3)
+        self.assertEqual(await stats.unique_seen(period), 2)
+        self.assertEqual(await stats.unique_seen(Period(date(2026, 12, 1), date(2026, 12, 9), "")), 1)
         self.assertEqual(await stats.average_per_day(period, date(2026, 12, 10)), 1)  # today isn't over
         self.assertIsNone(await stats.average_per_day(period, date(2026, 12, 8)))
         self.assertEqual([(c.in_game_name, n) for c, n in await stats.most_active(period, 3)], [("B", 3), ("A", 1)])
@@ -116,6 +120,7 @@ class StatsTest(unittest.IsolatedAsyncioTestCase):
             await FarmCompletion.create(player=name, farm_name="F", finished_at=int(NOW.timestamp()))
         embed = (await citizen_stats_panel(JANUARY, NOW))["embed"]
         self.assertEqual(embed.title, "Citizen Stats · January 2027")
+        self.assertIn("1 different person", embed.description)
         for text in ("Members **2**", "0.1 people", "**New members:** 2", "100%\\*", "1 new member is left out"):
             self.assertIn(text, embed.description)
         self.assertEqual(
@@ -140,6 +145,14 @@ class StatsTest(unittest.IsolatedAsyncioTestCase):
         await Citizen.filter(id=recruits[1].id).delete()
         self.assertIn("after a week: 50%", await citizen_details._recruiting(recruiter, datetime.now(UTC)))
         self.assertIn("Recruited by <@5>", await citizen_details._recruiting(recruits[0], datetime.now(UTC)))
+
+    async def test_public_view_hides_access(self):
+        citizen = await add("A", user_id=5)
+        with mock.patch.object(citizen_details, "access_lines", mock.AsyncMock(return_value=["x"])):
+            for public in (False, True):
+                embed = discord.Embed()
+                await citizen_details.add_details(mock.Mock(), embed, citizen, public=public)
+                self.assertEqual("Access" in [field.name for field in embed.fields], not public)
 
     async def test_who_sees_access(self):
         citizen = await add("A", user_id=5)

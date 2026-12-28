@@ -89,6 +89,13 @@ async def average_per_day(period: Period, today: date) -> float | None:
     return seen / ((last - first).days + 1)
 
 
+async def unique_seen(period: Period) -> int:
+    """How many different citizens were seen, today included."""
+    first = max(period.first, ACTIVITY_SINCE)
+    rows = await CitizenActivity.filter(day__gte=first, day__lte=period.last).values_list("citizen_id", flat=True)
+    return len(set(rows))
+
+
 async def most_active(period: Period, limit: int) -> list[tuple[Citizen, int]]:
     """The citizens seen on the most days, with that number."""
     first = max(period.first, ACTIVITY_SINCE)

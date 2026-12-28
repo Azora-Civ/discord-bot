@@ -56,13 +56,19 @@ async def add_citizen(
             )
         )
 
+@app_commands.describe(
+    user="Discord user of the citizen. Leave everything empty for yourself.",
+    ign="In-game name of the citizen.",
+    public="Show it to everyone in this channel, without the creative and macros access.",
+)
 @app_commands.autocomplete(ign=ign_autocomplete)
 async def view_citizen(
     interaction: discord.Interaction,
     user: discord.Member | None = None,
     ign: str | None = None,
+    public: bool = False,
 ) -> None:
-    async with try_accept(interaction) as should_process:
+    async with try_accept(interaction, ephemeral=not public) as should_process:
         if not should_process:
             return
 
@@ -81,11 +87,12 @@ async def view_citizen(
         await respond(
             interaction,
             edit_original=True,
-            ephemeral=True,
+            ephemeral=not public,
 
             **await citizen_panel(
                 interaction,
                 citizen,
                 details=True,
+                public=public,
             )
         )

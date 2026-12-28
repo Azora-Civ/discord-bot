@@ -13,8 +13,10 @@ from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 
 
-async def citizen_panel(interaction, citizen: Citizen, *, details: bool = False) -> dict[str, object]:
-    """`details` adds more about them, including access that only they and mods may see."""
+async def citizen_panel(
+    interaction, citizen: Citizen, *, details: bool = False, public: bool = False
+) -> dict[str, object]:
+    """`details` adds more about them, including access for who may see it, unless `public`."""
     color = await citizenship_color(citizen.citizenship)
 
     embed = discord.Embed(
@@ -35,7 +37,7 @@ async def citizen_panel(interaction, citizen: Citizen, *, details: bool = False)
             inline=True,
         )
     if details:
-        await add_details(interaction, embed, citizen)
+        await add_details(interaction, embed, citizen, public=public)
     if citizen.id is not None:
         embed.set_footer(text=f"Citizen ID: {citizen.id}")
 
