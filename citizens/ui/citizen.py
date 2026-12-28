@@ -4,6 +4,7 @@ import discord
 
 from citizens.helpers import citizenship_color
 from citizens.models import Citizen
+from citizens.ui.citizen_details import add_details
 from citizens.ui.citizen_edit_modal import CitizenEditModal
 from citizens.ui.confirm_remove_citizen import confirm_remove_citizen
 from libs.discord_utils.formatting import discord_mention, relative_time, time_value
@@ -12,7 +13,8 @@ from libs.discord_utils.users import is_citizen_mod
 from libs.interactions import try_accept
 
 
-async def citizen_panel(interaction, citizen: Citizen) -> dict[str, object]:
+async def citizen_panel(interaction, citizen: Citizen, *, details: bool = False) -> dict[str, object]:
+    """`details` adds more about them, including access that only they and mods may see."""
     color = await citizenship_color(citizen.citizenship)
 
     embed = discord.Embed(
@@ -23,7 +25,8 @@ async def citizen_panel(interaction, citizen: Citizen) -> dict[str, object]:
     embed.add_field(name="Discord", value=discord_mention(citizen.user_id) or "Unlinked", inline=True)
     embed.add_field(name="Joined", value=time_value(citizen.joined_at), inline=True)
     embed.add_field(name="Last Online", value=time_value(citizen.last_online), inline=True)
-    embed.add_field(name="Recruitments", value=str(citizen.recruitments), inline=True)
+    if not details:
+        embed.add_field(name="Recruitments", value=str(citizen.recruitments), inline=True)
     if citizen.lock_active(datetime.now(UTC)):
         until = citizen.citizenship_locked_until
         embed.add_field(
@@ -31,6 +34,8 @@ async def citizen_panel(interaction, citizen: Citizen) -> dict[str, object]:
             value="Permanently" if until is None else f"Until {relative_time(until)}",
             inline=True,
         )
+    if details:
+        await add_details(interaction, embed, citizen)
     if citizen.id is not None:
         embed.set_footer(text=f"Citizen ID: {citizen.id}")
 

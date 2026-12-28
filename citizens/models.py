@@ -107,5 +107,18 @@ class CitizenActivity(Model):
         unique_together = (("citizen", "day"),)
 
 
+class CitizenCount(Model):
+    """How many citizens there were of each kind on a UTC day."""
+
+    id = fields.IntField(primary_key=True)
+    day = fields.DateField(unique=True)
+    primaries = fields.IntField()
+    azorians = fields.IntField()  # without the primaries
+    residents = fields.IntField()
+
+    class Meta:
+        table = "citizen_counts"
+
+
 def _as_utc(value: datetime) -> datetime:
     return value if value.tzinfo is not None else value.replace(tzinfo=UTC)

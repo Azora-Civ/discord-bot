@@ -1,4 +1,5 @@
 import logging
+from dataclasses import dataclass
 
 from tortoise.functions import Count
 
@@ -25,3 +26,19 @@ async def ranked_completions(start: int, end: int | None = None) -> list[tuple[s
 async def post_farm_update(**message) -> bool:
     """Send a message to the configured farm updates channel. Returns False if none is usable."""
     return await send_to_updates_channel(UPDATES_CHANNEL.value, **message)
+
+
+@dataclass
+class PlayerFarms:
+    recent: int
+    rank: int | None  # by `recent`; None without any
+    total: int
+
+
+async def player_farms(name: str, since: int) -> PlayerFarms:
+    """How many farms a player finished since a unix time, and ever."""
+    total = await FarmCompletion.filter(player__iexact=name).count()
+    for rank, (player, count) in enumerate(await ranked_completions(since), 1):
+        if player.casefold() == name.casefold():
+            return PlayerFarms(count, rank, total)
+    return PlayerFarms(0, None, total)

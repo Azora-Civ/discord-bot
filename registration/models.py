@@ -24,6 +24,10 @@ class Recruitment(Model):
 
     id = fields.IntField(pk=True)
     recruiter = fields.ForeignKeyField("models.Citizen", related_name="recruits", on_delete=fields.CASCADE)
+    # The name alone would lose them after a rename. None if they were removed.
+    recruit = fields.ForeignKeyField(
+        "models.Citizen", related_name="recruited_in", null=True, on_delete=fields.SET_NULL
+    )
     recruit_name = fields.CharField(max_length=255)
     recruited_at = fields.BigIntField(index=True)
 

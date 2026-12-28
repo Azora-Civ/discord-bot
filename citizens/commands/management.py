@@ -85,6 +85,7 @@ async def view_citizen(
 
             **await citizen_panel(
                 interaction,
-                citizen
+                citizen,
+                details=True,
             )
         )

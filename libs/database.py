@@ -214,6 +214,23 @@ async def _migration_plain_farmer_names(connection) -> None:
     )
 
 
+async def _migration_recruit_link(connection) -> None:
+    """Recruitments only had the recruit's name, which an edit of the citizen would break."""
+    if "recruit_id" not in await _columns(connection, "recruitments"):
+        await connection.execute_script(
+            "ALTER TABLE recruitments ADD COLUMN recruit_id INT REFERENCES citizens (id) ON DELETE SET NULL;"
+        )
+    await connection.execute_script(
+        """
+        UPDATE recruitments
+        SET recruit_id = (
+            SELECT id FROM citizens WHERE citizens.in_game_name = recruitments.recruit_name COLLATE NOCASE LIMIT 1
+        )
+        WHERE recruit_id IS NULL;
+        """
+    )
+
+
 # Append only: a migration's position is its version number.
 MIGRATIONS = (
     _migration_legacy_values,
@@ -221,4 +238,5 @@ MIGRATIONS = (
     _migration_recruitments,
     _migration_task_board_display,
     _migration_plain_farmer_names,
+    _migration_recruit_link,
 )

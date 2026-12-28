@@ -13,6 +13,7 @@ from citizens.commands import stats as stats_command
 from citizens.decay import record_activity, run_decay
 from citizens.listeners import citizen_changed  # also registers pre_save/post_delete signals
 from citizens.models import Citizen
+from citizens.stats import record_counts
 from libs.discord_utils.users import is_kira
 from libs.kira import names_in
 
@@ -55,6 +56,10 @@ class CitizensCog(commands.Cog):
                 log.info("Citizenship decay changed %d citizen(s)", changed)
         except Exception:  # keep the loop alive; it retries next tick
             log.exception("Citizenship decay failed")
+        try:
+            await record_counts()  # after the decay, for /citizens stats
+        except Exception:
+            log.exception("Failed to record the citizen counts")
 
     @decay.before_loop
     async def before_decay(self) -> None:
@@ -108,7 +113,7 @@ async def setup(bot: "RoyalSteward"):
 
     root_group.command(
         name="stats",
-        description="Show citizen totals and activity stats.",
+        description="Show citizen stats of a month or a range of dates.",
     )(stats_command.citizen_stats)
 
     root_group.command(

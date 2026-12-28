@@ -1,36 +1,40 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 import discord
+from discord import app_commands
 
-from citizens.models import Citizen
+from citizens.period import parse_period, recent_months
+from citizens.ui.stats import citizen_stats_panel
+from libs.discord_utils.messages import respond
 from libs.interactions import try_accept
 
 
-async def citizen_stats(interaction: discord.Interaction, *, active_days: int) -> None:
+async def month_autocomplete(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+    months = [(f"{month:%B %Y}", f"{month:%Y-%m}") for month in recent_months(datetime.now(UTC).date())]
+    typed = current.strip().casefold()
+    return [
+        app_commands.Choice(name=name, value=value)
+        for name, value in months
+        if typed in name.casefold() or typed in value
+    ]
+
+
+@app_commands.describe(
+    month="Stats of this month. Leave everything empty for the current month.",
+    start="Or a range instead: its first day, like 2026-12-01.",
+    end="Last day of the range, like 2026-12-31. Leave empty for today.",
+)
+@app_commands.autocomplete(month=month_autocomplete)
+async def citizen_stats(
+    interaction: discord.Interaction,
+    month: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+) -> None:
     async with try_accept(interaction, ephemeral=False) as should_process:
         if not should_process:
             return
 
-        citizens = await Citizen.all()
-
-        cutoff = datetime.now(UTC) - timedelta(days=active_days)
-        active = [citizen for citizen in citizens if citizen.last_online >= cutoff]
-
-        total = len(citizens)
-        total_active = len(active)
-
-        await interaction.edit_original_response(
-            content=None,
-            **citizen_stats_panel(total, total_active, active_days),
-        )
-
-def citizen_stats_panel(total: int, active: int, active_days: int):
-    inactive = total - active
-    embed = discord.Embed(
-        title="Citizen Stats",
-        color=discord.Color.gold(),
-    )
-    embed.add_field(name="Citizens", value=str(total), inline=True)
-    embed.add_field(name=f"Active ({active_days}d)", value=str(active), inline=True)
-    embed.add_field(name="Inactive", value=str(inactive), inline=True)
-    return {"embed": embed}
+        now = datetime.now(UTC)
+        period = parse_period(month, start, end, now.date())
+        await respond(interaction, ephemeral=False, **await citizen_stats_panel(period, now))

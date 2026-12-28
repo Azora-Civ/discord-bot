@@ -99,6 +99,7 @@ async def _accept_registration(
             await recruiter.save(update_fields=["data"])
             await Recruitment.create(
                 recruiter=recruiter,
+                recruit=citizen,
                 recruit_name=registration.in_game_name,
                 recruited_at=int(time.time()),
             )
