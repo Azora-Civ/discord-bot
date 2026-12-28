@@ -35,13 +35,16 @@ class SnitchHitsTest(unittest.IsolatedAsyncioTestCase):
     async def test_one_failure_does_not_stop_the_rest(self):
         recorded = []
 
+        async def find(in_game_name):
+            return in_game_name
+
         async def record(name):
             if name == "Steve":
                 raise RuntimeError
             recorded.append(name)
 
         with (
-            mock.patch.object(cog.Citizen, "get_or_none", mock.AsyncMock(side_effect=lambda **name: name["in_game_name"])),
+            mock.patch.object(cog.Citizen, "get_or_none", find),
             mock.patch.object(cog, "record_activity", record),
             self.assertLogs(cog.log, "ERROR"),
         ):
