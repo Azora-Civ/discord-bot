@@ -55,7 +55,7 @@ def _compact_panel_fields(farms: list[Farm]) -> list[tuple[str, str]]:
 
 def _compact_line(material: str, farms: list[Farm]) -> str:
     layers = sorted(farms, key=lambda farm: farm.get_layer())
-    return f"**{material}:** " + " ".join(format_state_short(*farm.get_state()) for farm in layers)
+    return f"{material}: " + " ".join(format_state_short(*farm.get_state()) for farm in layers)
 
 def _panel_fields(farms: list[Farm]) -> list[tuple[str, str]]:
     farm_groups: dict[str, list[tuple[int, Farm]]] = {}

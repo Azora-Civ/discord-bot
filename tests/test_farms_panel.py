@@ -25,7 +25,7 @@ class ShortStateTest(unittest.TestCase):
             (59 * 60 + 1, "1h"), (HOUR, "1h"), (int(13.4 * HOUR), "13h"), (int(13.5 * HOUR), "14h"),
         ):
             with self.subTest(seconds=seconds):
-                self.assertEqual(format_state_short(FarmState.GROWING, NOW + seconds), expected)
+                self.assertEqual(format_state_short(FarmState.GROWING, NOW + seconds), f"`{expected}`")
 
     def test_other_states(self, _):
         self.assertEqual(format_state_short(FarmState.FULLY_GROWN, NOW - 1), "✅")
@@ -56,9 +56,9 @@ class PanelTest(unittest.IsolatedAsyncioTestCase):
         await self.add("DF Dark Oak L1", -5)
         await self.add("Bleeze", -5)
         self.assertEqual(await self.fields(compact=True), [
-            ("DF", "**Dark Oak:** ✅"),
-            ("Savanna", "**Melon:** ✅\n**Oak:** ✅ 32m 14h"),
-            ("Other", "**Bleeze:** ✅"),
+            ("DF", "Dark Oak: ✅"),
+            ("Savanna", "Melon: ✅\nOak: ✅ `32m` `14h`"),
+            ("Other", "Bleeze: ✅"),
         ])
 
     async def test_off_keeps_the_old_layout(self):
