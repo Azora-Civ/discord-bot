@@ -5,6 +5,7 @@ import os
 os.environ.setdefault("DISCORD_TOKEN", "test")
 os.environ.setdefault("GUILD_ID", "1")
 
+import time
 import unittest
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -14,6 +15,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from citizens.models import Citizen, Citizenship
 from config import GUILD_ID
+from farms.models import Farm
 from libs import settings
 from libs.general_settings import KIRA_USER
 from macros import access, api, manager
@@ -106,6 +108,25 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
 
         panel = status_panel(await MacroKey.all().prefetch_related("citizen"))
         self.assertIn("1 signed in, 1 active", panel["embed"].fields[1].value)
+
+    async def test_farms(self):
+        now = int(time.time())
+        place = {"posxyz": "0 0 0", "regrow_time": 1000, "farm_time": 100}
+        await Farm.create(name="DF Jungle L1", started_time=now - 5100, finished_time=now - 5000, **place)
+        await Farm.create(name="DF Jungle L2", started_time=now - 5000, **place)  # never said it finished
+        await Farm.create(name="df jungle L3", started_time=now - 600, finished_time=now - 500, **place)
+        await Farm.create(name="DF Jungle L4", started_time=now - 10, finished_time=now - 5000, **place)
+        await Farm.create(name="DF Jungle L5", **place)
+        await Farm.create(name="Savanna Melon", finished_time=now - 5000, **place)
+
+        self.assertEqual((await self.ask("GET", "/v1/farms"))[0], 401)
+        key = (await self.sign_in())[1]["key"]
+        self.assertEqual(await self.ask("GET", "/v1/farms", key), (200, {"farms": [
+            {"name": "DF Jungle", "layers": 5, "ready": 2},
+            {"name": "Savanna Melon", "layers": 1, "ready": 1},
+        ]}))
+        self.members[100] = []
+        self.assertEqual((await self.ask("GET", "/v1/farms", key))[0], 403)
 
     async def test_updater_is_public_and_complete(self):
         status, code = await self.ask("GET", "/v1/updater.js", account=None)

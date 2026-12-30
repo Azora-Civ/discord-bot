@@ -1,4 +1,5 @@
-"""The HTTP API that run.js of the macros uses. Reached from the internet through a Cloudflare Tunnel.
+"""The HTTP API that the macros use: run.js, and the bot in the game (lib/api.js there).
+Reached from the internet through a Cloudflare Tunnel.
 
 - GET  /v1/updater.js                   the code that does the rest, for anyone (run.js itself is only a starter)
 
@@ -9,6 +10,7 @@ Every other request has the header "X-Account": the uuid of the player's Minecra
 - GET  /v1/link            (ticket)     202 while waiting for the code to come in through Kira, then {key}, once
 - GET  /v1/release?channel=beta  (key)  {version, sha256} of the newest release; "X-Version" is the installed one
 - GET  /v1/release/{version}/bot.zip (key)
+- GET  /v1/farms                  (key)  {farms: [{name, layers, ready}]}: layers there are, and can be harvested
 
 The ticket or key goes in "Authorization: Bearer ...". 401: sign in (again). 403: no access. 503: try again later.
 Requests can't change anything else: people are managed with Discord commands.
@@ -25,6 +27,7 @@ from uuid import UUID
 
 from aiohttp import web
 
+from farms.stats import ready_layers
 from macros.access import Unavailable, refusal
 from macros.linking import TooManyPending
 from macros.mirror import CHANNELS, VERSION_REGEX
@@ -105,6 +108,7 @@ class MacrosApi:
         app.router.add_get("/v1/link", self._finish_link)
         app.router.add_get("/v1/release", self._release)
         app.router.add_get("/v1/release/{version}/bot.zip", self._zip)
+        app.router.add_get("/v1/farms", self._farms)
         return app
 
     async def start(self) -> None:
@@ -191,6 +195,13 @@ class MacrosApi:
         if data is None:
             return error(404, "That version is not available.")
         return web.Response(body=data, content_type="application/zip")
+
+    async def _farms(self, request: web.Request) -> web.Response:
+        if (refused := await self._authorize(request)) is not None:
+            return refused
+        return web.json_response({"farms": [
+            {"name": name, "layers": layers, "ready": ready} for name, layers, ready in await ready_layers()
+        ]})
 
     async def _authorize(self, request: web.Request) -> web.Response | None:
         """An error response, or None if they may continue."""

@@ -54,7 +54,7 @@ match the plugin's `Level.java`.
 is to become private. `run.js` is only a starter: it runs `updater.js`, which the API serves. `mirror.py` keeps the newest GitHub releases, `announce.py`
 posts new ones in Discord, `api.py` is the HTTP API (documented at its top; public
 through a Cloudflare Tunnel, so treat every request as hostile), `linking.py` the sign-in through Kira and `access.py` who
-may use it. Released copies of `run.js` depend on the API: keep it backwards compatible. The macros run whatever this
+may use it. `/v1/farms` tells the macros which farms are ready (`/bot farm list true`). Released copies of `run.js` depend on the API: keep it backwards compatible. The macros run whatever this
 API sends them, so a mistake here reaches every player's PC.
 
 **Messages from the game** arrive through the third-party Kira bot and are parsed by regex: snitch hits in the citizens

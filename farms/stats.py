@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from tortoise.functions import Count
 
-from farms.models import FarmCompletion
+from farms.models import Farm, FarmCompletion, FarmState
 from farms.settings import UPDATES_CHANNEL
 from libs.discord_utils.messages import send_to_updates_channel
 
@@ -42,3 +42,14 @@ async def player_farms(name: str, since: int) -> PlayerFarms:
         if player.casefold() == name.casefold():
             return PlayerFarms(count, rank, total)
     return PlayerFarms(0, None, total)
+
+
+async def ready_layers() -> list[tuple[str, int, int]]:
+    """(name without the layer, layers, layers that can be harvested) of each farm. One without layers counts as one."""
+    counts: dict[str, tuple[str, int, int]] = {}
+    for farm in await Farm.all():
+        base = farm.get_base()
+        name, layers, ready = counts.get(base.casefold(), (base, 0, 0))
+        state, _ = farm.get_state()
+        counts[base.casefold()] = (name, layers + 1, ready + (state is FarmState.FULLY_GROWN))
+    return list(counts.values())
