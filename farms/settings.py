@@ -28,3 +28,11 @@ MILESTONES = Setting(
     minimum=1,
     normalize=lambda values: tuple(sorted({1, *values})),
 )
+COMPACT_PANEL = Setting(
+    key="farms.compact_panel",
+    section=SECTION,
+    label="Compact farms panel",
+    kind=Kind.BOOL,
+    description="Group the live farms panel by location, one line per material. Shows within a minute.",
+    default=False,
+)

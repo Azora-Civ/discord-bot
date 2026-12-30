@@ -1,8 +1,11 @@
 import discord
 
-from farms.formatting import format_state
-from farms.helpers import split_farm_name
+from farms.formatting import format_state, format_state_short
+from farms.helpers import split_farm_name, split_location
 from farms.models import Farm
+from farms.settings import COMPACT_PANEL
+
+NO_LOCATION = "Other"
 
 
 async def all_farms_panel():
@@ -20,13 +23,39 @@ async def all_farms_panel():
 
     farms = sorted(farms, key=lambda farm: farm.name)
 
-    for name, value in _panel_fields(farms):
-        embed.add_field(name=name, value=value, inline=True)
+    if COMPACT_PANEL.value:
+        for name, value in _compact_panel_fields(farms):
+            embed.add_field(name=name, value=value, inline=False)
+    else:
+        for name, value in _panel_fields(farms):
+            embed.add_field(name=name, value=value, inline=True)
 
     embed.set_footer(
         text=f"{len(farms)} farm(s) tracked"
     )
     return {"embed": embed}
+
+def _compact_panel_fields(farms: list[Farm]) -> list[tuple[str, str]]:
+    """A field per location with a line per material, which lists the state of each layer in order."""
+    # Keyed by casefolded name, as names are typed by hand; the first spelling is shown.
+    locations: dict[str, tuple[str, dict[str, tuple[str, list[Farm]]]]] = {}
+    for farm in farms:
+        location, material = split_location(farm.get_base())
+        location = location or NO_LOCATION
+        _, materials = locations.setdefault(location.casefold(), (location, {}))
+        _, layers = materials.setdefault(material.casefold(), (material, []))
+        layers.append(farm)
+
+    # Farms without a location go last.
+    ordered = sorted(locations.items(), key=lambda item: (item[0] == NO_LOCATION.casefold(), item[0]))
+    return [
+        (location, "\n".join(_compact_line(*materials[key]) for key in sorted(materials)))
+        for _, (location, materials) in ordered
+    ]
+
+def _compact_line(material: str, farms: list[Farm]) -> str:
+    layers = sorted(farms, key=lambda farm: farm.get_layer())
+    return f"**{material}:** " + " ".join(format_state_short(*farm.get_state()) for farm in layers)
 
 def _panel_fields(farms: list[Farm]) -> list[tuple[str, str]]:
     farm_groups: dict[str, list[tuple[int, Farm]]] = {}

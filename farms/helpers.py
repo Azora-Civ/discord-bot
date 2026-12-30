@@ -13,6 +13,14 @@ def split_farm_name(name: str) -> tuple[str, int | None]:
     return name, None
 
 
+def split_location(base_name: str) -> tuple[str | None, str]:
+    """Location (the first word) and material, e.g. `DF Dark Oak` is Dark Oak at DF. One word has no location."""
+    location, _, material = base_name.strip().partition(" ")
+    if not material:
+        return None, location
+    return location, material.strip()
+
+
 def farm_name(base_name: str, layer: int | None) -> str:
     if layer is None:
         return base_name
