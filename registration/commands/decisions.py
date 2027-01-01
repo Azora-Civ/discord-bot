@@ -15,7 +15,7 @@ from registration.leaderboard import RECRUITING_LEADERBOARD
 from registration.models import Recruitment, Registration, RegistrationStatus
 
 
-@app_commands.describe(force="Approve even if the registration snitch has not been hit.")
+@app_commands.describe(force="Approve even if the applicant has not been seen on a snitch.")
 async def approve_registration(
     interaction: discord.Interaction,
     *,
@@ -72,7 +72,7 @@ async def _accept_registration(
 
     if not force and not registration.data.get("snitch_hit"):
         raise BadRequestException(
-            "Registration snitch has not yet been hit. " 
+            "The applicant has not yet been seen on a snitch. "
             f"Run `/registration approve force:True` to approve `{registration.in_game_name}` anyway."
         )
 
@@ -112,7 +112,7 @@ async def _accept_registration(
     if recruiter:
         details.append(f"Recruited by {citizen_label(recruiter)}.")
     if not registration.snitch_hit:
-        details.append("⚠️ Forced: the registration snitch was not hit.")
+        details.append("⚠️ Forced: the applicant was not seen on a snitch.")
     report("Registration approved", "\n".join(details), actor=actor)
 
     registration.status = RegistrationStatus.ACCEPTED

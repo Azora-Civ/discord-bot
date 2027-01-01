@@ -1,6 +1,5 @@
 import datetime
 import logging
-import re
 from typing import TYPE_CHECKING
 
 import discord
@@ -15,7 +14,7 @@ from citizens.listeners import citizen_changed  # also registers pre_save/post_d
 from citizens.models import Citizen
 from citizens.stats import record_counts
 from libs.discord_utils.users import is_kira
-from libs.kira import names_in
+from libs.kira import snitch_hits
 
 if TYPE_CHECKING:
     from main import RoyalSteward
@@ -23,12 +22,6 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 DECAY_CHECK_HOURS = 1
 ROLE_SYNC_TIME = datetime.time(hour=1, tzinfo=datetime.UTC)
-SNITCH_HIT_REGEX = re.compile(r"`\[[^\]]+\]`\s+\*\*(.+?)\*\*\s+is at\s+.+")
-
-
-def snitch_hits(content: str) -> list[str]:
-    """Everyone seen on a snitch in a message, once each."""
-    return names_in(content, SNITCH_HIT_REGEX)
 
 
 class CitizensCog(commands.Cog):

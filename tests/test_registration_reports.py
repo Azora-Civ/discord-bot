@@ -51,7 +51,7 @@ class RegistrationReportsTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.reports(), [(
             "Registration approved",
             "<@2> (`New_Guy`) is now a citizen as **Azorian**, in <#9>.\nRecruited by <@3>.\n"
-            "⚠️ Forced: the registration snitch was not hit.\n-# By <@1>",
+            "⚠️ Forced: the applicant was not seen on a snitch.\n-# By <@1>",
         )])
         self.assertFalse(await Registration.exists())
 

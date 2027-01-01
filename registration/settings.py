@@ -42,18 +42,3 @@ UPDATES_CHANNEL = Setting(
     description="The monthly recruiting leaderboard is posted here. Can be a thread.",
     allow_threads=True,
 )
-
-# Keys match what /registration set-snitch used to store.
-SNITCH_NAME = Setting(
-    key="registration.snitch_name",
-    section=SECTION,
-    label="Snitch name",
-    kind=Kind.TEXT,
-    description="Applicants verify by walking past this snitch.",
-)
-SNITCH_GROUP = Setting(
-    key="registration.snitch_group",
-    section=SECTION,
-    label="Snitch group",
-    kind=Kind.TEXT,
-)
